@@ -148,6 +148,11 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/batchInferenceJobs/{batch_inference_job_id} (the `GatewayGetBatchInferenceJob` operationId).
 	GatewayGetBatchInferenceJob(ctx context.Context, accountId string, batchInferenceJobId string, params *GatewayGetBatchInferenceJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListBillableCheckpoints List an account's billable checkpoints.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/billableCheckpoints (the `GatewayListBillableCheckpoints` operationId).
+	GatewayListBillableCheckpoints(ctx context.Context, accountId string, params *GatewayListBillableCheckpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayGetBillingSummary Get billing summary information for an account
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/billing/summary (the `GatewayGetBillingSummary` operationId).
@@ -176,6 +181,25 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/billingUsage (the `GatewayGetAccountUsage` operationId).
 	GatewayGetAccountUsage(ctx context.Context, accountId string, params *GatewayGetAccountUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetAccountUsage2WithBody Get Account Usage
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+	GatewayGetAccountUsage2WithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetAccountUsage2 Get Account Usage
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+	GatewayGetAccountUsage2(ctx context.Context, accountId string, body GatewayGetAccountUsage2JSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetCheckpointStorageSummary Summarize an account's stored checkpoint bytes.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/checkpointStorageSummary (the `GatewayGetCheckpointStorageSummary` operationId).
+	GatewayGetCheckpointStorageSummary(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayPromoteCheckpointWithBody Promote a checkpoint to a model.
 	// The checkpoint is identified by account + snapshot ID; the trainer job ID
@@ -312,6 +336,20 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:getUploadEndpoint (the `GatewayGetDatasetUploadEndpoint` operationId).
 	GatewayGetDatasetUploadEndpoint(ctx context.Context, accountId string, datasetId string, body GatewayGetDatasetUploadEndpointJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayRenderDatasetPreviewWithBody Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+	GatewayRenderDatasetPreviewWithBody(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayRenderDatasetPreview Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+	GatewayRenderDatasetPreview(ctx context.Context, accountId string, datasetId string, body GatewayRenderDatasetPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewaySplitDatasetWithBody performs a POST /v1/accounts/{account_id}/datasets/{dataset_id}:splitDataset (the `GatewaySplitDataset` operationId) request,
 	// with any type of body and a specified content type.
 	GatewaySplitDatasetWithBody(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -388,7 +426,11 @@ type ClientInterface interface {
 
 	// GatewayMatchDeploymentShapeVersionsWithBody Match Deployment Shape Versions
 	//
-	// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+	// Returns the deployment shape versions compatible with the provided
+	// deployment create request. Use this to discover a validated shape before
+	// creating a deployment with `deployment_shape` set — shapeless deployments
+	// (raw accelerator type/count) skip validated-configuration checks and are
+	// far more likely to fail at creation.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -397,7 +439,11 @@ type ClientInterface interface {
 
 	// GatewayMatchDeploymentShapeVersions Match Deployment Shape Versions
 	//
-	// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+	// Returns the deployment shape versions compatible with the provided
+	// deployment create request. Use this to discover a validated shape before
+	// creating a deployment with `deployment_shape` set — shapeless deployments
+	// (raw accelerator type/count) skip validated-configuration checks and are
+	// far more likely to fail at creation.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -516,6 +562,9 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id} (the `GatewayUpdateDeployment` operationId).
 	GatewayUpdateDeployment(ctx context.Context, accountId string, deploymentId string, params *GatewayUpdateDeploymentParams, body GatewayUpdateDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListDeploymentEvents performs a GET /v1/accounts/{account_id}/deployments/{deployment_id}/events (the `GatewayListDeploymentEvents` operationId) request.
+	GatewayListDeploymentEvents(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayResetLedger Reset ledger for hot load
 	//
 	// Corresponds with DELETE /v1/accounts/{account_id}/deployments/{deployment_id}/ledger (the `GatewayResetLedger` operationId).
@@ -531,10 +580,50 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards (the `GatewayListDeploymentShards` operationId).
 	GatewayListDeploymentShards(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentShardsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListReplicaGroups List Replica Groups
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups (the `GatewayListReplicaGroups` operationId).
+	GatewayListReplicaGroups(ctx context.Context, accountId string, deploymentId string, shardId string, params *GatewayListReplicaGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetReplicaGroup Get Replica Group
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayGetReplicaGroup` operationId).
+	GatewayGetReplicaGroup(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, params *GatewayGetReplicaGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateReplicaGroupWithBody Update Replica Group desired counts (superuser only)
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+	GatewayUpdateReplicaGroupWithBody(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateReplicaGroup Update Replica Group desired counts (superuser only)
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+	GatewayUpdateReplicaGroup(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, body GatewayUpdateReplicaGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayGetTerminationMessage Get termination message from deployment
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/terminationMessage (the `GatewayGetTerminationMessage` operationId).
 	GatewayGetTerminationMessage(ctx context.Context, accountId string, deploymentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteDeploymentTagsWithBody Delete `custom/*` Deployment tags. Only the named keys are removed;
+	// all other annotations on the Deployment are left unchanged.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+	GatewayDeleteDeploymentTagsWithBody(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteDeploymentTags Delete `custom/*` Deployment tags. Only the named keys are removed;
+	// all other annotations on the Deployment are left unchanged.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+	GatewayDeleteDeploymentTags(ctx context.Context, accountId string, deploymentId string, body GatewayDeleteDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayGetDeploymentMetrics Get Deployment Metrics (Deprecated)
 	//
@@ -555,6 +644,22 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}:scale (the `GatewayScaleDeployment` operationId).
 	GatewayScaleDeployment(ctx context.Context, accountId string, deploymentId string, body GatewayScaleDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewaySetDeploymentTagsWithBody Set `custom/*` Deployment tags. Only the named keys are created or
+	// overwritten; all other annotations on the Deployment are left unchanged.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+	GatewaySetDeploymentTagsWithBody(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySetDeploymentTags Set `custom/*` Deployment tags. Only the named keys are created or
+	// overwritten; all other annotations on the Deployment are left unchanged.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+	GatewaySetDeploymentTags(ctx context.Context, accountId string, deploymentId string, body GatewaySetDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayUndeleteDeploymentWithBody Undelete Deployment
 	//
 	// Takes any type of body and a specified content type.
@@ -568,6 +673,22 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:undelete (the `GatewayUndeleteDeployment` operationId).
 	GatewayUndeleteDeployment(ctx context.Context, accountId string, deploymentId string, body GatewayUndeleteDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCheckPTUDeploymentCapacityWithBody CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+	// be placed on the msft-foundry-prod reservation pool right now.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+	GatewayCheckPTUDeploymentCapacityWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCheckPTUDeploymentCapacity CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+	// be placed on the msft-foundry-prod reservation pool right now.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+	GatewayCheckPTUDeploymentCapacity(ctx context.Context, accountId string, body GatewayCheckPTUDeploymentCapacityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayListDeveloperPasses List Developer Passes
 	//
@@ -609,6 +730,76 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/developerPasses/{developer_passe_id} (the `GatewayUpdateDeveloperPass` operationId).
 	GatewayUpdateDeveloperPass(ctx context.Context, accountId string, developerPasseId string, body GatewayUpdateDeveloperPassJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayGetDirectorySyncConfiguration Returns customer-safe directory settings and observed connection status.
+	// Raw provider identifiers are never returned.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayGetDirectorySyncConfiguration` operationId).
+	GatewayGetDirectorySyncConfiguration(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateDirectorySyncConfigurationWithBody Replaces the IT-contact email while setup is pending. No other field is
+	// mutable through this method.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+	GatewayUpdateDirectorySyncConfigurationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateDirectorySyncConfiguration Replaces the IT-contact email while setup is pending. No other field is
+	// mutable through this method.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+	GatewayUpdateDirectorySyncConfiguration(ctx context.Context, accountId string, body GatewayUpdateDirectorySyncConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayBeginDirectorySyncSetupWithBody Begins setup with the initial IT contact. The operation disables and locks
+	// JIT before creating or adopting provider state. The caller must explicitly
+	// acknowledge the JIT change.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+	GatewayBeginDirectorySyncSetupWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayBeginDirectorySyncSetup Begins setup with the initial IT contact. The operation disables and locks
+	// JIT before creating or adopting provider state. The caller must explicitly
+	// acknowledge the JIT change.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+	GatewayBeginDirectorySyncSetup(ctx context.Context, accountId string, body GatewayBeginDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelDirectorySyncSetupWithBody Cancels pending setup, cleans up the pending contact and invitation, and
+	// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+	GatewayCancelDirectorySyncSetupWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelDirectorySyncSetup Cancels pending setup, cleans up the pending contact and invitation, and
+	// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+	GatewayCancelDirectorySyncSetup(ctx context.Context, accountId string, body GatewayCancelDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayResendDirectorySyncInvitationWithBody Resends the setup invitation to the persisted IT contact.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+	GatewayResendDirectorySyncInvitationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayResendDirectorySyncInvitation Resends the setup invitation to the persisted IT contact.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+	GatewayResendDirectorySyncInvitation(ctx context.Context, accountId string, body GatewayResendDirectorySyncInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayListDpoJobs performs a GET /v1/accounts/{account_id}/dpoJobs (the `GatewayListDpoJobs` operationId) request.
 	GatewayListDpoJobs(ctx context.Context, accountId string, params *GatewayListDpoJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -625,6 +816,25 @@ type ClientInterface interface {
 
 	// GatewayGetDpoJob performs a GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id} (the `GatewayGetDpoJob` operationId) request.
 	GatewayGetDpoJob(ctx context.Context, accountId string, dpoJobId string, params *GatewayGetDpoJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListTrainingJobCheckpoints2 List checkpoints saved during a managed SFT or DPO/ORPO job.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints2` operationId).
+	GatewayListTrainingJobCheckpoints2(ctx context.Context, accountId string, dpoJobId string, params *GatewayListTrainingJobCheckpoints2Params, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayPromoteTrainingJobCheckpoint2WithBody Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+	GatewayPromoteTrainingJobCheckpoint2WithBody(ctx context.Context, accountId string, dpoJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayPromoteTrainingJobCheckpoint2 Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+	GatewayPromoteTrainingJobCheckpoint2(ctx context.Context, accountId string, dpoJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpoint2JSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayCancelDpoJobWithBody Cancel Dpo Job
 	//
@@ -656,6 +866,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}:resume (the `GatewayResumeDpoJob` operationId).
 	GatewayResumeDpoJob(ctx context.Context, accountId string, dpoJobId string, body GatewayResumeDpoJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayEstimateDpoJobCostWithBody Estimate the cost of a managed preference job.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+	GatewayEstimateDpoJobCostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayEstimateDpoJobCost Estimate the cost of a managed preference job.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+	GatewayEstimateDpoJobCost(ctx context.Context, accountId string, body GatewayEstimateDpoJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayListEvaluationJobs List Evaluation Jobs
 	//
@@ -1057,6 +1281,148 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/externalKeys/{external_key_id} (the `GatewayUpdateExternalKey` operationId).
 	GatewayUpdateExternalKey(ctx context.Context, accountId string, externalKeyId string, body GatewayUpdateExternalKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListGroupUsageLimitTiers List Group Usage Limit Tiers
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayListGroupUsageLimitTiers` operationId).
+	GatewayListGroupUsageLimitTiers(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitTiersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroupUsageLimitTierWithBody Create Group Usage Limit Tier
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+	GatewayCreateGroupUsageLimitTierWithBody(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroupUsageLimitTier Create Group Usage Limit Tier
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+	GatewayCreateGroupUsageLimitTier(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, body GatewayCreateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteGroupUsageLimitTier Delete Group Usage Limit Tier
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayDeleteGroupUsageLimitTier` operationId).
+	GatewayDeleteGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetGroupUsageLimitTier Get Group Usage Limit Tier
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayGetGroupUsageLimitTier` operationId).
+	GatewayGetGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, params *GatewayGetGroupUsageLimitTierParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroupUsageLimitTierWithBody Update Group Usage Limit Tier
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+	GatewayUpdateGroupUsageLimitTierWithBody(ctx context.Context, accountId string, groupUsageLimitTierId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroupUsageLimitTier Update Group Usage Limit Tier
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+	GatewayUpdateGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, body GatewayUpdateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListGroupUsageLimits List Group Usage Limits. Bound to the account rather than the group
+	// collection because /v1/{parent=accounts/*/groups/*}/usageLimits is the same
+	// path pattern GetGroupUsageLimits already serves; an account parent covers
+	// every group, as the wildcard group ID does over gRPC.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimits (the `GatewayListGroupUsageLimits` operationId).
+	GatewayListGroupUsageLimits(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListGroups List Groups
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups (the `GatewayListGroups` operationId).
+	GatewayListGroups(ctx context.Context, accountId string, params *GatewayListGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroupWithBody Create Group
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+	GatewayCreateGroupWithBody(ctx context.Context, accountId string, params *GatewayCreateGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroup Create Group
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+	GatewayCreateGroup(ctx context.Context, accountId string, params *GatewayCreateGroupParams, body GatewayCreateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteGroup Delete Group
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id} (the `GatewayDeleteGroup` operationId).
+	GatewayDeleteGroup(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetGroup Get Group
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id} (the `GatewayGetGroup` operationId).
+	GatewayGetGroup(ctx context.Context, accountId string, groupId string, params *GatewayGetGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroupWithBody Update Group
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+	GatewayUpdateGroupWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroup Update Group
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+	GatewayUpdateGroup(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListGroupMembers List Group Members
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayListGroupMembers` operationId).
+	GatewayListGroupMembers(ctx context.Context, accountId string, groupId string, params *GatewayListGroupMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroupMemberWithBody Add Group Member
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+	GatewayCreateGroupMemberWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateGroupMember Add Group Member
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+	GatewayCreateGroupMember(ctx context.Context, accountId string, groupId string, body GatewayCreateGroupMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteGroupMember Remove Group Member
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayDeleteGroupMember` operationId).
+	GatewayDeleteGroupMember(ctx context.Context, accountId string, groupId string, memberId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetGroupMember Get Group Member
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayGetGroupMember` operationId).
+	GatewayGetGroupMember(ctx context.Context, accountId string, groupId string, memberId string, params *GatewayGetGroupMemberParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetGroupUsageLimits Get Group Usage Limits
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayGetGroupUsageLimits` operationId).
+	GatewayGetGroupUsageLimits(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroupUsageLimitsWithBody Update Group Usage Limits
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+	GatewayUpdateGroupUsageLimitsWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateGroupUsageLimits Update Group Usage Limits
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+	GatewayUpdateGroupUsageLimits(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayListIdentityProviders List Identity Providers
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/identityProviders (the `GatewayListIdentityProviders` operationId).
@@ -1099,6 +1465,14 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/identityProviders/{identity_provider_id} (the `GatewayUpdateIdentityProvider` operationId).
 	GatewayUpdateIdentityProvider(ctx context.Context, accountId string, identityProviderId string, body GatewayUpdateIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListModelPrices Token prices that apply to the account for each serverless model, with
+	// history, as SKUInfo entries that join to QueryUsageCostReport rows.
+	// Prices come from the account's billing subscription, so negotiated prices
+	// are included.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/modelPrices (the `GatewayListModelPrices` operationId).
+	GatewayListModelPrices(ctx context.Context, accountId string, params *GatewayListModelPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayListModels List Models
 	//
@@ -1260,6 +1634,71 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/pricingPlans/{pricing_plan_id} (the `GatewayGetPricingPlan` operationId).
 	GatewayGetPricingPlan(ctx context.Context, accountId string, pricingPlanId string, params *GatewayGetPricingPlanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListProviderKeyBindings performs a GET /v1/accounts/{account_id}/providerKeyBindings (the `GatewayListProviderKeyBindings` operationId) request.
+	GatewayListProviderKeyBindings(ctx context.Context, accountId string, params *GatewayListProviderKeyBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetProviderKeyBinding NOT_FOUND if never bound.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id} (the `GatewayGetProviderKeyBinding` operationId).
+	GatewayGetProviderKeyBinding(ctx context.Context, accountId string, providerKeyBindingId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayBindProviderKeyWithBody performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request,
+	// with any type of body and a specified content type.
+	GatewayBindProviderKeyWithBody(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayBindProviderKey performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request.
+	// Takes a body of the `application/json` content type.
+	GatewayBindProviderKey(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayBindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUnbindProviderKeyWithBody performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request,
+	// with any type of body and a specified content type.
+	GatewayUnbindProviderKeyWithBody(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUnbindProviderKey performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request.
+	// Takes a body of the `application/json` content type.
+	GatewayUnbindProviderKey(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayUnbindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListProviderKeys performs a GET /v1/accounts/{account_id}/providerKeys (the `GatewayListProviderKeys` operationId) request.
+	GatewayListProviderKeys(ctx context.Context, accountId string, params *GatewayListProviderKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteProviderKey Delete a stored key. Does not change routing.
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayDeleteProviderKey` operationId).
+	GatewayDeleteProviderKey(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetProviderKey performs a GET /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayGetProviderKey` operationId) request.
+	GatewayGetProviderKey(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUploadProviderKeyWithBody Store a provider credential without changing routing.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+	GatewayUploadProviderKeyWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUploadProviderKey Store a provider credential without changing routing.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+	GatewayUploadProviderKey(ctx context.Context, accountId string, body GatewayUploadProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayVerifyFoundryWorkloadIdentityWithBody Verifies a Foundry workload identity before upload: issuer mint, Entra
+	// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+	GatewayVerifyFoundryWorkloadIdentityWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayVerifyFoundryWorkloadIdentity Verifies a Foundry workload identity before upload: issuer mint, Entra
+	// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+	GatewayVerifyFoundryWorkloadIdentity(ctx context.Context, accountId string, body GatewayVerifyFoundryWorkloadIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayListQuotas List Quotas
 	//
 	// Lists all quotas for an account.
@@ -1394,6 +1833,123 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/reservations/{reservation_id} (the `GatewayGetReservation` operationId).
 	GatewayGetReservation(ctx context.Context, accountId string, reservationId string, params *GatewayGetReservationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListReservedThroughputListPrices Lists resolved global or account-specific reserved throughput quotes.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputListPrices (the `GatewayListReservedThroughputListPrices` operationId).
+	GatewayListReservedThroughputListPrices(ctx context.Context, accountId string, params *GatewayListReservedThroughputListPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListAccountReservedThroughputMetrics Account-scoped reserved-throughput usage for a reserved model's
+	// usage_identifier, split into the portion covered by the reservation and the
+	// overage above it.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputMetrics (the `GatewayListAccountReservedThroughputMetrics` operationId).
+	GatewayListAccountReservedThroughputMetrics(ctx context.Context, accountId string, params *GatewayListAccountReservedThroughputMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListRewardGuidedFineTuningJobs Lists reward-guided supervised-training jobs in an account.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayListRewardGuidedFineTuningJobs` operationId).
+	GatewayListRewardGuidedFineTuningJobs(ctx context.Context, accountId string, params *GatewayListRewardGuidedFineTuningJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateRewardGuidedFineTuningJobWithBody Creates a single-round reward-guided supervised-training request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+	GatewayCreateRewardGuidedFineTuningJobWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateRewardGuidedFineTuningJob Creates a single-round reward-guided supervised-training request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+	GatewayCreateRewardGuidedFineTuningJob(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, body GatewayCreateRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetRewardGuidedFineTuningJob Gets a reward-guided supervised-training request and its progress.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id} (the `GatewayGetRewardGuidedFineTuningJob` operationId).
+	GatewayGetRewardGuidedFineTuningJob(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, params *GatewayGetRewardGuidedFineTuningJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelRewardGuidedFineTuningJobWithBody Requests cancellation of a reward-guided supervised-training job.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+	GatewayCancelRewardGuidedFineTuningJobWithBody(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelRewardGuidedFineTuningJob Requests cancellation of a reward-guided supervised-training job.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+	GatewayCancelRewardGuidedFineTuningJob(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, body GatewayCancelRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListRewardModelTrainingJobs Lists reward-model training jobs in an account.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayListRewardModelTrainingJobs` operationId).
+	GatewayListRewardModelTrainingJobs(ctx context.Context, accountId string, params *GatewayListRewardModelTrainingJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateRewardModelTrainingJobWithBody Creates a durable reward-model training request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+	GatewayCreateRewardModelTrainingJobWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateRewardModelTrainingJob Creates a durable reward-model training request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+	GatewayCreateRewardModelTrainingJob(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, body GatewayCreateRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetRewardModelTrainingJob Gets a reward-model training request and its progress.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id} (the `GatewayGetRewardModelTrainingJob` operationId).
+	GatewayGetRewardModelTrainingJob(ctx context.Context, accountId string, rewardModelTrainingJobId string, params *GatewayGetRewardModelTrainingJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelRewardModelTrainingJobWithBody Requests cancellation of a reward-model training job.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+	GatewayCancelRewardModelTrainingJobWithBody(ctx context.Context, accountId string, rewardModelTrainingJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelRewardModelTrainingJob Requests cancellation of a reward-model training job.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+	GatewayCancelRewardModelTrainingJob(ctx context.Context, accountId string, rewardModelTrainingJobId string, body GatewayCancelRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListRewards Lists Rewards in an account.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewards (the `GatewayListRewards` operationId).
+	GatewayListRewards(ctx context.Context, accountId string, params *GatewayListRewardsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateRewardWithBody Creates a reusable Reward from one criterion and Signal.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+	GatewayCreateRewardWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateReward Creates a reusable Reward from one criterion and Signal.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+	GatewayCreateReward(ctx context.Context, accountId string, params *GatewayCreateRewardParams, body GatewayCreateRewardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteReward Deletes a Reward.
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayDeleteReward` operationId).
+	GatewayDeleteReward(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetReward Gets a Reward.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayGetReward` operationId).
+	GatewayGetReward(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayListRlorTrainerJobs List Reinforcement Fine-tuning Steps
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs (the `GatewayListRlorTrainerJobs` operationId).
@@ -1427,6 +1983,16 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints (the `GatewayListRlorTrainerJobCheckpoints` operationId).
 	GatewayListRlorTrainerJobCheckpoints(ctx context.Context, accountId string, rlorTrainerJobId string, params *GatewayListRlorTrainerJobCheckpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteCheckpoint Delete a checkpoint. Billing stops at or before the delete is accepted;
+	// the bytes are reclaimed in the background; a repeat request has no
+	// further effect. The delete covers what is stored under the name when it
+	// is accepted, including uploads already in progress; a checkpoint written
+	// under the same name later is not affected. The delete does not check
+	// whether a job is using the checkpoint; a job reading it may fail.
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint` operationId).
+	GatewayDeleteCheckpoint(ctx context.Context, accountId string, rlorTrainerJobId string, checkpointId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewaySyncRlorTrainerJobCheckpointWithBody Ensure an RLOR training checkpoint is present in the requested storage
 	// availability class. By default this copies a single-region runtime
@@ -1468,6 +2034,25 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:cancel (the `GatewayCancelRlorTrainerJob` operationId).
 	GatewayCancelRlorTrainerJob(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayCancelRlorTrainerJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetRlorTrainerJobMetricsFileEndpoint Get a signed URL for the metrics JSONL file reported by the training script.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:getMetricsFileEndpoint (the `GatewayGetRlorTrainerJobMetricsFileEndpoint` operationId).
+	GatewayGetRlorTrainerJobMetricsFileEndpoint(ctx context.Context, accountId string, rlorTrainerJobId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLogRlorTrainerJobMetricsWithBody Append scalar metrics reported by the training script for an RLOR trainer job.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+	GatewayLogRlorTrainerJobMetricsWithBody(ctx context.Context, accountId string, rlorTrainerJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLogRlorTrainerJobMetrics Append scalar metrics reported by the training script for an RLOR trainer job.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+	GatewayLogRlorTrainerJobMetrics(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayLogRlorTrainerJobMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayResumeRlorTrainerJobWithBody Resume Rlor Trainer Job
 	//
@@ -1560,6 +2145,11 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	GatewayUpdateSecret(ctx context.Context, accountId string, secretId string, body GatewayUpdateSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListAccountServerlessMetrics Account-scoped metrics for traffic on a serverless model's usage_identifier.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/serverlessMetrics (the `GatewayListAccountServerlessMetrics` operationId).
+	GatewayListAccountServerlessMetrics(ctx context.Context, accountId string, params *GatewayListAccountServerlessMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayListServerlessModels List serverless models available to the account (public catalog).
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/serverlessModels (the `GatewayListServerlessModels` operationId).
@@ -1606,6 +2196,25 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id} (the `GatewayGetSupervisedFineTuningJob` operationId).
 	GatewayGetSupervisedFineTuningJob(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayGetSupervisedFineTuningJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayListTrainingJobCheckpoints List checkpoints saved during a managed SFT or DPO/ORPO job.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints` operationId).
+	GatewayListTrainingJobCheckpoints(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayListTrainingJobCheckpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayPromoteTrainingJobCheckpointWithBody Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+	GatewayPromoteTrainingJobCheckpointWithBody(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayPromoteTrainingJobCheckpoint Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+	GatewayPromoteTrainingJobCheckpoint(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpointJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayCancelSupervisedFineTuningJobWithBody Cancel Supervised Fine-tuning Job
 	//
 	// Takes any type of body and a specified content type.
@@ -1648,54 +2257,84 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs:estimateCost (the `GatewayEstimateSupervisedFineTuningJobCost` operationId).
 	GatewayEstimateSupervisedFineTuningJobCost(ctx context.Context, accountId string, body GatewayEstimateSupervisedFineTuningJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayListTrails List Trails
+	// GatewayListThirdPartyModels Lists third-party BYOK models for an account.
 	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails (the `GatewayListTrails` operationId).
-	GatewayListTrails(ctx context.Context, accountId string, params *GatewayListTrailsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels (the `GatewayListThirdPartyModels` operationId).
+	GatewayListThirdPartyModels(ctx context.Context, accountId string, params *GatewayListThirdPartyModelsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayCreateTrailWithBody Create Trail
+	// GatewayGetThirdPartyModel Gets a third-party BYOK model for an account.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels/{third_party_model_id} (the `GatewayGetThirdPartyModel` operationId).
+	GatewayGetThirdPartyModel(ctx context.Context, accountId string, thirdPartyModelId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListThroughputReservationContracts Lists an account's active reserved throughput contracts and the
+	// reservations they fund. Writes are admin-only.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/throughputReservationContracts (the `GatewayListThroughputReservationContracts` operationId).
+	GatewayListThroughputReservationContracts(ctx context.Context, accountId string, params *GatewayListThroughputReservationContractsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListThroughputReservationRequests performs a GET /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayListThroughputReservationRequests` operationId) request.
+	GatewayListThroughputReservationRequests(ctx context.Context, accountId string, params *GatewayListThroughputReservationRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateThroughputReservationRequestWithBody performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request,
+	// with any type of body and a specified content type.
+	GatewayCreateThroughputReservationRequestWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateThroughputReservationRequest performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request.
+	// Takes a body of the `application/json` content type.
+	GatewayCreateThroughputReservationRequest(ctx context.Context, accountId string, body GatewayCreateThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetThroughputReservationRequest performs a GET /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id} (the `GatewayGetThroughputReservationRequest` operationId) request.
+	GatewayGetThroughputReservationRequest(ctx context.Context, accountId string, throughputReservationRequestId string, params *GatewayGetThroughputReservationRequestParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelThroughputReservationRequestWithBody performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request,
+	// with any type of body and a specified content type.
+	GatewayCancelThroughputReservationRequestWithBody(ctx context.Context, accountId string, throughputReservationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCancelThroughputReservationRequest performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request.
+	// Takes a body of the `application/json` content type.
+	GatewayCancelThroughputReservationRequest(ctx context.Context, accountId string, throughputReservationRequestId string, body GatewayCancelThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListThroughputReservationLoras Lists the customer-owned LoRAs attached to a throughput reservation.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/loras (the `GatewayListThroughputReservationLoras` operationId).
+	GatewayListThroughputReservationLoras(ctx context.Context, accountId string, throughputReservationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListDedicatedThroughputReservationPerformanceMetrics performs a GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/performanceMetrics (the `GatewayListDedicatedThroughputReservationPerformanceMetrics` operationId) request.
+	GatewayListDedicatedThroughputReservationPerformanceMetrics(ctx context.Context, accountId string, throughputReservationId string, params *GatewayListDedicatedThroughputReservationPerformanceMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLoadThroughputReservationLoraWithBody Loads a customer-owned LoRA onto a dedicated throughput reservation.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-	GatewayCreateTrailWithBody(ctx context.Context, accountId string, params *GatewayCreateTrailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+	GatewayLoadThroughputReservationLoraWithBody(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayCreateTrail Create Trail
+	// GatewayLoadThroughputReservationLora Loads a customer-owned LoRA onto a dedicated throughput reservation.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-	GatewayCreateTrail(ctx context.Context, accountId string, params *GatewayCreateTrailParams, body GatewayCreateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+	GatewayLoadThroughputReservationLora(ctx context.Context, accountId string, throughputReservationId string, body GatewayLoadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayDeleteTrail Delete Trail
-	//
-	// Corresponds with DELETE /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayDeleteTrail` operationId).
-	GatewayDeleteTrail(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GatewayGetTrail CRUD APIs for trails.
-	// Get Trail
-	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayGetTrail` operationId).
-	GatewayGetTrail(ctx context.Context, accountId string, trailId string, params *GatewayGetTrailParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GatewayUpdateTrailWithBody Update Trail
+	// GatewayUnloadThroughputReservationLoraWithBody Unloads a LoRA previously attached to a dedicated throughput reservation.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-	GatewayUpdateTrailWithBody(ctx context.Context, accountId string, trailId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+	GatewayUnloadThroughputReservationLoraWithBody(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayUpdateTrail Update Trail
+	// GatewayUnloadThroughputReservationLora Unloads a LoRA previously attached to a dedicated throughput reservation.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-	GatewayUpdateTrail(ctx context.Context, accountId string, trailId string, body GatewayUpdateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+	GatewayUnloadThroughputReservationLora(ctx context.Context, accountId string, throughputReservationId string, body GatewayUnloadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayGetTrailMetrics Get Trail Metrics (trace counts, token usage from tracing service)
+	// GatewayListAccountTokenUsage Per-bucket token usage and ceiling by lane and model for the caller's account.
 	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id}:getMetrics (the `GatewayGetTrailMetrics` operationId).
-	GatewayGetTrailMetrics(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /v1/accounts/{account_id}/tokenUsage (the `GatewayListAccountTokenUsage` operationId).
+	GatewayListAccountTokenUsage(ctx context.Context, accountId string, params *GatewayListAccountTokenUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayListTrainingRuns List training runs under an account (Tinker RestClient list_training_runs).
 	//
@@ -1724,6 +2363,16 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingRuns/{training_run_id} (the `GatewayGetTrainingRun` operationId).
 	GatewayGetTrainingRun(ctx context.Context, accountId string, trainingRunId string, params *GatewayGetTrainingRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteCheckpoint2 Delete a checkpoint. Billing stops at or before the delete is accepted;
+	// the bytes are reclaimed in the background; a repeat request has no
+	// further effect. The delete covers what is stored under the name when it
+	// is accepted, including uploads already in progress; a checkpoint written
+	// under the same name later is not affected. The delete does not check
+	// whether a job is using the checkpoint; a job reading it may fail.
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/trainingRuns/{training_run_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint2` operationId).
+	GatewayDeleteCheckpoint2(ctx context.Context, accountId string, trainingRunId string, checkpointId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayAbortTrainingRunMaterializationWithBody Abort a pending training run when trainer materialization failed or timed
 	// out. INTERNAL: api_gateway calls this on failed Tinker create_model.
@@ -1871,45 +2520,43 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/trainingSessions/{training_session_id}:logMetrics (the `GatewayLogTrainingSessionMetrics` operationId).
 	GatewayLogTrainingSessionMetrics(ctx context.Context, accountId string, trainingSessionId string, body GatewayLogTrainingSessionMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayListTrainingShapes List Training Shapes
+	// GatewayListTrainingShapes Lists the latest-validated training shapes visible to the caller.
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingShapes (the `GatewayListTrainingShapes` operationId).
 	GatewayListTrainingShapes(ctx context.Context, accountId string, params *GatewayListTrainingShapesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayCreateTrainingShapeWithBody CRUD APIs for training shape.
-	// Create Training Shape
+	// GatewayCreateTrainingShapeWithBody Creates a training shape with an unvalidated, private initial version.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/trainingShapes (the `GatewayCreateTrainingShape` operationId).
 	GatewayCreateTrainingShapeWithBody(ctx context.Context, accountId string, params *GatewayCreateTrainingShapeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayCreateTrainingShape CRUD APIs for training shape.
-	// Create Training Shape
+	// GatewayCreateTrainingShape Creates a training shape with an unvalidated, private initial version.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/trainingShapes (the `GatewayCreateTrainingShape` operationId).
 	GatewayCreateTrainingShape(ctx context.Context, accountId string, params *GatewayCreateTrainingShapeParams, body GatewayCreateTrainingShapeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayDeleteTrainingShape Delete Training Shape
+	// GatewayDeleteTrainingShape Deletes a training shape and all of its versions.
 	//
 	// Corresponds with DELETE /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayDeleteTrainingShape` operationId).
 	GatewayDeleteTrainingShape(ctx context.Context, accountId string, trainingShapeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayGetTrainingShape Get Training Shape
+	// GatewayGetTrainingShape Gets the latest-validated training shape visible to the caller.
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayGetTrainingShape` operationId).
 	GatewayGetTrainingShape(ctx context.Context, accountId string, trainingShapeId string, params *GatewayGetTrainingShapeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayUpdateTrainingShapeWithBody Update Training Shape
+	// GatewayUpdateTrainingShapeWithBody Appends an unvalidated, private version with the requested updates.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayUpdateTrainingShape` operationId).
 	GatewayUpdateTrainingShapeWithBody(ctx context.Context, accountId string, trainingShapeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayUpdateTrainingShape Update Training Shape
+	// GatewayUpdateTrainingShape Appends an unvalidated, private version with the requested updates.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1942,16 +2589,12 @@ type ClientInterface interface {
 
 	// GatewayQueryUsageCostsWithBody Query grouped usage cost subtotals for an account.
 	//
-	// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
-	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/usageCosts:query (the `GatewayQueryUsageCosts` operationId).
 	GatewayQueryUsageCostsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayQueryUsageCosts Query grouped usage cost subtotals for an account.
-	//
-	// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2026,6 +2669,89 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/usageLimits (the `GatewayUpdateAccountUsageLimits` operationId).
 	GatewayUpdateAccountUsageLimits(ctx context.Context, accountId string, body GatewayUpdateAccountUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayQueryUsageSavingsWithBody Queries an account's usage cost at public list price against the same
+	// tokens on the baseline model, grouped by day, model, or user.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+	GatewayQueryUsageSavingsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayQueryUsageSavings Queries an account's usage cost at public list price against the same
+	// tokens on the baseline model, grouped by day, model, or user.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+	GatewayQueryUsageSavings(ctx context.Context, accountId string, body GatewayQueryUsageSavingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayListUserInvitations Lists the pending invitations to an account. Admins of the account or of
+	// its organization only.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/userInvitations (the `GatewayListUserInvitations` operationId).
+	GatewayListUserInvitations(ctx context.Context, accountId string, params *GatewayListUserInvitationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateUserInvitationWithBody Invites a person to an account that requires invitations and emails
+	// them. They become a user only by signing in as the invited address and
+	// accepting. Admins of the account or of its organization only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+	GatewayCreateUserInvitationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayCreateUserInvitation Invites a person to an account that requires invitations and emails
+	// them. They become a user only by signing in as the invited address and
+	// accepting. Admins of the account or of its organization only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+	GatewayCreateUserInvitation(ctx context.Context, accountId string, body GatewayCreateUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeleteUserInvitation Revokes a pending invitation. Admins of the account or of its organization
+	// only.
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayDeleteUserInvitation` operationId).
+	GatewayDeleteUserInvitation(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetUserInvitation Returns an invitation to the signed-in person it was sent to.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayGetUserInvitation` operationId).
+	GatewayGetUserInvitation(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayAcceptUserInvitationWithBody Accepts an invitation and returns the new user. Only the invited person,
+	// signed in with the invited email, may call it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+	GatewayAcceptUserInvitationWithBody(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayAcceptUserInvitation Accepts an invitation and returns the new user. Only the invited person,
+	// signed in with the invited email, may call it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+	GatewayAcceptUserInvitation(ctx context.Context, accountId string, userInvitationId string, body GatewayAcceptUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeclineUserInvitationWithBody Declines an invitation. Only the invited person, signed in with the
+	// invited email, may call it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+	GatewayDeclineUserInvitationWithBody(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayDeclineUserInvitation Declines an invitation. Only the invited person, signed in with the
+	// invited email, may call it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+	GatewayDeclineUserInvitation(ctx context.Context, accountId string, userInvitationId string, body GatewayDeclineUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GatewayListUserUsageLimits Lists every user's usage limits in the account (the roster: usage vs.
 	// effective cap and over-limit status per user).
@@ -2104,6 +2830,53 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/apiKeys:delete (the `GatewayDeleteApiKey` operationId).
 	GatewayDeleteApiKey(ctx context.Context, accountId string, userId string, body GatewayDeleteApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayGetUserSettings Returns a user's own settings. Readable by that user, or by an account
+	// admin on their behalf. A user who has never set a preference reads back
+	// the defaults.
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayGetUserSettings` operationId).
+	GatewayGetUserSettings(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateUserSettingsWithBody Updates a user's own settings. Writable by that user, or by an account
+	// admin on their behalf. If update_mask is omitted, populated non-empty
+	// fields are updated. Recognized output-only fields are ignored, and a mask
+	// with no mutable fields is a no-op. REST PATCH requests derive the mask
+	// from the request body.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+	GatewayUpdateUserSettingsWithBody(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayUpdateUserSettings Updates a user's own settings. Writable by that user, or by an account
+	// admin on their behalf. If update_mask is omitted, populated non-empty
+	// fields are updated. Recognized output-only fields are ignored, and a mask
+	// with no mutable fields is a no-op. REST PATCH requests derive the mask
+	// from the request body.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+	GatewayUpdateUserSettings(ctx context.Context, accountId string, userId string, body GatewayUpdateUserSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySendTestUsageReportWithBody Emails the caller a usage report for the last complete period, built from
+	// the given settings without saving them. Only account admins can send one,
+	// and only to their own address.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+	GatewaySendTestUsageReportWithBody(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySendTestUsageReport Emails the caller a usage report for the last complete period, built from
+	// the given settings without saving them. Only account admins can send one,
+	// and only to their own address.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+	GatewaySendTestUsageReport(ctx context.Context, accountId string, userId string, body GatewaySendTestUsageReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayGetUserUsageLimits Returns a single user's usage-limits singleton (override, effective cap,
 	// usage, and whether they are over limit).
 	//
@@ -2126,6 +2899,22 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/usageLimits (the `GatewayUpdateUserUsageLimits` operationId).
 	GatewayUpdateUserUsageLimits(ctx context.Context, accountId string, userId string, body GatewayUpdateUserUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GatewayQueryUsageCostReportWithBody Daily serverless token usage and cost by model, model tier, user and API
+	// key, priced at the account's subscription prices.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+	GatewayQueryUsageCostReportWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayQueryUsageCostReport Daily serverless token usage and cost by model, model tier, user and API
+	// key, priced at the account's subscription prices.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+	GatewayQueryUsageCostReport(ctx context.Context, accountId string, body GatewayQueryUsageCostReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GatewayTestEvaluationWithBody Similar to preview evaluation, but no need to create the evaluation entry first.
 	//
 	// Takes any type of body and a specified content type.
@@ -2140,19 +2929,110 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}:testeval (the `GatewayTestEvaluation` operationId).
 	GatewayTestEvaluation(ctx context.Context, accountId string, body GatewayTestEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayRefreshSessionTokenWithBody Refresh a session JWT before expiry with a fresh TTL.
+	// GatewayRevokeCurrentIDToken Revokes the currently authenticated OIDC ID token after its refresh token
+	// has been revoked at the issuer. No token is accepted in the request body.
+	//
+	// Corresponds with POST /v1/auth/revoke-id-token (the `GatewayRevokeCurrentIDToken` operationId).
+	GatewayRevokeCurrentIDToken(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLookupAzurePtuLimit Look up the current multi-tenant PTU allocation for a tenant + model pair
+	// (MSFT Azure Foundry): returns the currently-enforced PTU count, the most
+	// recently requested count, and the last request status. Returns NOT_FOUND
+	// when no allocation or request exists.
+	//
+	// Corresponds with GET /v1/azure/ptu/limits:lookup (the `GatewayLookupAzurePtuLimit` operationId).
+	GatewayLookupAzurePtuLimit(ctx context.Context, params *GatewayLookupAzurePtuLimitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayRevokeAzurePtuLimitWithBody Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+	// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Custom method — the allocation is keyed by
+	// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+	// standard Delete. Idempotent: revoking an allocation that does not exist
+	// succeeds.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-	GatewayRefreshSessionTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+	GatewayRevokeAzurePtuLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GatewayRefreshSessionToken Refresh a session JWT before expiry with a fresh TTL.
+	// GatewayRevokeAzurePtuLimit Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+	// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Custom method — the allocation is keyed by
+	// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+	// standard Delete. Idempotent: revoking an allocation that does not exist
+	// succeeds.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-	GatewayRefreshSessionToken(ctx context.Context, body GatewayRefreshSessionTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+	GatewayRevokeAzurePtuLimit(ctx context.Context, body GatewayRevokeAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySetAzurePtuLimitWithBody Set (create or replace) a multi-tenant PTU allocation for a customer + model
+	// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+	// the underlying rate-limit rows. Idempotent custom method (not a standard
+	// Create): the allocation is derived from rate-limit rows, not a resource.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+	GatewaySetAzurePtuLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySetAzurePtuLimit Set (create or replace) a multi-tenant PTU allocation for a customer + model
+	// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+	// the underlying rate-limit rows. Idempotent custom method (not a standard
+	// Create): the allocation is derived from rate-limit rows, not a resource.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+	GatewaySetAzurePtuLimit(ctx context.Context, body GatewaySetAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLookupAzureTpmLimit Look up the current PayGo serverless TPM limit for a Microsoft Foundry
+	// tenant + model pair: returns the enforced input_tpm and state. Sibling of
+	// LookupAzurePtuLimit. Returns NOT_FOUND when no limit exists.
+	//
+	// Corresponds with GET /v1/azure/tpm/limits:lookup (the `GatewayLookupAzureTpmLimit` operationId).
+	GatewayLookupAzureTpmLimit(ctx context.Context, params *GatewayLookupAzureTpmLimitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayRevokeAzureTpmLimitWithBody Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+	// pair: removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+	// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+	// revoking a limit that does not exist succeeds.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+	GatewayRevokeAzureTpmLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayRevokeAzureTpmLimit Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+	// pair: removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+	// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+	// revoking a limit that does not exist succeeds.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+	GatewayRevokeAzureTpmLimit(ctx context.Context, body GatewayRevokeAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySetAzureTpmLimitWithBody Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+	// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+	// Idempotent custom method.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+	GatewaySetAzureTpmLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewaySetAzureTpmLimit Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+	// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+	// Idempotent custom method.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+	GatewaySetAzureTpmLimit(ctx context.Context, body GatewaySetAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateChatCompletionV1ChatCompletionsPostWithBody Create Chat Completion
 	//
@@ -2325,6 +3205,57 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/validateModelConfig (the `GatewayValidateModelConfig` operationId).
 	GatewayValidateModelConfig(ctx context.Context, body GatewayValidateModelConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayGetWaitRoomSession Returns the caller's session in the named queue. Poll until state is ACTIVE.
+	//
+	// Corresponds with GET /v1/waitRoom/{roomName} (the `GatewayGetWaitRoomSession` operationId).
+	GatewayGetWaitRoomSession(ctx context.Context, roomName string, params *GatewayGetWaitRoomSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayHeartbeatWaitRoomSessionWithBody Refreshes the caller's place in the named queue and returns the current
+	// session. Stop calling it to give up a waiting place or an idle slot.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+	GatewayHeartbeatWaitRoomSessionWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayHeartbeatWaitRoomSession Refreshes the caller's place in the named queue and returns the current
+	// session. Stop calling it to give up a waiting place or an idle slot.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+	GatewayHeartbeatWaitRoomSession(ctx context.Context, roomName string, body GatewayHeartbeatWaitRoomSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayJoinWaitRoomWithBody Joins the named inference queue for the caller's account. Joining again
+	// while already queued returns the current session.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+	GatewayJoinWaitRoomWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayJoinWaitRoom Joins the named inference queue for the caller's account. Joining again
+	// while already queued returns the current session.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+	GatewayJoinWaitRoom(ctx context.Context, roomName string, body GatewayJoinWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLeaveWaitRoomWithBody Leaves the named queue and releases the caller's slot.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+	GatewayLeaveWaitRoomWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GatewayLeaveWaitRoom Leaves the named queue and releases the caller's slot.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+	GatewayLeaveWaitRoom(ctx context.Context, roomName string, body GatewayLeaveWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // GatewayListAccounts List Accounts
@@ -2485,6 +3416,21 @@ func (c *Client) GatewayGetBatchInferenceJob(ctx context.Context, accountId stri
 	return c.Client.Do(req)
 }
 
+// GatewayListBillableCheckpoints List an account's billable checkpoints.
+//
+// Corresponds with GET /v1/accounts/{account_id}/billableCheckpoints (the `GatewayListBillableCheckpoints` operationId).
+func (c *Client) GatewayListBillableCheckpoints(ctx context.Context, accountId string, params *GatewayListBillableCheckpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListBillableCheckpointsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayGetBillingSummary Get billing summary information for an account
 //
 // Corresponds with GET /v1/accounts/{account_id}/billing/summary (the `GatewayGetBillingSummary` operationId).
@@ -2554,6 +3500,55 @@ func (c *Client) GatewayUpdateBillingSettings(ctx context.Context, accountId str
 // Corresponds with GET /v1/accounts/{account_id}/billingUsage (the `GatewayGetAccountUsage` operationId).
 func (c *Client) GatewayGetAccountUsage(ctx context.Context, accountId string, params *GatewayGetAccountUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayGetAccountUsageRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetAccountUsage2WithBody Get Account Usage
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+func (c *Client) GatewayGetAccountUsage2WithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetAccountUsage2RequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetAccountUsage2 Get Account Usage
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+func (c *Client) GatewayGetAccountUsage2(ctx context.Context, accountId string, body GatewayGetAccountUsage2JSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetAccountUsage2Request(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetCheckpointStorageSummary Summarize an account's stored checkpoint bytes.
+//
+// Corresponds with GET /v1/accounts/{account_id}/checkpointStorageSummary (the `GatewayGetCheckpointStorageSummary` operationId).
+func (c *Client) GatewayGetCheckpointStorageSummary(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetCheckpointStorageSummaryRequest(c.Server, accountId)
 	if err != nil {
 		return nil, err
 	}
@@ -2909,6 +3904,40 @@ func (c *Client) GatewayGetDatasetUploadEndpoint(ctx context.Context, accountId 
 	return c.Client.Do(req)
 }
 
+// GatewayRenderDatasetPreviewWithBody Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+func (c *Client) GatewayRenderDatasetPreviewWithBody(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRenderDatasetPreviewRequestWithBody(c.Server, accountId, datasetId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayRenderDatasetPreview Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+func (c *Client) GatewayRenderDatasetPreview(ctx context.Context, accountId string, datasetId string, body GatewayRenderDatasetPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRenderDatasetPreviewRequest(c.Server, accountId, datasetId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewaySplitDatasetWithBody performs a POST /v1/accounts/{account_id}/datasets/{dataset_id}:splitDataset (the `GatewaySplitDataset` operationId) request,
 // with any type of body and a specified content type.
 func (c *Client) GatewaySplitDatasetWithBody(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3105,7 +4134,11 @@ func (c *Client) GatewayUpdateDeployedModel(ctx context.Context, accountId strin
 
 // GatewayMatchDeploymentShapeVersionsWithBody Match Deployment Shape Versions
 //
-// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+// Returns the deployment shape versions compatible with the provided
+// deployment create request. Use this to discover a validated shape before
+// creating a deployment with `deployment_shape` set — shapeless deployments
+// (raw accelerator type/count) skip validated-configuration checks and are
+// far more likely to fail at creation.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3124,7 +4157,11 @@ func (c *Client) GatewayMatchDeploymentShapeVersionsWithBody(ctx context.Context
 
 // GatewayMatchDeploymentShapeVersions Match Deployment Shape Versions
 //
-// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+// Returns the deployment shape versions compatible with the provided
+// deployment create request. Use this to discover a validated shape before
+// creating a deployment with `deployment_shape` set — shapeless deployments
+// (raw accelerator type/count) skip validated-configuration checks and are
+// far more likely to fail at creation.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3433,6 +4470,19 @@ func (c *Client) GatewayUpdateDeployment(ctx context.Context, accountId string, 
 	return c.Client.Do(req)
 }
 
+// GatewayListDeploymentEvents performs a GET /v1/accounts/{account_id}/deployments/{deployment_id}/events (the `GatewayListDeploymentEvents` operationId) request.
+func (c *Client) GatewayListDeploymentEvents(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListDeploymentEventsRequest(c.Server, accountId, deploymentId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayResetLedger Reset ledger for hot load
 //
 // Corresponds with DELETE /v1/accounts/{account_id}/deployments/{deployment_id}/ledger (the `GatewayResetLedger` operationId).
@@ -3478,11 +4528,111 @@ func (c *Client) GatewayListDeploymentShards(ctx context.Context, accountId stri
 	return c.Client.Do(req)
 }
 
+// GatewayListReplicaGroups List Replica Groups
+//
+// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups (the `GatewayListReplicaGroups` operationId).
+func (c *Client) GatewayListReplicaGroups(ctx context.Context, accountId string, deploymentId string, shardId string, params *GatewayListReplicaGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListReplicaGroupsRequest(c.Server, accountId, deploymentId, shardId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetReplicaGroup Get Replica Group
+//
+// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayGetReplicaGroup` operationId).
+func (c *Client) GatewayGetReplicaGroup(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, params *GatewayGetReplicaGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetReplicaGroupRequest(c.Server, accountId, deploymentId, shardId, replicaGroupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateReplicaGroupWithBody Update Replica Group desired counts (superuser only)
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+func (c *Client) GatewayUpdateReplicaGroupWithBody(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateReplicaGroupRequestWithBody(c.Server, accountId, deploymentId, shardId, replicaGroupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateReplicaGroup Update Replica Group desired counts (superuser only)
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+func (c *Client) GatewayUpdateReplicaGroup(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, body GatewayUpdateReplicaGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateReplicaGroupRequest(c.Server, accountId, deploymentId, shardId, replicaGroupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayGetTerminationMessage Get termination message from deployment
 //
 // Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/terminationMessage (the `GatewayGetTerminationMessage` operationId).
 func (c *Client) GatewayGetTerminationMessage(ctx context.Context, accountId string, deploymentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayGetTerminationMessageRequest(c.Server, accountId, deploymentId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteDeploymentTagsWithBody Delete `custom/*` Deployment tags. Only the named keys are removed;
+// all other annotations on the Deployment are left unchanged.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+func (c *Client) GatewayDeleteDeploymentTagsWithBody(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteDeploymentTagsRequestWithBody(c.Server, accountId, deploymentId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteDeploymentTags Delete `custom/*` Deployment tags. Only the named keys are removed;
+// all other annotations on the Deployment are left unchanged.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+func (c *Client) GatewayDeleteDeploymentTags(ctx context.Context, accountId string, deploymentId string, body GatewayDeleteDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteDeploymentTagsRequest(c.Server, accountId, deploymentId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3542,6 +4692,42 @@ func (c *Client) GatewayScaleDeployment(ctx context.Context, accountId string, d
 	return c.Client.Do(req)
 }
 
+// GatewaySetDeploymentTagsWithBody Set `custom/*` Deployment tags. Only the named keys are created or
+// overwritten; all other annotations on the Deployment are left unchanged.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+func (c *Client) GatewaySetDeploymentTagsWithBody(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetDeploymentTagsRequestWithBody(c.Server, accountId, deploymentId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySetDeploymentTags Set `custom/*` Deployment tags. Only the named keys are created or
+// overwritten; all other annotations on the Deployment are left unchanged.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+func (c *Client) GatewaySetDeploymentTags(ctx context.Context, accountId string, deploymentId string, body GatewaySetDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetDeploymentTagsRequest(c.Server, accountId, deploymentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayUndeleteDeploymentWithBody Undelete Deployment
 //
 // Takes any type of body and a specified content type.
@@ -3566,6 +4752,42 @@ func (c *Client) GatewayUndeleteDeploymentWithBody(ctx context.Context, accountI
 // Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:undelete (the `GatewayUndeleteDeployment` operationId).
 func (c *Client) GatewayUndeleteDeployment(ctx context.Context, accountId string, deploymentId string, body GatewayUndeleteDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayUndeleteDeploymentRequest(c.Server, accountId, deploymentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCheckPTUDeploymentCapacityWithBody CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+// be placed on the msft-foundry-prod reservation pool right now.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+func (c *Client) GatewayCheckPTUDeploymentCapacityWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCheckPTUDeploymentCapacityRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCheckPTUDeploymentCapacity CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+// be placed on the msft-foundry-prod reservation pool right now.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+func (c *Client) GatewayCheckPTUDeploymentCapacity(ctx context.Context, accountId string, body GatewayCheckPTUDeploymentCapacityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCheckPTUDeploymentCapacityRequest(c.Server, accountId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3676,6 +4898,166 @@ func (c *Client) GatewayUpdateDeveloperPass(ctx context.Context, accountId strin
 	return c.Client.Do(req)
 }
 
+// GatewayGetDirectorySyncConfiguration Returns customer-safe directory settings and observed connection status.
+// Raw provider identifiers are never returned.
+//
+// Corresponds with GET /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayGetDirectorySyncConfiguration` operationId).
+func (c *Client) GatewayGetDirectorySyncConfiguration(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetDirectorySyncConfigurationRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateDirectorySyncConfigurationWithBody Replaces the IT-contact email while setup is pending. No other field is
+// mutable through this method.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+func (c *Client) GatewayUpdateDirectorySyncConfigurationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateDirectorySyncConfigurationRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateDirectorySyncConfiguration Replaces the IT-contact email while setup is pending. No other field is
+// mutable through this method.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+func (c *Client) GatewayUpdateDirectorySyncConfiguration(ctx context.Context, accountId string, body GatewayUpdateDirectorySyncConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateDirectorySyncConfigurationRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayBeginDirectorySyncSetupWithBody Begins setup with the initial IT contact. The operation disables and locks
+// JIT before creating or adopting provider state. The caller must explicitly
+// acknowledge the JIT change.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+func (c *Client) GatewayBeginDirectorySyncSetupWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayBeginDirectorySyncSetupRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayBeginDirectorySyncSetup Begins setup with the initial IT contact. The operation disables and locks
+// JIT before creating or adopting provider state. The caller must explicitly
+// acknowledge the JIT change.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+func (c *Client) GatewayBeginDirectorySyncSetup(ctx context.Context, accountId string, body GatewayBeginDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayBeginDirectorySyncSetupRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelDirectorySyncSetupWithBody Cancels pending setup, cleans up the pending contact and invitation, and
+// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+func (c *Client) GatewayCancelDirectorySyncSetupWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelDirectorySyncSetupRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelDirectorySyncSetup Cancels pending setup, cleans up the pending contact and invitation, and
+// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+func (c *Client) GatewayCancelDirectorySyncSetup(ctx context.Context, accountId string, body GatewayCancelDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelDirectorySyncSetupRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayResendDirectorySyncInvitationWithBody Resends the setup invitation to the persisted IT contact.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+func (c *Client) GatewayResendDirectorySyncInvitationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayResendDirectorySyncInvitationRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayResendDirectorySyncInvitation Resends the setup invitation to the persisted IT contact.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+func (c *Client) GatewayResendDirectorySyncInvitation(ctx context.Context, accountId string, body GatewayResendDirectorySyncInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayResendDirectorySyncInvitationRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayListDpoJobs performs a GET /v1/accounts/{account_id}/dpoJobs (the `GatewayListDpoJobs` operationId) request.
 func (c *Client) GatewayListDpoJobs(ctx context.Context, accountId string, params *GatewayListDpoJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayListDpoJobsRequest(c.Server, accountId, params)
@@ -3733,6 +5115,55 @@ func (c *Client) GatewayDeleteDpoJob(ctx context.Context, accountId string, dpoJ
 // GatewayGetDpoJob performs a GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id} (the `GatewayGetDpoJob` operationId) request.
 func (c *Client) GatewayGetDpoJob(ctx context.Context, accountId string, dpoJobId string, params *GatewayGetDpoJobParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayGetDpoJobRequest(c.Server, accountId, dpoJobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListTrainingJobCheckpoints2 List checkpoints saved during a managed SFT or DPO/ORPO job.
+//
+// Corresponds with GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints2` operationId).
+func (c *Client) GatewayListTrainingJobCheckpoints2(ctx context.Context, accountId string, dpoJobId string, params *GatewayListTrainingJobCheckpoints2Params, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListTrainingJobCheckpoints2Request(c.Server, accountId, dpoJobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayPromoteTrainingJobCheckpoint2WithBody Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+func (c *Client) GatewayPromoteTrainingJobCheckpoint2WithBody(ctx context.Context, accountId string, dpoJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayPromoteTrainingJobCheckpoint2RequestWithBody(c.Server, accountId, dpoJobId, checkpointId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayPromoteTrainingJobCheckpoint2 Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+func (c *Client) GatewayPromoteTrainingJobCheckpoint2(ctx context.Context, accountId string, dpoJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpoint2JSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayPromoteTrainingJobCheckpoint2Request(c.Server, accountId, dpoJobId, checkpointId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3814,6 +5245,40 @@ func (c *Client) GatewayResumeDpoJobWithBody(ctx context.Context, accountId stri
 // Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}:resume (the `GatewayResumeDpoJob` operationId).
 func (c *Client) GatewayResumeDpoJob(ctx context.Context, accountId string, dpoJobId string, body GatewayResumeDpoJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayResumeDpoJobRequest(c.Server, accountId, dpoJobId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayEstimateDpoJobCostWithBody Estimate the cost of a managed preference job.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+func (c *Client) GatewayEstimateDpoJobCostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayEstimateDpoJobCostRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayEstimateDpoJobCost Estimate the cost of a managed preference job.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+func (c *Client) GatewayEstimateDpoJobCost(ctx context.Context, accountId string, body GatewayEstimateDpoJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayEstimateDpoJobCostRequest(c.Server, accountId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4686,6 +6151,378 @@ func (c *Client) GatewayUpdateExternalKey(ctx context.Context, accountId string,
 	return c.Client.Do(req)
 }
 
+// GatewayListGroupUsageLimitTiers List Group Usage Limit Tiers
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayListGroupUsageLimitTiers` operationId).
+func (c *Client) GatewayListGroupUsageLimitTiers(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitTiersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListGroupUsageLimitTiersRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroupUsageLimitTierWithBody Create Group Usage Limit Tier
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+func (c *Client) GatewayCreateGroupUsageLimitTierWithBody(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupUsageLimitTierRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroupUsageLimitTier Create Group Usage Limit Tier
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+func (c *Client) GatewayCreateGroupUsageLimitTier(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, body GatewayCreateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupUsageLimitTierRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteGroupUsageLimitTier Delete Group Usage Limit Tier
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayDeleteGroupUsageLimitTier` operationId).
+func (c *Client) GatewayDeleteGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteGroupUsageLimitTierRequest(c.Server, accountId, groupUsageLimitTierId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetGroupUsageLimitTier Get Group Usage Limit Tier
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayGetGroupUsageLimitTier` operationId).
+func (c *Client) GatewayGetGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, params *GatewayGetGroupUsageLimitTierParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetGroupUsageLimitTierRequest(c.Server, accountId, groupUsageLimitTierId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroupUsageLimitTierWithBody Update Group Usage Limit Tier
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+func (c *Client) GatewayUpdateGroupUsageLimitTierWithBody(ctx context.Context, accountId string, groupUsageLimitTierId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupUsageLimitTierRequestWithBody(c.Server, accountId, groupUsageLimitTierId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroupUsageLimitTier Update Group Usage Limit Tier
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+func (c *Client) GatewayUpdateGroupUsageLimitTier(ctx context.Context, accountId string, groupUsageLimitTierId string, body GatewayUpdateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupUsageLimitTierRequest(c.Server, accountId, groupUsageLimitTierId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListGroupUsageLimits List Group Usage Limits. Bound to the account rather than the group
+// collection because /v1/{parent=accounts/*/groups/*}/usageLimits is the same
+// path pattern GetGroupUsageLimits already serves; an account parent covers
+// every group, as the wildcard group ID does over gRPC.
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimits (the `GatewayListGroupUsageLimits` operationId).
+func (c *Client) GatewayListGroupUsageLimits(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListGroupUsageLimitsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListGroups List Groups
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups (the `GatewayListGroups` operationId).
+func (c *Client) GatewayListGroups(ctx context.Context, accountId string, params *GatewayListGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListGroupsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroupWithBody Create Group
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+func (c *Client) GatewayCreateGroupWithBody(ctx context.Context, accountId string, params *GatewayCreateGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroup Create Group
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+func (c *Client) GatewayCreateGroup(ctx context.Context, accountId string, params *GatewayCreateGroupParams, body GatewayCreateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteGroup Delete Group
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id} (the `GatewayDeleteGroup` operationId).
+func (c *Client) GatewayDeleteGroup(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteGroupRequest(c.Server, accountId, groupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetGroup Get Group
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id} (the `GatewayGetGroup` operationId).
+func (c *Client) GatewayGetGroup(ctx context.Context, accountId string, groupId string, params *GatewayGetGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetGroupRequest(c.Server, accountId, groupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroupWithBody Update Group
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+func (c *Client) GatewayUpdateGroupWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupRequestWithBody(c.Server, accountId, groupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroup Update Group
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+func (c *Client) GatewayUpdateGroup(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupRequest(c.Server, accountId, groupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListGroupMembers List Group Members
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayListGroupMembers` operationId).
+func (c *Client) GatewayListGroupMembers(ctx context.Context, accountId string, groupId string, params *GatewayListGroupMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListGroupMembersRequest(c.Server, accountId, groupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroupMemberWithBody Add Group Member
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+func (c *Client) GatewayCreateGroupMemberWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupMemberRequestWithBody(c.Server, accountId, groupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateGroupMember Add Group Member
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+func (c *Client) GatewayCreateGroupMember(ctx context.Context, accountId string, groupId string, body GatewayCreateGroupMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateGroupMemberRequest(c.Server, accountId, groupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteGroupMember Remove Group Member
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayDeleteGroupMember` operationId).
+func (c *Client) GatewayDeleteGroupMember(ctx context.Context, accountId string, groupId string, memberId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteGroupMemberRequest(c.Server, accountId, groupId, memberId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetGroupMember Get Group Member
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayGetGroupMember` operationId).
+func (c *Client) GatewayGetGroupMember(ctx context.Context, accountId string, groupId string, memberId string, params *GatewayGetGroupMemberParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetGroupMemberRequest(c.Server, accountId, groupId, memberId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetGroupUsageLimits Get Group Usage Limits
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayGetGroupUsageLimits` operationId).
+func (c *Client) GatewayGetGroupUsageLimits(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetGroupUsageLimitsRequest(c.Server, accountId, groupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroupUsageLimitsWithBody Update Group Usage Limits
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+func (c *Client) GatewayUpdateGroupUsageLimitsWithBody(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupUsageLimitsRequestWithBody(c.Server, accountId, groupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateGroupUsageLimits Update Group Usage Limits
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+func (c *Client) GatewayUpdateGroupUsageLimits(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateGroupUsageLimitsRequest(c.Server, accountId, groupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayListIdentityProviders List Identity Providers
 //
 // Corresponds with GET /v1/accounts/{account_id}/identityProviders (the `GatewayListIdentityProviders` operationId).
@@ -4789,6 +6626,24 @@ func (c *Client) GatewayUpdateIdentityProviderWithBody(ctx context.Context, acco
 // Corresponds with PATCH /v1/accounts/{account_id}/identityProviders/{identity_provider_id} (the `GatewayUpdateIdentityProvider` operationId).
 func (c *Client) GatewayUpdateIdentityProvider(ctx context.Context, accountId string, identityProviderId string, body GatewayUpdateIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayUpdateIdentityProviderRequest(c.Server, accountId, identityProviderId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListModelPrices Token prices that apply to the account for each serverless model, with
+// history, as SKUInfo entries that join to QueryUsageCostReport rows.
+// Prices come from the account's billing subscription, so negotiated prices
+// are included.
+//
+// Corresponds with GET /v1/accounts/{account_id}/modelPrices (the `GatewayListModelPrices` operationId).
+func (c *Client) GatewayListModelPrices(ctx context.Context, accountId string, params *GatewayListModelPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListModelPricesRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5209,6 +7064,201 @@ func (c *Client) GatewayGetPricingPlan(ctx context.Context, accountId string, pr
 	return c.Client.Do(req)
 }
 
+// GatewayListProviderKeyBindings performs a GET /v1/accounts/{account_id}/providerKeyBindings (the `GatewayListProviderKeyBindings` operationId) request.
+func (c *Client) GatewayListProviderKeyBindings(ctx context.Context, accountId string, params *GatewayListProviderKeyBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListProviderKeyBindingsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetProviderKeyBinding NOT_FOUND if never bound.
+//
+// Corresponds with GET /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id} (the `GatewayGetProviderKeyBinding` operationId).
+func (c *Client) GatewayGetProviderKeyBinding(ctx context.Context, accountId string, providerKeyBindingId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetProviderKeyBindingRequest(c.Server, accountId, providerKeyBindingId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayBindProviderKeyWithBody performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) GatewayBindProviderKeyWithBody(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayBindProviderKeyRequestWithBody(c.Server, accountId, providerKeyBindingId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayBindProviderKey performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) GatewayBindProviderKey(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayBindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayBindProviderKeyRequest(c.Server, accountId, providerKeyBindingId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUnbindProviderKeyWithBody performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) GatewayUnbindProviderKeyWithBody(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUnbindProviderKeyRequestWithBody(c.Server, accountId, providerKeyBindingId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUnbindProviderKey performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) GatewayUnbindProviderKey(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayUnbindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUnbindProviderKeyRequest(c.Server, accountId, providerKeyBindingId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListProviderKeys performs a GET /v1/accounts/{account_id}/providerKeys (the `GatewayListProviderKeys` operationId) request.
+func (c *Client) GatewayListProviderKeys(ctx context.Context, accountId string, params *GatewayListProviderKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListProviderKeysRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteProviderKey Delete a stored key. Does not change routing.
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayDeleteProviderKey` operationId).
+func (c *Client) GatewayDeleteProviderKey(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteProviderKeyRequest(c.Server, accountId, providerKeyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetProviderKey performs a GET /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayGetProviderKey` operationId) request.
+func (c *Client) GatewayGetProviderKey(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetProviderKeyRequest(c.Server, accountId, providerKeyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUploadProviderKeyWithBody Store a provider credential without changing routing.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+func (c *Client) GatewayUploadProviderKeyWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUploadProviderKeyRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUploadProviderKey Store a provider credential without changing routing.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+func (c *Client) GatewayUploadProviderKey(ctx context.Context, accountId string, body GatewayUploadProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUploadProviderKeyRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayVerifyFoundryWorkloadIdentityWithBody Verifies a Foundry workload identity before upload: issuer mint, Entra
+// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+func (c *Client) GatewayVerifyFoundryWorkloadIdentityWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayVerifyFoundryWorkloadIdentityRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayVerifyFoundryWorkloadIdentity Verifies a Foundry workload identity before upload: issuer mint, Entra
+// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+func (c *Client) GatewayVerifyFoundryWorkloadIdentity(ctx context.Context, accountId string, body GatewayVerifyFoundryWorkloadIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayVerifyFoundryWorkloadIdentityRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayListQuotas List Quotas
 //
 // Lists all quotas for an account.
@@ -5543,6 +7593,313 @@ func (c *Client) GatewayGetReservation(ctx context.Context, accountId string, re
 	return c.Client.Do(req)
 }
 
+// GatewayListReservedThroughputListPrices Lists resolved global or account-specific reserved throughput quotes.
+//
+// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputListPrices (the `GatewayListReservedThroughputListPrices` operationId).
+func (c *Client) GatewayListReservedThroughputListPrices(ctx context.Context, accountId string, params *GatewayListReservedThroughputListPricesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListReservedThroughputListPricesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListAccountReservedThroughputMetrics Account-scoped reserved-throughput usage for a reserved model's
+// usage_identifier, split into the portion covered by the reservation and the
+// overage above it.
+//
+// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputMetrics (the `GatewayListAccountReservedThroughputMetrics` operationId).
+func (c *Client) GatewayListAccountReservedThroughputMetrics(ctx context.Context, accountId string, params *GatewayListAccountReservedThroughputMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListAccountReservedThroughputMetricsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListRewardGuidedFineTuningJobs Lists reward-guided supervised-training jobs in an account.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayListRewardGuidedFineTuningJobs` operationId).
+func (c *Client) GatewayListRewardGuidedFineTuningJobs(ctx context.Context, accountId string, params *GatewayListRewardGuidedFineTuningJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListRewardGuidedFineTuningJobsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateRewardGuidedFineTuningJobWithBody Creates a single-round reward-guided supervised-training request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+func (c *Client) GatewayCreateRewardGuidedFineTuningJobWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardGuidedFineTuningJobRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateRewardGuidedFineTuningJob Creates a single-round reward-guided supervised-training request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+func (c *Client) GatewayCreateRewardGuidedFineTuningJob(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, body GatewayCreateRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardGuidedFineTuningJobRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetRewardGuidedFineTuningJob Gets a reward-guided supervised-training request and its progress.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id} (the `GatewayGetRewardGuidedFineTuningJob` operationId).
+func (c *Client) GatewayGetRewardGuidedFineTuningJob(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, params *GatewayGetRewardGuidedFineTuningJobParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetRewardGuidedFineTuningJobRequest(c.Server, accountId, rewardGuidedFineTuningJobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelRewardGuidedFineTuningJobWithBody Requests cancellation of a reward-guided supervised-training job.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+func (c *Client) GatewayCancelRewardGuidedFineTuningJobWithBody(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelRewardGuidedFineTuningJobRequestWithBody(c.Server, accountId, rewardGuidedFineTuningJobId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelRewardGuidedFineTuningJob Requests cancellation of a reward-guided supervised-training job.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+func (c *Client) GatewayCancelRewardGuidedFineTuningJob(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, body GatewayCancelRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelRewardGuidedFineTuningJobRequest(c.Server, accountId, rewardGuidedFineTuningJobId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListRewardModelTrainingJobs Lists reward-model training jobs in an account.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayListRewardModelTrainingJobs` operationId).
+func (c *Client) GatewayListRewardModelTrainingJobs(ctx context.Context, accountId string, params *GatewayListRewardModelTrainingJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListRewardModelTrainingJobsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateRewardModelTrainingJobWithBody Creates a durable reward-model training request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+func (c *Client) GatewayCreateRewardModelTrainingJobWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardModelTrainingJobRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateRewardModelTrainingJob Creates a durable reward-model training request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+func (c *Client) GatewayCreateRewardModelTrainingJob(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, body GatewayCreateRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardModelTrainingJobRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetRewardModelTrainingJob Gets a reward-model training request and its progress.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id} (the `GatewayGetRewardModelTrainingJob` operationId).
+func (c *Client) GatewayGetRewardModelTrainingJob(ctx context.Context, accountId string, rewardModelTrainingJobId string, params *GatewayGetRewardModelTrainingJobParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetRewardModelTrainingJobRequest(c.Server, accountId, rewardModelTrainingJobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelRewardModelTrainingJobWithBody Requests cancellation of a reward-model training job.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+func (c *Client) GatewayCancelRewardModelTrainingJobWithBody(ctx context.Context, accountId string, rewardModelTrainingJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelRewardModelTrainingJobRequestWithBody(c.Server, accountId, rewardModelTrainingJobId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelRewardModelTrainingJob Requests cancellation of a reward-model training job.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+func (c *Client) GatewayCancelRewardModelTrainingJob(ctx context.Context, accountId string, rewardModelTrainingJobId string, body GatewayCancelRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelRewardModelTrainingJobRequest(c.Server, accountId, rewardModelTrainingJobId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListRewards Lists Rewards in an account.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewards (the `GatewayListRewards` operationId).
+func (c *Client) GatewayListRewards(ctx context.Context, accountId string, params *GatewayListRewardsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListRewardsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateRewardWithBody Creates a reusable Reward from one criterion and Signal.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+func (c *Client) GatewayCreateRewardWithBody(ctx context.Context, accountId string, params *GatewayCreateRewardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateReward Creates a reusable Reward from one criterion and Signal.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+func (c *Client) GatewayCreateReward(ctx context.Context, accountId string, params *GatewayCreateRewardParams, body GatewayCreateRewardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateRewardRequest(c.Server, accountId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteReward Deletes a Reward.
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayDeleteReward` operationId).
+func (c *Client) GatewayDeleteReward(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteRewardRequest(c.Server, accountId, rewardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetReward Gets a Reward.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayGetReward` operationId).
+func (c *Client) GatewayGetReward(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetRewardRequest(c.Server, accountId, rewardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayListRlorTrainerJobs List Reinforcement Fine-tuning Steps
 //
 // Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs (the `GatewayListRlorTrainerJobs` operationId).
@@ -5637,6 +7994,26 @@ func (c *Client) GatewayListRlorTrainerJobCheckpoints(ctx context.Context, accou
 	return c.Client.Do(req)
 }
 
+// GatewayDeleteCheckpoint Delete a checkpoint. Billing stops at or before the delete is accepted;
+// the bytes are reclaimed in the background; a repeat request has no
+// further effect. The delete covers what is stored under the name when it
+// is accepted, including uploads already in progress; a checkpoint written
+// under the same name later is not affected. The delete does not check
+// whether a job is using the checkpoint; a job reading it may fail.
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint` operationId).
+func (c *Client) GatewayDeleteCheckpoint(ctx context.Context, accountId string, rlorTrainerJobId string, checkpointId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteCheckpointRequest(c.Server, accountId, rlorTrainerJobId, checkpointId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewaySyncRlorTrainerJobCheckpointWithBody Ensure an RLOR training checkpoint is present in the requested storage
 // availability class. By default this copies a single-region runtime
 // checkpoint into managed durable storage. Set
@@ -5718,6 +8095,55 @@ func (c *Client) GatewayCancelRlorTrainerJobWithBody(ctx context.Context, accoun
 // Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:cancel (the `GatewayCancelRlorTrainerJob` operationId).
 func (c *Client) GatewayCancelRlorTrainerJob(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayCancelRlorTrainerJobJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayCancelRlorTrainerJobRequest(c.Server, accountId, rlorTrainerJobId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetRlorTrainerJobMetricsFileEndpoint Get a signed URL for the metrics JSONL file reported by the training script.
+//
+// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:getMetricsFileEndpoint (the `GatewayGetRlorTrainerJobMetricsFileEndpoint` operationId).
+func (c *Client) GatewayGetRlorTrainerJobMetricsFileEndpoint(ctx context.Context, accountId string, rlorTrainerJobId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetRlorTrainerJobMetricsFileEndpointRequest(c.Server, accountId, rlorTrainerJobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLogRlorTrainerJobMetricsWithBody Append scalar metrics reported by the training script for an RLOR trainer job.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+func (c *Client) GatewayLogRlorTrainerJobMetricsWithBody(ctx context.Context, accountId string, rlorTrainerJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLogRlorTrainerJobMetricsRequestWithBody(c.Server, accountId, rlorTrainerJobId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLogRlorTrainerJobMetrics Append scalar metrics reported by the training script for an RLOR trainer job.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+func (c *Client) GatewayLogRlorTrainerJobMetrics(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayLogRlorTrainerJobMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLogRlorTrainerJobMetricsRequest(c.Server, accountId, rlorTrainerJobId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5979,6 +8405,21 @@ func (c *Client) GatewayUpdateSecret(ctx context.Context, accountId string, secr
 	return c.Client.Do(req)
 }
 
+// GatewayListAccountServerlessMetrics Account-scoped metrics for traffic on a serverless model's usage_identifier.
+//
+// Corresponds with GET /v1/accounts/{account_id}/serverlessMetrics (the `GatewayListAccountServerlessMetrics` operationId).
+func (c *Client) GatewayListAccountServerlessMetrics(ctx context.Context, accountId string, params *GatewayListAccountServerlessMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListAccountServerlessMetricsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayListServerlessModels List serverless models available to the account (public catalog).
 //
 // Corresponds with GET /v1/accounts/{account_id}/serverlessModels (the `GatewayListServerlessModels` operationId).
@@ -6105,6 +8546,55 @@ func (c *Client) GatewayGetSupervisedFineTuningJob(ctx context.Context, accountI
 	return c.Client.Do(req)
 }
 
+// GatewayListTrainingJobCheckpoints List checkpoints saved during a managed SFT or DPO/ORPO job.
+//
+// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints` operationId).
+func (c *Client) GatewayListTrainingJobCheckpoints(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayListTrainingJobCheckpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListTrainingJobCheckpointsRequest(c.Server, accountId, supervisedFineTuningJobId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayPromoteTrainingJobCheckpointWithBody Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+func (c *Client) GatewayPromoteTrainingJobCheckpointWithBody(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayPromoteTrainingJobCheckpointRequestWithBody(c.Server, accountId, supervisedFineTuningJobId, checkpointId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayPromoteTrainingJobCheckpoint Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+func (c *Client) GatewayPromoteTrainingJobCheckpoint(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpointJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayPromoteTrainingJobCheckpointRequest(c.Server, accountId, supervisedFineTuningJobId, checkpointId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayCancelSupervisedFineTuningJobWithBody Cancel Supervised Fine-tuning Job
 //
 // Takes any type of body and a specified content type.
@@ -6207,11 +8697,11 @@ func (c *Client) GatewayEstimateSupervisedFineTuningJobCost(ctx context.Context,
 	return c.Client.Do(req)
 }
 
-// GatewayListTrails List Trails
+// GatewayListThirdPartyModels Lists third-party BYOK models for an account.
 //
-// Corresponds with GET /v1/accounts/{account_id}/trails (the `GatewayListTrails` operationId).
-func (c *Client) GatewayListTrails(ctx context.Context, accountId string, params *GatewayListTrailsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayListTrailsRequest(c.Server, accountId, params)
+// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels (the `GatewayListThirdPartyModels` operationId).
+func (c *Client) GatewayListThirdPartyModels(ctx context.Context, accountId string, params *GatewayListThirdPartyModelsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListThirdPartyModelsRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -6222,13 +8712,154 @@ func (c *Client) GatewayListTrails(ctx context.Context, accountId string, params
 	return c.Client.Do(req)
 }
 
-// GatewayCreateTrailWithBody Create Trail
+// GatewayGetThirdPartyModel Gets a third-party BYOK model for an account.
+//
+// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels/{third_party_model_id} (the `GatewayGetThirdPartyModel` operationId).
+func (c *Client) GatewayGetThirdPartyModel(ctx context.Context, accountId string, thirdPartyModelId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetThirdPartyModelRequest(c.Server, accountId, thirdPartyModelId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListThroughputReservationContracts Lists an account's active reserved throughput contracts and the
+// reservations they fund. Writes are admin-only.
+//
+// Corresponds with GET /v1/accounts/{account_id}/throughputReservationContracts (the `GatewayListThroughputReservationContracts` operationId).
+func (c *Client) GatewayListThroughputReservationContracts(ctx context.Context, accountId string, params *GatewayListThroughputReservationContractsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListThroughputReservationContractsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListThroughputReservationRequests performs a GET /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayListThroughputReservationRequests` operationId) request.
+func (c *Client) GatewayListThroughputReservationRequests(ctx context.Context, accountId string, params *GatewayListThroughputReservationRequestsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListThroughputReservationRequestsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateThroughputReservationRequestWithBody performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) GatewayCreateThroughputReservationRequestWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateThroughputReservationRequestRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateThroughputReservationRequest performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) GatewayCreateThroughputReservationRequest(ctx context.Context, accountId string, body GatewayCreateThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateThroughputReservationRequestRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetThroughputReservationRequest performs a GET /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id} (the `GatewayGetThroughputReservationRequest` operationId) request.
+func (c *Client) GatewayGetThroughputReservationRequest(ctx context.Context, accountId string, throughputReservationRequestId string, params *GatewayGetThroughputReservationRequestParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetThroughputReservationRequestRequest(c.Server, accountId, throughputReservationRequestId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelThroughputReservationRequestWithBody performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request,
+// with any type of body and a specified content type.
+func (c *Client) GatewayCancelThroughputReservationRequestWithBody(ctx context.Context, accountId string, throughputReservationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelThroughputReservationRequestRequestWithBody(c.Server, accountId, throughputReservationRequestId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCancelThroughputReservationRequest performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request.
+// Takes a body of the `application/json` content type.
+func (c *Client) GatewayCancelThroughputReservationRequest(ctx context.Context, accountId string, throughputReservationRequestId string, body GatewayCancelThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCancelThroughputReservationRequestRequest(c.Server, accountId, throughputReservationRequestId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListThroughputReservationLoras Lists the customer-owned LoRAs attached to a throughput reservation.
+//
+// Corresponds with GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/loras (the `GatewayListThroughputReservationLoras` operationId).
+func (c *Client) GatewayListThroughputReservationLoras(ctx context.Context, accountId string, throughputReservationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListThroughputReservationLorasRequest(c.Server, accountId, throughputReservationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListDedicatedThroughputReservationPerformanceMetrics performs a GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/performanceMetrics (the `GatewayListDedicatedThroughputReservationPerformanceMetrics` operationId) request.
+func (c *Client) GatewayListDedicatedThroughputReservationPerformanceMetrics(ctx context.Context, accountId string, throughputReservationId string, params *GatewayListDedicatedThroughputReservationPerformanceMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListDedicatedThroughputReservationPerformanceMetricsRequest(c.Server, accountId, throughputReservationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLoadThroughputReservationLoraWithBody Loads a customer-owned LoRA onto a dedicated throughput reservation.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-func (c *Client) GatewayCreateTrailWithBody(ctx context.Context, accountId string, params *GatewayCreateTrailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayCreateTrailRequestWithBody(c.Server, accountId, params, contentType, body)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+func (c *Client) GatewayLoadThroughputReservationLoraWithBody(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLoadThroughputReservationLoraRequestWithBody(c.Server, accountId, throughputReservationId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6239,13 +8870,13 @@ func (c *Client) GatewayCreateTrailWithBody(ctx context.Context, accountId strin
 	return c.Client.Do(req)
 }
 
-// GatewayCreateTrail Create Trail
+// GatewayLoadThroughputReservationLora Loads a customer-owned LoRA onto a dedicated throughput reservation.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-func (c *Client) GatewayCreateTrail(ctx context.Context, accountId string, params *GatewayCreateTrailParams, body GatewayCreateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayCreateTrailRequest(c.Server, accountId, params, body)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+func (c *Client) GatewayLoadThroughputReservationLora(ctx context.Context, accountId string, throughputReservationId string, body GatewayLoadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLoadThroughputReservationLoraRequest(c.Server, accountId, throughputReservationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6256,44 +8887,13 @@ func (c *Client) GatewayCreateTrail(ctx context.Context, accountId string, param
 	return c.Client.Do(req)
 }
 
-// GatewayDeleteTrail Delete Trail
-//
-// Corresponds with DELETE /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayDeleteTrail` operationId).
-func (c *Client) GatewayDeleteTrail(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayDeleteTrailRequest(c.Server, accountId, trailId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GatewayGetTrail CRUD APIs for trails.
-// Get Trail
-//
-// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayGetTrail` operationId).
-func (c *Client) GatewayGetTrail(ctx context.Context, accountId string, trailId string, params *GatewayGetTrailParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayGetTrailRequest(c.Server, accountId, trailId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GatewayUpdateTrailWithBody Update Trail
+// GatewayUnloadThroughputReservationLoraWithBody Unloads a LoRA previously attached to a dedicated throughput reservation.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-func (c *Client) GatewayUpdateTrailWithBody(ctx context.Context, accountId string, trailId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayUpdateTrailRequestWithBody(c.Server, accountId, trailId, contentType, body)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+func (c *Client) GatewayUnloadThroughputReservationLoraWithBody(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUnloadThroughputReservationLoraRequestWithBody(c.Server, accountId, throughputReservationId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6304,13 +8904,13 @@ func (c *Client) GatewayUpdateTrailWithBody(ctx context.Context, accountId strin
 	return c.Client.Do(req)
 }
 
-// GatewayUpdateTrail Update Trail
+// GatewayUnloadThroughputReservationLora Unloads a LoRA previously attached to a dedicated throughput reservation.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-func (c *Client) GatewayUpdateTrail(ctx context.Context, accountId string, trailId string, body GatewayUpdateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayUpdateTrailRequest(c.Server, accountId, trailId, body)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+func (c *Client) GatewayUnloadThroughputReservationLora(ctx context.Context, accountId string, throughputReservationId string, body GatewayUnloadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUnloadThroughputReservationLoraRequest(c.Server, accountId, throughputReservationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6321,11 +8921,11 @@ func (c *Client) GatewayUpdateTrail(ctx context.Context, accountId string, trail
 	return c.Client.Do(req)
 }
 
-// GatewayGetTrailMetrics Get Trail Metrics (trace counts, token usage from tracing service)
+// GatewayListAccountTokenUsage Per-bucket token usage and ceiling by lane and model for the caller's account.
 //
-// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id}:getMetrics (the `GatewayGetTrailMetrics` operationId).
-func (c *Client) GatewayGetTrailMetrics(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayGetTrailMetricsRequest(c.Server, accountId, trailId)
+// Corresponds with GET /v1/accounts/{account_id}/tokenUsage (the `GatewayListAccountTokenUsage` operationId).
+func (c *Client) GatewayListAccountTokenUsage(ctx context.Context, accountId string, params *GatewayListAccountTokenUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListAccountTokenUsageRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -6394,6 +8994,26 @@ func (c *Client) GatewayCreateTrainingRun(ctx context.Context, accountId string,
 // Corresponds with GET /v1/accounts/{account_id}/trainingRuns/{training_run_id} (the `GatewayGetTrainingRun` operationId).
 func (c *Client) GatewayGetTrainingRun(ctx context.Context, accountId string, trainingRunId string, params *GatewayGetTrainingRunParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayGetTrainingRunRequest(c.Server, accountId, trainingRunId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteCheckpoint2 Delete a checkpoint. Billing stops at or before the delete is accepted;
+// the bytes are reclaimed in the background; a repeat request has no
+// further effect. The delete covers what is stored under the name when it
+// is accepted, including uploads already in progress; a checkpoint written
+// under the same name later is not affected. The delete does not check
+// whether a job is using the checkpoint; a job reading it may fail.
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/trainingRuns/{training_run_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint2` operationId).
+func (c *Client) GatewayDeleteCheckpoint2(ctx context.Context, accountId string, trainingRunId string, checkpointId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteCheckpoint2Request(c.Server, accountId, trainingRunId, checkpointId)
 	if err != nil {
 		return nil, err
 	}
@@ -6750,7 +9370,7 @@ func (c *Client) GatewayLogTrainingSessionMetrics(ctx context.Context, accountId
 	return c.Client.Do(req)
 }
 
-// GatewayListTrainingShapes List Training Shapes
+// GatewayListTrainingShapes Lists the latest-validated training shapes visible to the caller.
 //
 // Corresponds with GET /v1/accounts/{account_id}/trainingShapes (the `GatewayListTrainingShapes` operationId).
 func (c *Client) GatewayListTrainingShapes(ctx context.Context, accountId string, params *GatewayListTrainingShapesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6765,8 +9385,7 @@ func (c *Client) GatewayListTrainingShapes(ctx context.Context, accountId string
 	return c.Client.Do(req)
 }
 
-// GatewayCreateTrainingShapeWithBody CRUD APIs for training shape.
-// Create Training Shape
+// GatewayCreateTrainingShapeWithBody Creates a training shape with an unvalidated, private initial version.
 //
 // Takes any type of body and a specified content type.
 //
@@ -6783,8 +9402,7 @@ func (c *Client) GatewayCreateTrainingShapeWithBody(ctx context.Context, account
 	return c.Client.Do(req)
 }
 
-// GatewayCreateTrainingShape CRUD APIs for training shape.
-// Create Training Shape
+// GatewayCreateTrainingShape Creates a training shape with an unvalidated, private initial version.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6801,7 +9419,7 @@ func (c *Client) GatewayCreateTrainingShape(ctx context.Context, accountId strin
 	return c.Client.Do(req)
 }
 
-// GatewayDeleteTrainingShape Delete Training Shape
+// GatewayDeleteTrainingShape Deletes a training shape and all of its versions.
 //
 // Corresponds with DELETE /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayDeleteTrainingShape` operationId).
 func (c *Client) GatewayDeleteTrainingShape(ctx context.Context, accountId string, trainingShapeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6816,7 +9434,7 @@ func (c *Client) GatewayDeleteTrainingShape(ctx context.Context, accountId strin
 	return c.Client.Do(req)
 }
 
-// GatewayGetTrainingShape Get Training Shape
+// GatewayGetTrainingShape Gets the latest-validated training shape visible to the caller.
 //
 // Corresponds with GET /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayGetTrainingShape` operationId).
 func (c *Client) GatewayGetTrainingShape(ctx context.Context, accountId string, trainingShapeId string, params *GatewayGetTrainingShapeParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6831,7 +9449,7 @@ func (c *Client) GatewayGetTrainingShape(ctx context.Context, accountId string, 
 	return c.Client.Do(req)
 }
 
-// GatewayUpdateTrainingShapeWithBody Update Training Shape
+// GatewayUpdateTrainingShapeWithBody Appends an unvalidated, private version with the requested updates.
 //
 // Takes any type of body and a specified content type.
 //
@@ -6848,7 +9466,7 @@ func (c *Client) GatewayUpdateTrainingShapeWithBody(ctx context.Context, account
 	return c.Client.Do(req)
 }
 
-// GatewayUpdateTrainingShape Update Training Shape
+// GatewayUpdateTrainingShape Appends an unvalidated, private version with the requested updates.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6931,8 +9549,6 @@ func (c *Client) GatewayUpdateTrainingShapeVersion(ctx context.Context, accountI
 
 // GatewayQueryUsageCostsWithBody Query grouped usage cost subtotals for an account.
 //
-// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
-//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/accounts/{account_id}/usageCosts:query (the `GatewayQueryUsageCosts` operationId).
@@ -6949,8 +9565,6 @@ func (c *Client) GatewayQueryUsageCostsWithBody(ctx context.Context, accountId s
 }
 
 // GatewayQueryUsageCosts Query grouped usage cost subtotals for an account.
-//
-// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7126,6 +9740,199 @@ func (c *Client) GatewayUpdateAccountUsageLimitsWithBody(ctx context.Context, ac
 // Corresponds with PATCH /v1/accounts/{account_id}/usageLimits (the `GatewayUpdateAccountUsageLimits` operationId).
 func (c *Client) GatewayUpdateAccountUsageLimits(ctx context.Context, accountId string, body GatewayUpdateAccountUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayUpdateAccountUsageLimitsRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayQueryUsageSavingsWithBody Queries an account's usage cost at public list price against the same
+// tokens on the baseline model, grouped by day, model, or user.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+func (c *Client) GatewayQueryUsageSavingsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayQueryUsageSavingsRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayQueryUsageSavings Queries an account's usage cost at public list price against the same
+// tokens on the baseline model, grouped by day, model, or user.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+func (c *Client) GatewayQueryUsageSavings(ctx context.Context, accountId string, body GatewayQueryUsageSavingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayQueryUsageSavingsRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayListUserInvitations Lists the pending invitations to an account. Admins of the account or of
+// its organization only.
+//
+// Corresponds with GET /v1/accounts/{account_id}/userInvitations (the `GatewayListUserInvitations` operationId).
+func (c *Client) GatewayListUserInvitations(ctx context.Context, accountId string, params *GatewayListUserInvitationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayListUserInvitationsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateUserInvitationWithBody Invites a person to an account that requires invitations and emails
+// them. They become a user only by signing in as the invited address and
+// accepting. Admins of the account or of its organization only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+func (c *Client) GatewayCreateUserInvitationWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateUserInvitationRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayCreateUserInvitation Invites a person to an account that requires invitations and emails
+// them. They become a user only by signing in as the invited address and
+// accepting. Admins of the account or of its organization only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+func (c *Client) GatewayCreateUserInvitation(ctx context.Context, accountId string, body GatewayCreateUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayCreateUserInvitationRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeleteUserInvitation Revokes a pending invitation. Admins of the account or of its organization
+// only.
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayDeleteUserInvitation` operationId).
+func (c *Client) GatewayDeleteUserInvitation(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeleteUserInvitationRequest(c.Server, accountId, userInvitationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetUserInvitation Returns an invitation to the signed-in person it was sent to.
+//
+// Corresponds with GET /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayGetUserInvitation` operationId).
+func (c *Client) GatewayGetUserInvitation(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetUserInvitationRequest(c.Server, accountId, userInvitationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayAcceptUserInvitationWithBody Accepts an invitation and returns the new user. Only the invited person,
+// signed in with the invited email, may call it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+func (c *Client) GatewayAcceptUserInvitationWithBody(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayAcceptUserInvitationRequestWithBody(c.Server, accountId, userInvitationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayAcceptUserInvitation Accepts an invitation and returns the new user. Only the invited person,
+// signed in with the invited email, may call it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+func (c *Client) GatewayAcceptUserInvitation(ctx context.Context, accountId string, userInvitationId string, body GatewayAcceptUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayAcceptUserInvitationRequest(c.Server, accountId, userInvitationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeclineUserInvitationWithBody Declines an invitation. Only the invited person, signed in with the
+// invited email, may call it.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+func (c *Client) GatewayDeclineUserInvitationWithBody(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeclineUserInvitationRequestWithBody(c.Server, accountId, userInvitationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayDeclineUserInvitation Declines an invitation. Only the invited person, signed in with the
+// invited email, may call it.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+func (c *Client) GatewayDeclineUserInvitation(ctx context.Context, accountId string, userInvitationId string, body GatewayDeclineUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayDeclineUserInvitationRequest(c.Server, accountId, userInvitationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7333,6 +10140,103 @@ func (c *Client) GatewayDeleteApiKey(ctx context.Context, accountId string, user
 	return c.Client.Do(req)
 }
 
+// GatewayGetUserSettings Returns a user's own settings. Readable by that user, or by an account
+// admin on their behalf. A user who has never set a preference reads back
+// the defaults.
+//
+// Corresponds with GET /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayGetUserSettings` operationId).
+func (c *Client) GatewayGetUserSettings(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetUserSettingsRequest(c.Server, accountId, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateUserSettingsWithBody Updates a user's own settings. Writable by that user, or by an account
+// admin on their behalf. If update_mask is omitted, populated non-empty
+// fields are updated. Recognized output-only fields are ignored, and a mask
+// with no mutable fields is a no-op. REST PATCH requests derive the mask
+// from the request body.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+func (c *Client) GatewayUpdateUserSettingsWithBody(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateUserSettingsRequestWithBody(c.Server, accountId, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayUpdateUserSettings Updates a user's own settings. Writable by that user, or by an account
+// admin on their behalf. If update_mask is omitted, populated non-empty
+// fields are updated. Recognized output-only fields are ignored, and a mask
+// with no mutable fields is a no-op. REST PATCH requests derive the mask
+// from the request body.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+func (c *Client) GatewayUpdateUserSettings(ctx context.Context, accountId string, userId string, body GatewayUpdateUserSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayUpdateUserSettingsRequest(c.Server, accountId, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySendTestUsageReportWithBody Emails the caller a usage report for the last complete period, built from
+// the given settings without saving them. Only account admins can send one,
+// and only to their own address.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+func (c *Client) GatewaySendTestUsageReportWithBody(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySendTestUsageReportRequestWithBody(c.Server, accountId, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySendTestUsageReport Emails the caller a usage report for the last complete period, built from
+// the given settings without saving them. Only account admins can send one,
+// and only to their own address.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+func (c *Client) GatewaySendTestUsageReport(ctx context.Context, accountId string, userId string, body GatewaySendTestUsageReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySendTestUsageReportRequest(c.Server, accountId, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayGetUserUsageLimits Returns a single user's usage-limits singleton (override, effective cap,
 // usage, and whether they are over limit).
 //
@@ -7385,6 +10289,42 @@ func (c *Client) GatewayUpdateUserUsageLimits(ctx context.Context, accountId str
 	return c.Client.Do(req)
 }
 
+// GatewayQueryUsageCostReportWithBody Daily serverless token usage and cost by model, model tier, user and API
+// key, priced at the account's subscription prices.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+func (c *Client) GatewayQueryUsageCostReportWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayQueryUsageCostReportRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayQueryUsageCostReport Daily serverless token usage and cost by model, model tier, user and API
+// key, priced at the account's subscription prices.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+func (c *Client) GatewayQueryUsageCostReport(ctx context.Context, accountId string, body GatewayQueryUsageCostReportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayQueryUsageCostReportRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GatewayTestEvaluationWithBody Similar to preview evaluation, but no need to create the evaluation entry first.
 //
 // Takes any type of body and a specified content type.
@@ -7419,13 +10359,12 @@ func (c *Client) GatewayTestEvaluation(ctx context.Context, accountId string, bo
 	return c.Client.Do(req)
 }
 
-// GatewayRefreshSessionTokenWithBody Refresh a session JWT before expiry with a fresh TTL.
+// GatewayRevokeCurrentIDToken Revokes the currently authenticated OIDC ID token after its refresh token
+// has been revoked at the issuer. No token is accepted in the request body.
 //
-// Takes any type of body and a specified content type.
-//
-// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-func (c *Client) GatewayRefreshSessionTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayRefreshSessionTokenRequestWithBody(c.Server, contentType, body)
+// Corresponds with POST /v1/auth/revoke-id-token (the `GatewayRevokeCurrentIDToken` operationId).
+func (c *Client) GatewayRevokeCurrentIDToken(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRevokeCurrentIDTokenRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -7436,13 +10375,195 @@ func (c *Client) GatewayRefreshSessionTokenWithBody(ctx context.Context, content
 	return c.Client.Do(req)
 }
 
-// GatewayRefreshSessionToken Refresh a session JWT before expiry with a fresh TTL.
+// GatewayLookupAzurePtuLimit Look up the current multi-tenant PTU allocation for a tenant + model pair
+// (MSFT Azure Foundry): returns the currently-enforced PTU count, the most
+// recently requested count, and the last request status. Returns NOT_FOUND
+// when no allocation or request exists.
+//
+// Corresponds with GET /v1/azure/ptu/limits:lookup (the `GatewayLookupAzurePtuLimit` operationId).
+func (c *Client) GatewayLookupAzurePtuLimit(ctx context.Context, params *GatewayLookupAzurePtuLimitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLookupAzurePtuLimitRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayRevokeAzurePtuLimitWithBody Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Custom method — the allocation is keyed by
+// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+// standard Delete. Idempotent: revoking an allocation that does not exist
+// succeeds.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+func (c *Client) GatewayRevokeAzurePtuLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRevokeAzurePtuLimitRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayRevokeAzurePtuLimit Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Custom method — the allocation is keyed by
+// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+// standard Delete. Idempotent: revoking an allocation that does not exist
+// succeeds.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-func (c *Client) GatewayRefreshSessionToken(ctx context.Context, body GatewayRefreshSessionTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGatewayRefreshSessionTokenRequest(c.Server, body)
+// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+func (c *Client) GatewayRevokeAzurePtuLimit(ctx context.Context, body GatewayRevokeAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRevokeAzurePtuLimitRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySetAzurePtuLimitWithBody Set (create or replace) a multi-tenant PTU allocation for a customer + model
+// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+// the underlying rate-limit rows. Idempotent custom method (not a standard
+// Create): the allocation is derived from rate-limit rows, not a resource.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+func (c *Client) GatewaySetAzurePtuLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetAzurePtuLimitRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySetAzurePtuLimit Set (create or replace) a multi-tenant PTU allocation for a customer + model
+// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+// the underlying rate-limit rows. Idempotent custom method (not a standard
+// Create): the allocation is derived from rate-limit rows, not a resource.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+func (c *Client) GatewaySetAzurePtuLimit(ctx context.Context, body GatewaySetAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetAzurePtuLimitRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLookupAzureTpmLimit Look up the current PayGo serverless TPM limit for a Microsoft Foundry
+// tenant + model pair: returns the enforced input_tpm and state. Sibling of
+// LookupAzurePtuLimit. Returns NOT_FOUND when no limit exists.
+//
+// Corresponds with GET /v1/azure/tpm/limits:lookup (the `GatewayLookupAzureTpmLimit` operationId).
+func (c *Client) GatewayLookupAzureTpmLimit(ctx context.Context, params *GatewayLookupAzureTpmLimitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLookupAzureTpmLimitRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayRevokeAzureTpmLimitWithBody Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+// pair: removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+// revoking a limit that does not exist succeeds.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+func (c *Client) GatewayRevokeAzureTpmLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRevokeAzureTpmLimitRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayRevokeAzureTpmLimit Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+// pair: removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+// revoking a limit that does not exist succeeds.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+func (c *Client) GatewayRevokeAzureTpmLimit(ctx context.Context, body GatewayRevokeAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayRevokeAzureTpmLimitRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySetAzureTpmLimitWithBody Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+// Idempotent custom method.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+func (c *Client) GatewaySetAzureTpmLimitWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetAzureTpmLimitRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewaySetAzureTpmLimit Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+// Idempotent custom method.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+func (c *Client) GatewaySetAzureTpmLimit(ctx context.Context, body GatewaySetAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewaySetAzureTpmLimitRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7766,6 +10887,127 @@ func (c *Client) GatewayValidateModelConfigWithBody(ctx context.Context, content
 // Corresponds with POST /v1/validateModelConfig (the `GatewayValidateModelConfig` operationId).
 func (c *Client) GatewayValidateModelConfig(ctx context.Context, body GatewayValidateModelConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGatewayValidateModelConfigRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayGetWaitRoomSession Returns the caller's session in the named queue. Poll until state is ACTIVE.
+//
+// Corresponds with GET /v1/waitRoom/{roomName} (the `GatewayGetWaitRoomSession` operationId).
+func (c *Client) GatewayGetWaitRoomSession(ctx context.Context, roomName string, params *GatewayGetWaitRoomSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayGetWaitRoomSessionRequest(c.Server, roomName, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayHeartbeatWaitRoomSessionWithBody Refreshes the caller's place in the named queue and returns the current
+// session. Stop calling it to give up a waiting place or an idle slot.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+func (c *Client) GatewayHeartbeatWaitRoomSessionWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayHeartbeatWaitRoomSessionRequestWithBody(c.Server, roomName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayHeartbeatWaitRoomSession Refreshes the caller's place in the named queue and returns the current
+// session. Stop calling it to give up a waiting place or an idle slot.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+func (c *Client) GatewayHeartbeatWaitRoomSession(ctx context.Context, roomName string, body GatewayHeartbeatWaitRoomSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayHeartbeatWaitRoomSessionRequest(c.Server, roomName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayJoinWaitRoomWithBody Joins the named inference queue for the caller's account. Joining again
+// while already queued returns the current session.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+func (c *Client) GatewayJoinWaitRoomWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayJoinWaitRoomRequestWithBody(c.Server, roomName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayJoinWaitRoom Joins the named inference queue for the caller's account. Joining again
+// while already queued returns the current session.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+func (c *Client) GatewayJoinWaitRoom(ctx context.Context, roomName string, body GatewayJoinWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayJoinWaitRoomRequest(c.Server, roomName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLeaveWaitRoomWithBody Leaves the named queue and releases the caller's slot.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+func (c *Client) GatewayLeaveWaitRoomWithBody(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLeaveWaitRoomRequestWithBody(c.Server, roomName, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GatewayLeaveWaitRoom Leaves the named queue and releases the caller's slot.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+func (c *Client) GatewayLeaveWaitRoom(ctx context.Context, roomName string, body GatewayLeaveWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGatewayLeaveWaitRoomRequest(c.Server, roomName, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8181,6 +11423,18 @@ func NewGatewayListAuditLogsRequest(server string, accountId string, params *Gat
 
 		}
 
+		if params.Version != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "version", *params.Version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -8464,6 +11718,103 @@ func NewGatewayGetBatchInferenceJobRequest(server string, accountId string, batc
 		if params.ReadMask != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListBillableCheckpointsRequest constructs an http.Request for the GatewayListBillableCheckpoints method
+func NewGatewayListBillableCheckpointsRequest(server string, accountId string, params *GatewayListBillableCheckpointsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/billableCheckpoints", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Owner != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "owner", *params.Owner, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -8775,6 +12126,87 @@ func NewGatewayGetAccountUsageRequest(server string, accountId string, params *G
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetAccountUsage2Request calls the generic GatewayGetAccountUsage2 builder with application/json body
+func NewGatewayGetAccountUsage2Request(server string, accountId string, body GatewayGetAccountUsage2JSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayGetAccountUsage2RequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayGetAccountUsage2RequestWithBody constructs an http.Request for the GatewayGetAccountUsage2 method, with any body, and a specified content type
+func NewGatewayGetAccountUsage2RequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/billingUsage:query", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayGetCheckpointStorageSummaryRequest constructs an http.Request for the GatewayGetCheckpointStorageSummary method
+func NewGatewayGetCheckpointStorageSummaryRequest(server string, accountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/checkpointStorageSummary", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -9769,6 +13201,60 @@ func NewGatewayGetDatasetUploadEndpointRequestWithBody(server string, accountId 
 	}
 
 	operationPath := fmt.Sprintf("/v1/accounts/%s/datasets/%s:getUploadEndpoint", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayRenderDatasetPreviewRequest calls the generic GatewayRenderDatasetPreview builder with application/json body
+func NewGatewayRenderDatasetPreviewRequest(server string, accountId string, datasetId string, body GatewayRenderDatasetPreviewJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayRenderDatasetPreviewRequestWithBody(server, accountId, datasetId, "application/json", bodyReader)
+}
+
+// NewGatewayRenderDatasetPreviewRequestWithBody constructs an http.Request for the GatewayRenderDatasetPreview method, with any body, and a specified content type
+func NewGatewayRenderDatasetPreviewRequestWithBody(server string, accountId string, datasetId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "dataset_id", datasetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/datasets/%s:renderPreview", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -11220,6 +14706,18 @@ func NewGatewayCreateDeploymentRequestWithBody(server string, accountId string, 
 
 		}
 
+		if params.AcceptShapelessRisk != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "acceptShapelessRisk", *params.AcceptShapelessRisk, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -11465,6 +14963,74 @@ func NewGatewayUpdateDeploymentRequestWithBody(server string, accountId string, 
 	return req, nil
 }
 
+// NewGatewayListDeploymentEventsRequest constructs an http.Request for the GatewayListDeploymentEvents method
+func NewGatewayListDeploymentEventsRequest(server string, accountId string, deploymentId string, params *GatewayListDeploymentEventsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s/events", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.MaxResults != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxResults", *params.MaxResults, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGatewayResetLedgerRequest constructs an http.Request for the GatewayResetLedger method
 func NewGatewayResetLedgerRequest(server string, accountId string, deploymentId string) (*http.Request, error) {
 	var err error
@@ -11663,6 +15229,279 @@ func NewGatewayListDeploymentShardsRequest(server string, accountId string, depl
 	return req, nil
 }
 
+// NewGatewayListReplicaGroupsRequest constructs an http.Request for the GatewayListReplicaGroups method
+func NewGatewayListReplicaGroupsRequest(server string, accountId string, deploymentId string, shardId string, params *GatewayListReplicaGroupsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "shard_id", shardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s/shards/%s/replicaGroups", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetReplicaGroupRequest constructs an http.Request for the GatewayGetReplicaGroup method
+func NewGatewayGetReplicaGroupRequest(server string, accountId string, deploymentId string, shardId string, replicaGroupId string, params *GatewayGetReplicaGroupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "shard_id", shardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "replica_group_id", replicaGroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s/shards/%s/replicaGroups/%s", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateReplicaGroupRequest calls the generic GatewayUpdateReplicaGroup builder with application/json body
+func NewGatewayUpdateReplicaGroupRequest(server string, accountId string, deploymentId string, shardId string, replicaGroupId string, body GatewayUpdateReplicaGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateReplicaGroupRequestWithBody(server, accountId, deploymentId, shardId, replicaGroupId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateReplicaGroupRequestWithBody constructs an http.Request for the GatewayUpdateReplicaGroup method, with any body, and a specified content type
+func NewGatewayUpdateReplicaGroupRequestWithBody(server string, accountId string, deploymentId string, shardId string, replicaGroupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "shard_id", shardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam3 string
+
+	pathParam3, err = runtime.StyleParamWithOptions("simple", false, "replica_group_id", replicaGroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s/shards/%s/replicaGroups/%s", pathParam0, pathParam1, pathParam2, pathParam3)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayGetTerminationMessageRequest constructs an http.Request for the GatewayGetTerminationMessage method
 func NewGatewayGetTerminationMessageRequest(server string, accountId string, deploymentId string) (*http.Request, error) {
 	var err error
@@ -11700,6 +15539,60 @@ func NewGatewayGetTerminationMessageRequest(server string, accountId string, dep
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGatewayDeleteDeploymentTagsRequest calls the generic GatewayDeleteDeploymentTags builder with application/json body
+func NewGatewayDeleteDeploymentTagsRequest(server string, accountId string, deploymentId string, body GatewayDeleteDeploymentTagsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayDeleteDeploymentTagsRequestWithBody(server, accountId, deploymentId, "application/json", bodyReader)
+}
+
+// NewGatewayDeleteDeploymentTagsRequestWithBody constructs an http.Request for the GatewayDeleteDeploymentTags method, with any body, and a specified content type
+func NewGatewayDeleteDeploymentTagsRequestWithBody(server string, accountId string, deploymentId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s:deleteTags", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -11838,6 +15731,60 @@ func NewGatewayScaleDeploymentRequestWithBody(server string, accountId string, d
 	return req, nil
 }
 
+// NewGatewaySetDeploymentTagsRequest calls the generic GatewaySetDeploymentTags builder with application/json body
+func NewGatewaySetDeploymentTagsRequest(server string, accountId string, deploymentId string, body GatewaySetDeploymentTagsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewaySetDeploymentTagsRequestWithBody(server, accountId, deploymentId, "application/json", bodyReader)
+}
+
+// NewGatewaySetDeploymentTagsRequestWithBody constructs an http.Request for the GatewaySetDeploymentTags method, with any body, and a specified content type
+func NewGatewaySetDeploymentTagsRequestWithBody(server string, accountId string, deploymentId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "deployment_id", deploymentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s:setTags", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayUndeleteDeploymentRequest calls the generic GatewayUndeleteDeployment builder with application/json body
 func NewGatewayUndeleteDeploymentRequest(server string, accountId string, deploymentId string, body GatewayUndeleteDeploymentJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -11873,6 +15820,53 @@ func NewGatewayUndeleteDeploymentRequestWithBody(server string, accountId string
 	}
 
 	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments/%s:undelete", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayCheckPTUDeploymentCapacityRequest calls the generic GatewayCheckPTUDeploymentCapacity builder with application/json body
+func NewGatewayCheckPTUDeploymentCapacityRequest(server string, accountId string, body GatewayCheckPTUDeploymentCapacityJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCheckPTUDeploymentCapacityRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayCheckPTUDeploymentCapacityRequestWithBody constructs an http.Request for the GatewayCheckPTUDeploymentCapacity method, with any body, and a specified content type
+func NewGatewayCheckPTUDeploymentCapacityRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/deployments:checkPTUCapacity", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -12161,6 +16155,228 @@ func NewGatewayUpdateDeveloperPassRequestWithBody(server string, accountId strin
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayGetDirectorySyncConfigurationRequest constructs an http.Request for the GatewayGetDirectorySyncConfiguration method
+func NewGatewayGetDirectorySyncConfigurationRequest(server string, accountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/directorySyncConfiguration", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateDirectorySyncConfigurationRequest calls the generic GatewayUpdateDirectorySyncConfiguration builder with application/json body
+func NewGatewayUpdateDirectorySyncConfigurationRequest(server string, accountId string, body GatewayUpdateDirectorySyncConfigurationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateDirectorySyncConfigurationRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateDirectorySyncConfigurationRequestWithBody constructs an http.Request for the GatewayUpdateDirectorySyncConfiguration method, with any body, and a specified content type
+func NewGatewayUpdateDirectorySyncConfigurationRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/directorySyncConfiguration", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayBeginDirectorySyncSetupRequest calls the generic GatewayBeginDirectorySyncSetup builder with application/json body
+func NewGatewayBeginDirectorySyncSetupRequest(server string, accountId string, body GatewayBeginDirectorySyncSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayBeginDirectorySyncSetupRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayBeginDirectorySyncSetupRequestWithBody constructs an http.Request for the GatewayBeginDirectorySyncSetup method, with any body, and a specified content type
+func NewGatewayBeginDirectorySyncSetupRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/directorySyncConfiguration:beginSetup", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayCancelDirectorySyncSetupRequest calls the generic GatewayCancelDirectorySyncSetup builder with application/json body
+func NewGatewayCancelDirectorySyncSetupRequest(server string, accountId string, body GatewayCancelDirectorySyncSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCancelDirectorySyncSetupRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayCancelDirectorySyncSetupRequestWithBody constructs an http.Request for the GatewayCancelDirectorySyncSetup method, with any body, and a specified content type
+func NewGatewayCancelDirectorySyncSetupRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/directorySyncConfiguration:cancelSetup", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayResendDirectorySyncInvitationRequest calls the generic GatewayResendDirectorySyncInvitation builder with application/json body
+func NewGatewayResendDirectorySyncInvitationRequest(server string, accountId string, body GatewayResendDirectorySyncInvitationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayResendDirectorySyncInvitationRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayResendDirectorySyncInvitationRequestWithBody constructs an http.Request for the GatewayResendDirectorySyncInvitation method, with any body, and a specified content type
+func NewGatewayResendDirectorySyncInvitationRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/directorySyncConfiguration:resendInvitation", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -12474,6 +16690,147 @@ func NewGatewayGetDpoJobRequest(server string, accountId string, dpoJobId string
 	return req, nil
 }
 
+// NewGatewayListTrainingJobCheckpoints2Request constructs an http.Request for the GatewayListTrainingJobCheckpoints2 method
+func NewGatewayListTrainingJobCheckpoints2Request(server string, accountId string, dpoJobId string, params *GatewayListTrainingJobCheckpoints2Params) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "dpo_job_id", dpoJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/dpoJobs/%s/checkpoints", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayPromoteTrainingJobCheckpoint2Request calls the generic GatewayPromoteTrainingJobCheckpoint2 builder with application/json body
+func NewGatewayPromoteTrainingJobCheckpoint2Request(server string, accountId string, dpoJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpoint2JSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayPromoteTrainingJobCheckpoint2RequestWithBody(server, accountId, dpoJobId, checkpointId, "application/json", bodyReader)
+}
+
+// NewGatewayPromoteTrainingJobCheckpoint2RequestWithBody constructs an http.Request for the GatewayPromoteTrainingJobCheckpoint2 method, with any body, and a specified content type
+func NewGatewayPromoteTrainingJobCheckpoint2RequestWithBody(server string, accountId string, dpoJobId string, checkpointId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "dpo_job_id", dpoJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "checkpoint_id", checkpointId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/dpoJobs/%s/checkpoints/%s:promote", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayCancelDpoJobRequest calls the generic GatewayCancelDpoJob builder with application/json body
 func NewGatewayCancelDpoJobRequest(server string, accountId string, dpoJobId string, body GatewayCancelDpoJobJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -12604,6 +16961,53 @@ func NewGatewayResumeDpoJobRequestWithBody(server string, accountId string, dpoJ
 	}
 
 	operationPath := fmt.Sprintf("/v1/accounts/%s/dpoJobs/%s:resume", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayEstimateDpoJobCostRequest calls the generic GatewayEstimateDpoJobCost builder with application/json body
+func NewGatewayEstimateDpoJobCostRequest(server string, accountId string, body GatewayEstimateDpoJobCostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayEstimateDpoJobCostRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayEstimateDpoJobCostRequestWithBody constructs an http.Request for the GatewayEstimateDpoJobCost method, with any body, and a specified content type
+func NewGatewayEstimateDpoJobCostRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/dpoJobs:estimateCost", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -14686,6 +19090,1151 @@ func NewGatewayUpdateExternalKeyRequestWithBody(server string, accountId string,
 	return req, nil
 }
 
+// NewGatewayListGroupUsageLimitTiersRequest constructs an http.Request for the GatewayListGroupUsageLimitTiers method
+func NewGatewayListGroupUsageLimitTiersRequest(server string, accountId string, params *GatewayListGroupUsageLimitTiersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimitTiers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateGroupUsageLimitTierRequest calls the generic GatewayCreateGroupUsageLimitTier builder with application/json body
+func NewGatewayCreateGroupUsageLimitTierRequest(server string, accountId string, params *GatewayCreateGroupUsageLimitTierParams, body GatewayCreateGroupUsageLimitTierJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateGroupUsageLimitTierRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewGatewayCreateGroupUsageLimitTierRequestWithBody constructs an http.Request for the GatewayCreateGroupUsageLimitTier method, with any body, and a specified content type
+func NewGatewayCreateGroupUsageLimitTierRequestWithBody(server string, accountId string, params *GatewayCreateGroupUsageLimitTierParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimitTiers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupUsageLimitTierId", params.GroupUsageLimitTierId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeleteGroupUsageLimitTierRequest constructs an http.Request for the GatewayDeleteGroupUsageLimitTier method
+func NewGatewayDeleteGroupUsageLimitTierRequest(server string, accountId string, groupUsageLimitTierId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_usage_limit_tier_id", groupUsageLimitTierId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimitTiers/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetGroupUsageLimitTierRequest constructs an http.Request for the GatewayGetGroupUsageLimitTier method
+func NewGatewayGetGroupUsageLimitTierRequest(server string, accountId string, groupUsageLimitTierId string, params *GatewayGetGroupUsageLimitTierParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_usage_limit_tier_id", groupUsageLimitTierId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimitTiers/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateGroupUsageLimitTierRequest calls the generic GatewayUpdateGroupUsageLimitTier builder with application/json body
+func NewGatewayUpdateGroupUsageLimitTierRequest(server string, accountId string, groupUsageLimitTierId string, body GatewayUpdateGroupUsageLimitTierJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateGroupUsageLimitTierRequestWithBody(server, accountId, groupUsageLimitTierId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateGroupUsageLimitTierRequestWithBody constructs an http.Request for the GatewayUpdateGroupUsageLimitTier method, with any body, and a specified content type
+func NewGatewayUpdateGroupUsageLimitTierRequestWithBody(server string, accountId string, groupUsageLimitTierId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_usage_limit_tier_id", groupUsageLimitTierId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimitTiers/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListGroupUsageLimitsRequest constructs an http.Request for the GatewayListGroupUsageLimits method
+func NewGatewayListGroupUsageLimitsRequest(server string, accountId string, params *GatewayListGroupUsageLimitsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groupUsageLimits", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListGroupsRequest constructs an http.Request for the GatewayListGroups method
+func NewGatewayListGroupsRequest(server string, accountId string, params *GatewayListGroupsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateGroupRequest calls the generic GatewayCreateGroup builder with application/json body
+func NewGatewayCreateGroupRequest(server string, accountId string, params *GatewayCreateGroupParams, body GatewayCreateGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateGroupRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewGatewayCreateGroupRequestWithBody constructs an http.Request for the GatewayCreateGroup method, with any body, and a specified content type
+func NewGatewayCreateGroupRequestWithBody(server string, accountId string, params *GatewayCreateGroupParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupId", params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeleteGroupRequest constructs an http.Request for the GatewayDeleteGroup method
+func NewGatewayDeleteGroupRequest(server string, accountId string, groupId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetGroupRequest constructs an http.Request for the GatewayGetGroup method
+func NewGatewayGetGroupRequest(server string, accountId string, groupId string, params *GatewayGetGroupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateGroupRequest calls the generic GatewayUpdateGroup builder with application/json body
+func NewGatewayUpdateGroupRequest(server string, accountId string, groupId string, body GatewayUpdateGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateGroupRequestWithBody(server, accountId, groupId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateGroupRequestWithBody constructs an http.Request for the GatewayUpdateGroup method, with any body, and a specified content type
+func NewGatewayUpdateGroupRequestWithBody(server string, accountId string, groupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListGroupMembersRequest constructs an http.Request for the GatewayListGroupMembers method
+func NewGatewayListGroupMembersRequest(server string, accountId string, groupId string, params *GatewayListGroupMembersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/members", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateGroupMemberRequest calls the generic GatewayCreateGroupMember builder with application/json body
+func NewGatewayCreateGroupMemberRequest(server string, accountId string, groupId string, body GatewayCreateGroupMemberJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateGroupMemberRequestWithBody(server, accountId, groupId, "application/json", bodyReader)
+}
+
+// NewGatewayCreateGroupMemberRequestWithBody constructs an http.Request for the GatewayCreateGroupMember method, with any body, and a specified content type
+func NewGatewayCreateGroupMemberRequestWithBody(server string, accountId string, groupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/members", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeleteGroupMemberRequest constructs an http.Request for the GatewayDeleteGroupMember method
+func NewGatewayDeleteGroupMemberRequest(server string, accountId string, groupId string, memberId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "member_id", memberId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/members/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetGroupMemberRequest constructs an http.Request for the GatewayGetGroupMember method
+func NewGatewayGetGroupMemberRequest(server string, accountId string, groupId string, memberId string, params *GatewayGetGroupMemberParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "member_id", memberId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/members/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetGroupUsageLimitsRequest constructs an http.Request for the GatewayGetGroupUsageLimits method
+func NewGatewayGetGroupUsageLimitsRequest(server string, accountId string, groupId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/usageLimits", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateGroupUsageLimitsRequest calls the generic GatewayUpdateGroupUsageLimits builder with application/json body
+func NewGatewayUpdateGroupUsageLimitsRequest(server string, accountId string, groupId string, body GatewayUpdateGroupUsageLimitsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateGroupUsageLimitsRequestWithBody(server, accountId, groupId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateGroupUsageLimitsRequestWithBody constructs an http.Request for the GatewayUpdateGroupUsageLimits method, with any body, and a specified content type
+func NewGatewayUpdateGroupUsageLimitsRequestWithBody(server string, accountId string, groupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/groups/%s/usageLimits", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayListIdentityProvidersRequest constructs an http.Request for the GatewayListIdentityProviders method
 func NewGatewayListIdentityProvidersRequest(server string, accountId string, params *GatewayListIdentityProvidersParams) (*http.Request, error) {
 	var err error
@@ -15028,6 +20577,115 @@ func NewGatewayUpdateIdentityProviderRequestWithBody(server string, accountId st
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListModelPricesRequest constructs an http.Request for the GatewayListModelPrices method
+func NewGatewayListModelPricesRequest(server string, accountId string, params *GatewayListModelPricesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/modelPrices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.StartTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startTime", *params.StartTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endTime", *params.EndTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -16114,6 +21772,501 @@ func NewGatewayGetPricingPlanRequest(server string, accountId string, pricingPla
 	return req, nil
 }
 
+// NewGatewayListProviderKeyBindingsRequest constructs an http.Request for the GatewayListProviderKeyBindings method
+func NewGatewayListProviderKeyBindingsRequest(server string, accountId string, params *GatewayListProviderKeyBindingsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeyBindings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ProviderType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "providerType", *params.ProviderType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetProviderKeyBindingRequest constructs an http.Request for the GatewayGetProviderKeyBinding method
+func NewGatewayGetProviderKeyBindingRequest(server string, accountId string, providerKeyBindingId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "provider_key_binding_id", providerKeyBindingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeyBindings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayBindProviderKeyRequest calls the generic GatewayBindProviderKey builder with application/json body
+func NewGatewayBindProviderKeyRequest(server string, accountId string, providerKeyBindingId string, body GatewayBindProviderKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayBindProviderKeyRequestWithBody(server, accountId, providerKeyBindingId, "application/json", bodyReader)
+}
+
+// NewGatewayBindProviderKeyRequestWithBody constructs an http.Request for the GatewayBindProviderKey method, with any body, and a specified content type
+func NewGatewayBindProviderKeyRequestWithBody(server string, accountId string, providerKeyBindingId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "provider_key_binding_id", providerKeyBindingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeyBindings/%s:bind", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayUnbindProviderKeyRequest calls the generic GatewayUnbindProviderKey builder with application/json body
+func NewGatewayUnbindProviderKeyRequest(server string, accountId string, providerKeyBindingId string, body GatewayUnbindProviderKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUnbindProviderKeyRequestWithBody(server, accountId, providerKeyBindingId, "application/json", bodyReader)
+}
+
+// NewGatewayUnbindProviderKeyRequestWithBody constructs an http.Request for the GatewayUnbindProviderKey method, with any body, and a specified content type
+func NewGatewayUnbindProviderKeyRequestWithBody(server string, accountId string, providerKeyBindingId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "provider_key_binding_id", providerKeyBindingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeyBindings/%s:unbind", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListProviderKeysRequest constructs an http.Request for the GatewayListProviderKeys method
+func NewGatewayListProviderKeysRequest(server string, accountId string, params *GatewayListProviderKeysParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeys", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ProviderType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "providerType", *params.ProviderType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayDeleteProviderKeyRequest constructs an http.Request for the GatewayDeleteProviderKey method
+func NewGatewayDeleteProviderKeyRequest(server string, accountId string, providerKeyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "provider_key_id", providerKeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeys/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetProviderKeyRequest constructs an http.Request for the GatewayGetProviderKey method
+func NewGatewayGetProviderKeyRequest(server string, accountId string, providerKeyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "provider_key_id", providerKeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeys/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUploadProviderKeyRequest calls the generic GatewayUploadProviderKey builder with application/json body
+func NewGatewayUploadProviderKeyRequest(server string, accountId string, body GatewayUploadProviderKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUploadProviderKeyRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayUploadProviderKeyRequestWithBody constructs an http.Request for the GatewayUploadProviderKey method, with any body, and a specified content type
+func NewGatewayUploadProviderKeyRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeys:upload", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayVerifyFoundryWorkloadIdentityRequest calls the generic GatewayVerifyFoundryWorkloadIdentity builder with application/json body
+func NewGatewayVerifyFoundryWorkloadIdentityRequest(server string, accountId string, body GatewayVerifyFoundryWorkloadIdentityJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayVerifyFoundryWorkloadIdentityRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayVerifyFoundryWorkloadIdentityRequestWithBody constructs an http.Request for the GatewayVerifyFoundryWorkloadIdentity method, with any body, and a specified content type
+func NewGatewayVerifyFoundryWorkloadIdentityRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/providerKeys:verifyFoundry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayListQuotasRequest constructs an http.Request for the GatewayListQuotas method
 func NewGatewayListQuotasRequest(server string, accountId string, params *GatewayListQuotasParams) (*http.Request, error) {
 	var err error
@@ -17098,6 +23251,1095 @@ func NewGatewayGetReservationRequest(server string, accountId string, reservatio
 	return req, nil
 }
 
+// NewGatewayListReservedThroughputListPricesRequest constructs an http.Request for the GatewayListReservedThroughputListPrices method
+func NewGatewayListReservedThroughputListPricesRequest(server string, accountId string, params *GatewayListReservedThroughputListPricesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/reservedThroughputListPrices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.UsageIdentifier != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "usageIdentifier", *params.UsageIdentifier, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.GlobalOnly != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "globalOnly", *params.GlobalOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ActiveAt != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "activeAt", *params.ActiveAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListAccountReservedThroughputMetricsRequest constructs an http.Request for the GatewayListAccountReservedThroughputMetrics method
+func NewGatewayListAccountReservedThroughputMetricsRequest(server string, accountId string, params *GatewayListAccountReservedThroughputMetricsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/reservedThroughputMetrics", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.UsageIdentifier != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "usageIdentifier", *params.UsageIdentifier, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Start != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start", *params.Start, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.End != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end", *params.End, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Interval != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListRewardGuidedFineTuningJobsRequest constructs an http.Request for the GatewayListRewardGuidedFineTuningJobs method
+func NewGatewayListRewardGuidedFineTuningJobsRequest(server string, accountId string, params *GatewayListRewardGuidedFineTuningJobsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardGuidedFineTuningJobs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateRewardGuidedFineTuningJobRequest calls the generic GatewayCreateRewardGuidedFineTuningJob builder with application/json body
+func NewGatewayCreateRewardGuidedFineTuningJobRequest(server string, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, body GatewayCreateRewardGuidedFineTuningJobJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateRewardGuidedFineTuningJobRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewGatewayCreateRewardGuidedFineTuningJobRequestWithBody constructs an http.Request for the GatewayCreateRewardGuidedFineTuningJob method, with any body, and a specified content type
+func NewGatewayCreateRewardGuidedFineTuningJobRequestWithBody(server string, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardGuidedFineTuningJobs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.RewardGuidedFineTuningJobId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "rewardGuidedFineTuningJobId", *params.RewardGuidedFineTuningJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayGetRewardGuidedFineTuningJobRequest constructs an http.Request for the GatewayGetRewardGuidedFineTuningJob method
+func NewGatewayGetRewardGuidedFineTuningJobRequest(server string, accountId string, rewardGuidedFineTuningJobId string, params *GatewayGetRewardGuidedFineTuningJobParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_guided_fine_tuning_job_id", rewardGuidedFineTuningJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardGuidedFineTuningJobs/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCancelRewardGuidedFineTuningJobRequest calls the generic GatewayCancelRewardGuidedFineTuningJob builder with application/json body
+func NewGatewayCancelRewardGuidedFineTuningJobRequest(server string, accountId string, rewardGuidedFineTuningJobId string, body GatewayCancelRewardGuidedFineTuningJobJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCancelRewardGuidedFineTuningJobRequestWithBody(server, accountId, rewardGuidedFineTuningJobId, "application/json", bodyReader)
+}
+
+// NewGatewayCancelRewardGuidedFineTuningJobRequestWithBody constructs an http.Request for the GatewayCancelRewardGuidedFineTuningJob method, with any body, and a specified content type
+func NewGatewayCancelRewardGuidedFineTuningJobRequestWithBody(server string, accountId string, rewardGuidedFineTuningJobId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_guided_fine_tuning_job_id", rewardGuidedFineTuningJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardGuidedFineTuningJobs/%s:cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListRewardModelTrainingJobsRequest constructs an http.Request for the GatewayListRewardModelTrainingJobs method
+func NewGatewayListRewardModelTrainingJobsRequest(server string, accountId string, params *GatewayListRewardModelTrainingJobsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardModelTrainingJobs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateRewardModelTrainingJobRequest calls the generic GatewayCreateRewardModelTrainingJob builder with application/json body
+func NewGatewayCreateRewardModelTrainingJobRequest(server string, accountId string, params *GatewayCreateRewardModelTrainingJobParams, body GatewayCreateRewardModelTrainingJobJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateRewardModelTrainingJobRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewGatewayCreateRewardModelTrainingJobRequestWithBody constructs an http.Request for the GatewayCreateRewardModelTrainingJob method, with any body, and a specified content type
+func NewGatewayCreateRewardModelTrainingJobRequestWithBody(server string, accountId string, params *GatewayCreateRewardModelTrainingJobParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardModelTrainingJobs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.RewardModelTrainingJobId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "rewardModelTrainingJobId", *params.RewardModelTrainingJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayGetRewardModelTrainingJobRequest constructs an http.Request for the GatewayGetRewardModelTrainingJob method
+func NewGatewayGetRewardModelTrainingJobRequest(server string, accountId string, rewardModelTrainingJobId string, params *GatewayGetRewardModelTrainingJobParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_model_training_job_id", rewardModelTrainingJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardModelTrainingJobs/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCancelRewardModelTrainingJobRequest calls the generic GatewayCancelRewardModelTrainingJob builder with application/json body
+func NewGatewayCancelRewardModelTrainingJobRequest(server string, accountId string, rewardModelTrainingJobId string, body GatewayCancelRewardModelTrainingJobJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCancelRewardModelTrainingJobRequestWithBody(server, accountId, rewardModelTrainingJobId, "application/json", bodyReader)
+}
+
+// NewGatewayCancelRewardModelTrainingJobRequestWithBody constructs an http.Request for the GatewayCancelRewardModelTrainingJob method, with any body, and a specified content type
+func NewGatewayCancelRewardModelTrainingJobRequestWithBody(server string, accountId string, rewardModelTrainingJobId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_model_training_job_id", rewardModelTrainingJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewardModelTrainingJobs/%s:cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListRewardsRequest constructs an http.Request for the GatewayListRewards method
+func NewGatewayListRewardsRequest(server string, accountId string, params *GatewayListRewardsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewards", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateRewardRequest calls the generic GatewayCreateReward builder with application/json body
+func NewGatewayCreateRewardRequest(server string, accountId string, params *GatewayCreateRewardParams, body GatewayCreateRewardJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateRewardRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewGatewayCreateRewardRequestWithBody constructs an http.Request for the GatewayCreateReward method, with any body, and a specified content type
+func NewGatewayCreateRewardRequestWithBody(server string, accountId string, params *GatewayCreateRewardParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewards", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.RewardId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "rewardId", *params.RewardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeleteRewardRequest constructs an http.Request for the GatewayDeleteReward method
+func NewGatewayDeleteRewardRequest(server string, accountId string, rewardId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_id", rewardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewards/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetRewardRequest constructs an http.Request for the GatewayGetReward method
+func NewGatewayGetRewardRequest(server string, accountId string, rewardId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "reward_id", rewardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rewards/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGatewayListRlorTrainerJobsRequest constructs an http.Request for the GatewayListRlorTrainerJobs method
 func NewGatewayListRlorTrainerJobsRequest(server string, accountId string, params *GatewayListRlorTrainerJobsParams) (*http.Request, error) {
 	var err error
@@ -17494,6 +24736,54 @@ func NewGatewayListRlorTrainerJobCheckpointsRequest(server string, accountId str
 	return req, nil
 }
 
+// NewGatewayDeleteCheckpointRequest constructs an http.Request for the GatewayDeleteCheckpoint method
+func NewGatewayDeleteCheckpointRequest(server string, accountId string, rlorTrainerJobId string, checkpointId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "rlor_trainer_job_id", rlorTrainerJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "checkpoint_id", checkpointId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rlorTrainerJobs/%s/checkpoints/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGatewaySyncRlorTrainerJobCheckpointRequest calls the generic GatewaySyncRlorTrainerJobCheckpoint builder with application/json body
 func NewGatewaySyncRlorTrainerJobCheckpointRequest(server string, accountId string, rlorTrainerJobId string, checkpointId string, body GatewaySyncRlorTrainerJobCheckpointJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -17631,6 +24921,101 @@ func NewGatewayCancelRlorTrainerJobRequestWithBody(server string, accountId stri
 	}
 
 	operationPath := fmt.Sprintf("/v1/accounts/%s/rlorTrainerJobs/%s:cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayGetRlorTrainerJobMetricsFileEndpointRequest constructs an http.Request for the GatewayGetRlorTrainerJobMetricsFileEndpoint method
+func NewGatewayGetRlorTrainerJobMetricsFileEndpointRequest(server string, accountId string, rlorTrainerJobId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "rlor_trainer_job_id", rlorTrainerJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rlorTrainerJobs/%s:getMetricsFileEndpoint", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayLogRlorTrainerJobMetricsRequest calls the generic GatewayLogRlorTrainerJobMetrics builder with application/json body
+func NewGatewayLogRlorTrainerJobMetricsRequest(server string, accountId string, rlorTrainerJobId string, body GatewayLogRlorTrainerJobMetricsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayLogRlorTrainerJobMetricsRequestWithBody(server, accountId, rlorTrainerJobId, "application/json", bodyReader)
+}
+
+// NewGatewayLogRlorTrainerJobMetricsRequestWithBody constructs an http.Request for the GatewayLogRlorTrainerJobMetrics method, with any body, and a specified content type
+func NewGatewayLogRlorTrainerJobMetricsRequestWithBody(server string, accountId string, rlorTrainerJobId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "rlor_trainer_job_id", rlorTrainerJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/rlorTrainerJobs/%s:logMetrics", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -18369,6 +25754,159 @@ func NewGatewayUpdateSecretRequestWithBody(server string, accountId string, secr
 	return req, nil
 }
 
+// NewGatewayListAccountServerlessMetricsRequest constructs an http.Request for the GatewayListAccountServerlessMetrics method
+func NewGatewayListAccountServerlessMetricsRequest(server string, accountId string, params *GatewayListAccountServerlessMetricsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/serverlessMetrics", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.UsageIdentifier != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "usageIdentifier", *params.UsageIdentifier, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Start != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start", *params.Start, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.End != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end", *params.End, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Interval != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.GroupBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupBy", *params.GroupBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Percentiles != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "percentiles", *params.Percentiles, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.BaseModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "baseModel", *params.BaseModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.IncludeAccountDynamicCeiling != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includeAccountDynamicCeiling", *params.IncludeAccountDynamicCeiling, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGatewayListServerlessModelsRequest constructs an http.Request for the GatewayListServerlessModels method
 func NewGatewayListServerlessModelsRequest(server string, accountId string, params *GatewayListServerlessModelsParams) (*http.Request, error) {
 	var err error
@@ -18976,6 +26514,147 @@ func NewGatewayGetSupervisedFineTuningJobRequest(server string, accountId string
 	return req, nil
 }
 
+// NewGatewayListTrainingJobCheckpointsRequest constructs an http.Request for the GatewayListTrainingJobCheckpoints method
+func NewGatewayListTrainingJobCheckpointsRequest(server string, accountId string, supervisedFineTuningJobId string, params *GatewayListTrainingJobCheckpointsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "supervised_fine_tuning_job_id", supervisedFineTuningJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/supervisedFineTuningJobs/%s/checkpoints", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayPromoteTrainingJobCheckpointRequest calls the generic GatewayPromoteTrainingJobCheckpoint builder with application/json body
+func NewGatewayPromoteTrainingJobCheckpointRequest(server string, accountId string, supervisedFineTuningJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpointJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayPromoteTrainingJobCheckpointRequestWithBody(server, accountId, supervisedFineTuningJobId, checkpointId, "application/json", bodyReader)
+}
+
+// NewGatewayPromoteTrainingJobCheckpointRequestWithBody constructs an http.Request for the GatewayPromoteTrainingJobCheckpoint method, with any body, and a specified content type
+func NewGatewayPromoteTrainingJobCheckpointRequestWithBody(server string, accountId string, supervisedFineTuningJobId string, checkpointId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "supervised_fine_tuning_job_id", supervisedFineTuningJobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "checkpoint_id", checkpointId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/supervisedFineTuningJobs/%s/checkpoints/%s:promote", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayCancelSupervisedFineTuningJobRequest calls the generic GatewayCancelSupervisedFineTuningJob builder with application/json body
 func NewGatewayCancelSupervisedFineTuningJobRequest(server string, accountId string, supervisedFineTuningJobId string, body GatewayCancelSupervisedFineTuningJobJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -19131,8 +26810,8 @@ func NewGatewayEstimateSupervisedFineTuningJobCostRequestWithBody(server string,
 	return req, nil
 }
 
-// NewGatewayListTrailsRequest constructs an http.Request for the GatewayListTrails method
-func NewGatewayListTrailsRequest(server string, accountId string, params *GatewayListTrailsParams) (*http.Request, error) {
+// NewGatewayListThirdPartyModelsRequest constructs an http.Request for the GatewayListThirdPartyModels method
+func NewGatewayListThirdPartyModelsRequest(server string, accountId string, params *GatewayListThirdPartyModelsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19147,7 +26826,145 @@ func NewGatewayListTrailsRequest(server string, accountId string, params *Gatewa
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails", pathParam0)
+	operationPath := fmt.Sprintf("/v1/accounts/%s/thirdPartyModels", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ProviderTypes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "providerTypes", *params.ProviderTypes, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.BoundOnly != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "boundOnly", *params.BoundOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetThirdPartyModelRequest constructs an http.Request for the GatewayGetThirdPartyModel method
+func NewGatewayGetThirdPartyModelRequest(server string, accountId string, thirdPartyModelId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "third_party_model_id", thirdPartyModelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/thirdPartyModels/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListThroughputReservationContractsRequest constructs an http.Request for the GatewayListThroughputReservationContracts method
+func NewGatewayListThroughputReservationContractsRequest(server string, accountId string, params *GatewayListThroughputReservationContractsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservationContracts", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19240,19 +27057,8 @@ func NewGatewayListTrailsRequest(server string, accountId string, params *Gatewa
 	return req, nil
 }
 
-// NewGatewayCreateTrailRequest calls the generic GatewayCreateTrail builder with application/json body
-func NewGatewayCreateTrailRequest(server string, accountId string, params *GatewayCreateTrailParams, body GatewayCreateTrailJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewGatewayCreateTrailRequestWithBody(server, accountId, params, "application/json", bodyReader)
-}
-
-// NewGatewayCreateTrailRequestWithBody constructs an http.Request for the GatewayCreateTrail method, with any body, and a specified content type
-func NewGatewayCreateTrailRequestWithBody(server string, accountId string, params *GatewayCreateTrailParams, contentType string, body io.Reader) (*http.Request, error) {
+// NewGatewayListThroughputReservationRequestsRequest constructs an http.Request for the GatewayListThroughputReservationRequests method
+func NewGatewayListThroughputReservationRequestsRequest(server string, accountId string, params *GatewayListThroughputReservationRequestsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19267,7 +27073,7 @@ func NewGatewayCreateTrailRequestWithBody(server string, accountId string, param
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails", pathParam0)
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservationRequests", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19286,9 +27092,57 @@ func NewGatewayCreateTrailRequestWithBody(server string, accountId string, param
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
-		if params.TrailId != nil {
+		if params.PageSize != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "trailId", *params.TrailId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19304,6 +27158,51 @@ func NewGatewayCreateTrailRequestWithBody(server string, accountId string, param
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateThroughputReservationRequestRequest calls the generic GatewayCreateThroughputReservationRequest builder with application/json body
+func NewGatewayCreateThroughputReservationRequestRequest(server string, accountId string, body GatewayCreateThroughputReservationRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateThroughputReservationRequestRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayCreateThroughputReservationRequestRequestWithBody constructs an http.Request for the GatewayCreateThroughputReservationRequest method, with any body, and a specified content type
+func NewGatewayCreateThroughputReservationRequestRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservationRequests", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
@@ -19314,8 +27213,8 @@ func NewGatewayCreateTrailRequestWithBody(server string, accountId string, param
 	return req, nil
 }
 
-// NewGatewayDeleteTrailRequest constructs an http.Request for the GatewayDeleteTrail method
-func NewGatewayDeleteTrailRequest(server string, accountId string, trailId string) (*http.Request, error) {
+// NewGatewayGetThroughputReservationRequestRequest constructs an http.Request for the GatewayGetThroughputReservationRequest method
+func NewGatewayGetThroughputReservationRequestRequest(server string, accountId string, throughputReservationRequestId string, params *GatewayGetThroughputReservationRequestParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19327,7 +27226,7 @@ func NewGatewayDeleteTrailRequest(server string, accountId string, trailId strin
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "trail_id", trailId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_request_id", throughputReservationRequestId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -19337,48 +27236,7 @@ func NewGatewayDeleteTrailRequest(server string, accountId string, trailId strin
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGatewayGetTrailRequest constructs an http.Request for the GatewayGetTrail method
-func NewGatewayGetTrailRequest(server string, accountId string, trailId string, params *GatewayGetTrailParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "trail_id", trailId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails/%s", pathParam0, pathParam1)
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservationRequests/%s", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19423,19 +27281,19 @@ func NewGatewayGetTrailRequest(server string, accountId string, trailId string, 
 	return req, nil
 }
 
-// NewGatewayUpdateTrailRequest calls the generic GatewayUpdateTrail builder with application/json body
-func NewGatewayUpdateTrailRequest(server string, accountId string, trailId string, body GatewayUpdateTrailJSONRequestBody) (*http.Request, error) {
+// NewGatewayCancelThroughputReservationRequestRequest calls the generic GatewayCancelThroughputReservationRequest builder with application/json body
+func NewGatewayCancelThroughputReservationRequestRequest(server string, accountId string, throughputReservationRequestId string, body GatewayCancelThroughputReservationRequestJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewGatewayUpdateTrailRequestWithBody(server, accountId, trailId, "application/json", bodyReader)
+	return NewGatewayCancelThroughputReservationRequestRequestWithBody(server, accountId, throughputReservationRequestId, "application/json", bodyReader)
 }
 
-// NewGatewayUpdateTrailRequestWithBody constructs an http.Request for the GatewayUpdateTrail method, with any body, and a specified content type
-func NewGatewayUpdateTrailRequestWithBody(server string, accountId string, trailId string, contentType string, body io.Reader) (*http.Request, error) {
+// NewGatewayCancelThroughputReservationRequestRequestWithBody constructs an http.Request for the GatewayCancelThroughputReservationRequest method, with any body, and a specified content type
+func NewGatewayCancelThroughputReservationRequestRequestWithBody(server string, accountId string, throughputReservationRequestId string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19447,7 +27305,7 @@ func NewGatewayUpdateTrailRequestWithBody(server string, accountId string, trail
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "trail_id", trailId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_request_id", throughputReservationRequestId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -19457,7 +27315,7 @@ func NewGatewayUpdateTrailRequestWithBody(server string, accountId string, trail
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails/%s", pathParam0, pathParam1)
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservationRequests/%s:cancel", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19467,7 +27325,7 @@ func NewGatewayUpdateTrailRequestWithBody(server string, accountId string, trail
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -19477,8 +27335,8 @@ func NewGatewayUpdateTrailRequestWithBody(server string, accountId string, trail
 	return req, nil
 }
 
-// NewGatewayGetTrailMetricsRequest constructs an http.Request for the GatewayGetTrailMetrics method
-func NewGatewayGetTrailMetricsRequest(server string, accountId string, trailId string) (*http.Request, error) {
+// NewGatewayListThroughputReservationLorasRequest constructs an http.Request for the GatewayListThroughputReservationLoras method
+func NewGatewayListThroughputReservationLorasRequest(server string, accountId string, throughputReservationId string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19490,7 +27348,7 @@ func NewGatewayGetTrailMetricsRequest(server string, accountId string, trailId s
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "trail_id", trailId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_id", throughputReservationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -19500,7 +27358,7 @@ func NewGatewayGetTrailMetricsRequest(server string, accountId string, trailId s
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/accounts/%s/trails/%s:getMetrics", pathParam0, pathParam1)
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservations/%s/loras", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19508,6 +27366,375 @@ func NewGatewayGetTrailMetricsRequest(server string, accountId string, trailId s
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayListDedicatedThroughputReservationPerformanceMetricsRequest constructs an http.Request for the GatewayListDedicatedThroughputReservationPerformanceMetrics method
+func NewGatewayListDedicatedThroughputReservationPerformanceMetricsRequest(server string, accountId string, throughputReservationId string, params *GatewayListDedicatedThroughputReservationPerformanceMetricsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_id", throughputReservationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservations/%s/performanceMetrics", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Start != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start", *params.Start, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.End != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end", *params.End, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Interval != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Percentiles != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "percentiles", *params.Percentiles, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ExcludeErrors != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "excludeErrors", *params.ExcludeErrors, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayLoadThroughputReservationLoraRequest calls the generic GatewayLoadThroughputReservationLora builder with application/json body
+func NewGatewayLoadThroughputReservationLoraRequest(server string, accountId string, throughputReservationId string, body GatewayLoadThroughputReservationLoraJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayLoadThroughputReservationLoraRequestWithBody(server, accountId, throughputReservationId, "application/json", bodyReader)
+}
+
+// NewGatewayLoadThroughputReservationLoraRequestWithBody constructs an http.Request for the GatewayLoadThroughputReservationLora method, with any body, and a specified content type
+func NewGatewayLoadThroughputReservationLoraRequestWithBody(server string, accountId string, throughputReservationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_id", throughputReservationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservations/%s:loadLora", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayUnloadThroughputReservationLoraRequest calls the generic GatewayUnloadThroughputReservationLora builder with application/json body
+func NewGatewayUnloadThroughputReservationLoraRequest(server string, accountId string, throughputReservationId string, body GatewayUnloadThroughputReservationLoraJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUnloadThroughputReservationLoraRequestWithBody(server, accountId, throughputReservationId, "application/json", bodyReader)
+}
+
+// NewGatewayUnloadThroughputReservationLoraRequestWithBody constructs an http.Request for the GatewayUnloadThroughputReservationLora method, with any body, and a specified content type
+func NewGatewayUnloadThroughputReservationLoraRequestWithBody(server string, accountId string, throughputReservationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "throughput_reservation_id", throughputReservationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/throughputReservations/%s:unloadLora", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListAccountTokenUsageRequest constructs an http.Request for the GatewayListAccountTokenUsage method
+func NewGatewayListAccountTokenUsageRequest(server string, accountId string, params *GatewayListAccountTokenUsageParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/tokenUsage", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startTime", params.StartTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endTime", params.EndTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Interval != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "interval", *params.Interval, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Lanes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "lanes", *params.Lanes, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Model != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model", *params.Model, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Deployment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "deployment", *params.Deployment, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -19735,6 +27962,54 @@ func NewGatewayGetTrainingRunRequest(server string, accountId string, trainingRu
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayDeleteCheckpoint2Request constructs an http.Request for the GatewayDeleteCheckpoint2 method
+func NewGatewayDeleteCheckpoint2Request(server string, accountId string, trainingRunId string, checkpointId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "training_run_id", trainingRunId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "checkpoint_id", checkpointId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/trainingRuns/%s/checkpoints/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -21718,6 +29993,399 @@ func NewGatewayUpdateAccountUsageLimitsRequestWithBody(server string, accountId 
 	return req, nil
 }
 
+// NewGatewayQueryUsageSavingsRequest calls the generic GatewayQueryUsageSavings builder with application/json body
+func NewGatewayQueryUsageSavingsRequest(server string, accountId string, body GatewayQueryUsageSavingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayQueryUsageSavingsRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayQueryUsageSavingsRequestWithBody constructs an http.Request for the GatewayQueryUsageSavings method, with any body, and a specified content type
+func NewGatewayQueryUsageSavingsRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/usageSavings:query", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayListUserInvitationsRequest constructs an http.Request for the GatewayListUserInvitations method
+func NewGatewayListUserInvitationsRequest(server string, accountId string, params *GatewayListUserInvitationsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "orderBy", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ReadMask != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "readMask", *params.ReadMask, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayCreateUserInvitationRequest calls the generic GatewayCreateUserInvitation builder with application/json body
+func NewGatewayCreateUserInvitationRequest(server string, accountId string, body GatewayCreateUserInvitationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayCreateUserInvitationRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayCreateUserInvitationRequestWithBody constructs an http.Request for the GatewayCreateUserInvitation method, with any body, and a specified content type
+func NewGatewayCreateUserInvitationRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeleteUserInvitationRequest constructs an http.Request for the GatewayDeleteUserInvitation method
+func NewGatewayDeleteUserInvitationRequest(server string, accountId string, userInvitationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_invitation_id", userInvitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayGetUserInvitationRequest constructs an http.Request for the GatewayGetUserInvitation method
+func NewGatewayGetUserInvitationRequest(server string, accountId string, userInvitationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_invitation_id", userInvitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayAcceptUserInvitationRequest calls the generic GatewayAcceptUserInvitation builder with application/json body
+func NewGatewayAcceptUserInvitationRequest(server string, accountId string, userInvitationId string, body GatewayAcceptUserInvitationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayAcceptUserInvitationRequestWithBody(server, accountId, userInvitationId, "application/json", bodyReader)
+}
+
+// NewGatewayAcceptUserInvitationRequestWithBody constructs an http.Request for the GatewayAcceptUserInvitation method, with any body, and a specified content type
+func NewGatewayAcceptUserInvitationRequestWithBody(server string, accountId string, userInvitationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_invitation_id", userInvitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations/%s:accept", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayDeclineUserInvitationRequest calls the generic GatewayDeclineUserInvitation builder with application/json body
+func NewGatewayDeclineUserInvitationRequest(server string, accountId string, userInvitationId string, body GatewayDeclineUserInvitationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayDeclineUserInvitationRequestWithBody(server, accountId, userInvitationId, "application/json", bodyReader)
+}
+
+// NewGatewayDeclineUserInvitationRequestWithBody constructs an http.Request for the GatewayDeclineUserInvitation method, with any body, and a specified content type
+func NewGatewayDeclineUserInvitationRequestWithBody(server string, accountId string, userInvitationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_invitation_id", userInvitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/userInvitations/%s:decline", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayListUserUsageLimitsRequest constructs an http.Request for the GatewayListUserUsageLimits method
 func NewGatewayListUserUsageLimitsRequest(server string, accountId string, params *GatewayListUserUsageLimitsParams) (*http.Request, error) {
 	var err error
@@ -22320,6 +30988,155 @@ func NewGatewayDeleteApiKeyRequestWithBody(server string, accountId string, user
 	return req, nil
 }
 
+// NewGatewayGetUserSettingsRequest constructs an http.Request for the GatewayGetUserSettings method
+func NewGatewayGetUserSettingsRequest(server string, accountId string, userId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/users/%s/settings", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayUpdateUserSettingsRequest calls the generic GatewayUpdateUserSettings builder with application/json body
+func NewGatewayUpdateUserSettingsRequest(server string, accountId string, userId string, body GatewayUpdateUserSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayUpdateUserSettingsRequestWithBody(server, accountId, userId, "application/json", bodyReader)
+}
+
+// NewGatewayUpdateUserSettingsRequestWithBody constructs an http.Request for the GatewayUpdateUserSettings method, with any body, and a specified content type
+func NewGatewayUpdateUserSettingsRequestWithBody(server string, accountId string, userId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/users/%s/settings", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewaySendTestUsageReportRequest calls the generic GatewaySendTestUsageReport builder with application/json body
+func NewGatewaySendTestUsageReportRequest(server string, accountId string, userId string, body GatewaySendTestUsageReportJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewaySendTestUsageReportRequestWithBody(server, accountId, userId, "application/json", bodyReader)
+}
+
+// NewGatewaySendTestUsageReportRequestWithBody constructs an http.Request for the GatewaySendTestUsageReport method, with any body, and a specified content type
+func NewGatewaySendTestUsageReportRequestWithBody(server string, accountId string, userId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s/users/%s/settings:sendTestUsageReport", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayGetUserUsageLimitsRequest constructs an http.Request for the GatewayGetUserUsageLimits method
 func NewGatewayGetUserUsageLimitsRequest(server string, accountId string, userId string) (*http.Request, error) {
 	var err error
@@ -22415,6 +31232,53 @@ func NewGatewayUpdateUserUsageLimitsRequestWithBody(server string, accountId str
 	return req, nil
 }
 
+// NewGatewayQueryUsageCostReportRequest calls the generic GatewayQueryUsageCostReport builder with application/json body
+func NewGatewayQueryUsageCostReportRequest(server string, accountId string, body GatewayQueryUsageCostReportJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayQueryUsageCostReportRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewGatewayQueryUsageCostReportRequestWithBody constructs an http.Request for the GatewayQueryUsageCostReport method, with any body, and a specified content type
+func NewGatewayQueryUsageCostReportRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/accounts/%s:queryUsageCostReport", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGatewayTestEvaluationRequest calls the generic GatewayTestEvaluation builder with application/json body
 func NewGatewayTestEvaluationRequest(server string, accountId string, body GatewayTestEvaluationJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -22462,19 +31326,8 @@ func NewGatewayTestEvaluationRequestWithBody(server string, accountId string, co
 	return req, nil
 }
 
-// NewGatewayRefreshSessionTokenRequest calls the generic GatewayRefreshSessionToken builder with application/json body
-func NewGatewayRefreshSessionTokenRequest(server string, body GatewayRefreshSessionTokenJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewGatewayRefreshSessionTokenRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewGatewayRefreshSessionTokenRequestWithBody constructs an http.Request for the GatewayRefreshSessionToken method, with any body, and a specified content type
-func NewGatewayRefreshSessionTokenRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+// NewGatewayRevokeCurrentIDTokenRequest constructs an http.Request for the GatewayRevokeCurrentIDToken method
+func NewGatewayRevokeCurrentIDTokenRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -22482,7 +31335,281 @@ func NewGatewayRefreshSessionTokenRequestWithBody(server string, contentType str
 		return nil, err
 	}
 
-	operationPath := fmt.Sprintf("/v1/auth/refresh")
+	operationPath := fmt.Sprintf("/v1/auth/revoke-id-token")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayLookupAzurePtuLimitRequest constructs an http.Request for the GatewayLookupAzurePtuLimit method
+func NewGatewayLookupAzurePtuLimitRequest(server string, params *GatewayLookupAzurePtuLimitParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/ptu/limits:lookup")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tenantId", params.TenantId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model", params.Model, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayRevokeAzurePtuLimitRequest calls the generic GatewayRevokeAzurePtuLimit builder with application/json body
+func NewGatewayRevokeAzurePtuLimitRequest(server string, body GatewayRevokeAzurePtuLimitJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayRevokeAzurePtuLimitRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewGatewayRevokeAzurePtuLimitRequestWithBody constructs an http.Request for the GatewayRevokeAzurePtuLimit method, with any body, and a specified content type
+func NewGatewayRevokeAzurePtuLimitRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/ptu/limits:revoke")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewaySetAzurePtuLimitRequest calls the generic GatewaySetAzurePtuLimit builder with application/json body
+func NewGatewaySetAzurePtuLimitRequest(server string, body GatewaySetAzurePtuLimitJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewaySetAzurePtuLimitRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewGatewaySetAzurePtuLimitRequestWithBody constructs an http.Request for the GatewaySetAzurePtuLimit method, with any body, and a specified content type
+func NewGatewaySetAzurePtuLimitRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/ptu/limits:set")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayLookupAzureTpmLimitRequest constructs an http.Request for the GatewayLookupAzureTpmLimit method
+func NewGatewayLookupAzureTpmLimitRequest(server string, params *GatewayLookupAzureTpmLimitParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/tpm/limits:lookup")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tenantId", params.TenantId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "model", params.Model, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayRevokeAzureTpmLimitRequest calls the generic GatewayRevokeAzureTpmLimit builder with application/json body
+func NewGatewayRevokeAzureTpmLimitRequest(server string, body GatewayRevokeAzureTpmLimitJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayRevokeAzureTpmLimitRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewGatewayRevokeAzureTpmLimitRequestWithBody constructs an http.Request for the GatewayRevokeAzureTpmLimit method, with any body, and a specified content type
+func NewGatewayRevokeAzureTpmLimitRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/tpm/limits:revoke")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewaySetAzureTpmLimitRequest calls the generic GatewaySetAzureTpmLimit builder with application/json body
+func NewGatewaySetAzureTpmLimitRequest(server string, body GatewaySetAzureTpmLimitJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewaySetAzureTpmLimitRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewGatewaySetAzureTpmLimitRequestWithBody constructs an http.Request for the GatewaySetAzureTpmLimit method, with any body, and a specified content type
+func NewGatewaySetAzureTpmLimitRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/azure/tpm/limits:set")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -22888,6 +32015,208 @@ func NewGatewayValidateModelConfigRequestWithBody(server string, contentType str
 	return req, nil
 }
 
+// NewGatewayGetWaitRoomSessionRequest constructs an http.Request for the GatewayGetWaitRoomSession method
+func NewGatewayGetWaitRoomSessionRequest(server string, roomName string, params *GatewayGetWaitRoomSessionParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "roomName", roomName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/waitRoom/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.AccountId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "accountId", *params.AccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGatewayHeartbeatWaitRoomSessionRequest calls the generic GatewayHeartbeatWaitRoomSession builder with application/json body
+func NewGatewayHeartbeatWaitRoomSessionRequest(server string, roomName string, body GatewayHeartbeatWaitRoomSessionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayHeartbeatWaitRoomSessionRequestWithBody(server, roomName, "application/json", bodyReader)
+}
+
+// NewGatewayHeartbeatWaitRoomSessionRequestWithBody constructs an http.Request for the GatewayHeartbeatWaitRoomSession method, with any body, and a specified content type
+func NewGatewayHeartbeatWaitRoomSessionRequestWithBody(server string, roomName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "roomName", roomName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/waitRoom/%s:heartbeat", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayJoinWaitRoomRequest calls the generic GatewayJoinWaitRoom builder with application/json body
+func NewGatewayJoinWaitRoomRequest(server string, roomName string, body GatewayJoinWaitRoomJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayJoinWaitRoomRequestWithBody(server, roomName, "application/json", bodyReader)
+}
+
+// NewGatewayJoinWaitRoomRequestWithBody constructs an http.Request for the GatewayJoinWaitRoom method, with any body, and a specified content type
+func NewGatewayJoinWaitRoomRequestWithBody(server string, roomName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "roomName", roomName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/waitRoom/%s:join", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGatewayLeaveWaitRoomRequest calls the generic GatewayLeaveWaitRoom builder with application/json body
+func NewGatewayLeaveWaitRoomRequest(server string, roomName string, body GatewayLeaveWaitRoomJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGatewayLeaveWaitRoomRequestWithBody(server, roomName, "application/json", bodyReader)
+}
+
+// NewGatewayLeaveWaitRoomRequestWithBody constructs an http.Request for the GatewayLeaveWaitRoom method, with any body, and a specified content type
+func NewGatewayLeaveWaitRoomRequestWithBody(server string, roomName string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "roomName", roomName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/waitRoom/%s:leave", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 func (c *Client) applyEditors(ctx context.Context, req *http.Request, additionalEditors []RequestEditorFn) error {
 	for _, r := range c.RequestEditors {
 		if err := r(ctx, req); err != nil {
@@ -23006,6 +32335,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/batchInferenceJobs/{batch_inference_job_id} (the `GatewayGetBatchInferenceJob` operationId).
 	GatewayGetBatchInferenceJobWithResponse(ctx context.Context, accountId string, batchInferenceJobId string, params *GatewayGetBatchInferenceJobParams, reqEditors ...RequestEditorFn) (*GatewayGetBatchInferenceJobResponse, error)
 
+	// GatewayListBillableCheckpointsWithResponse List an account's billable checkpoints.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/billableCheckpoints (the `GatewayListBillableCheckpoints` operationId).
+	GatewayListBillableCheckpointsWithResponse(ctx context.Context, accountId string, params *GatewayListBillableCheckpointsParams, reqEditors ...RequestEditorFn) (*GatewayListBillableCheckpointsResponse2, error)
+
 	// GatewayGetBillingSummaryWithResponse Get billing summary information for an account
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -23040,6 +32376,27 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/billingUsage (the `GatewayGetAccountUsage` operationId).
 	GatewayGetAccountUsageWithResponse(ctx context.Context, accountId string, params *GatewayGetAccountUsageParams, reqEditors ...RequestEditorFn) (*GatewayGetAccountUsageResponse, error)
+
+	// GatewayGetAccountUsage2WithBodyWithResponse Get Account Usage
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+	GatewayGetAccountUsage2WithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayGetAccountUsage2Response, error)
+
+	// GatewayGetAccountUsage2WithResponse Get Account Usage
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+	GatewayGetAccountUsage2WithResponse(ctx context.Context, accountId string, body GatewayGetAccountUsage2JSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayGetAccountUsage2Response, error)
+
+	// GatewayGetCheckpointStorageSummaryWithResponse Summarize an account's stored checkpoint bytes.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/checkpointStorageSummary (the `GatewayGetCheckpointStorageSummary` operationId).
+	GatewayGetCheckpointStorageSummaryWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GatewayGetCheckpointStorageSummaryResponse, error)
 
 	// GatewayPromoteCheckpointWithBodyWithResponse Promote a checkpoint to a model.
 	// The checkpoint is identified by account + snapshot ID; the trainer job ID
@@ -23194,6 +32551,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:getUploadEndpoint (the `GatewayGetDatasetUploadEndpoint` operationId).
 	GatewayGetDatasetUploadEndpointWithResponse(ctx context.Context, accountId string, datasetId string, body GatewayGetDatasetUploadEndpointJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayGetDatasetUploadEndpointResponse2, error)
 
+	// GatewayRenderDatasetPreviewWithBodyWithResponse Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+	GatewayRenderDatasetPreviewWithBodyWithResponse(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRenderDatasetPreviewResponse2, error)
+
+	// GatewayRenderDatasetPreviewWithResponse Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+	GatewayRenderDatasetPreviewWithResponse(ctx context.Context, accountId string, datasetId string, body GatewayRenderDatasetPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRenderDatasetPreviewResponse2, error)
+
 	// GatewaySplitDatasetWithBodyWithResponse performs a POST /v1/accounts/{account_id}/datasets/{dataset_id}:splitDataset (the `GatewaySplitDataset` operationId) request,
 	// with any type of body and a specified content type.
 	//
@@ -23278,7 +32649,11 @@ type ClientWithResponsesInterface interface {
 
 	// GatewayMatchDeploymentShapeVersionsWithBodyWithResponse Match Deployment Shape Versions
 	//
-	// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+	// Returns the deployment shape versions compatible with the provided
+	// deployment create request. Use this to discover a validated shape before
+	// creating a deployment with `deployment_shape` set — shapeless deployments
+	// (raw accelerator type/count) skip validated-configuration checks and are
+	// far more likely to fail at creation.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23287,7 +32662,11 @@ type ClientWithResponsesInterface interface {
 
 	// GatewayMatchDeploymentShapeVersionsWithResponse Match Deployment Shape Versions
 	//
-	// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+	// Returns the deployment shape versions compatible with the provided
+	// deployment create request. Use this to discover a validated shape before
+	// creating a deployment with `deployment_shape` set — shapeless deployments
+	// (raw accelerator type/count) skip validated-configuration checks and are
+	// far more likely to fail at creation.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23422,6 +32801,11 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id} (the `GatewayUpdateDeployment` operationId).
 	GatewayUpdateDeploymentWithResponse(ctx context.Context, accountId string, deploymentId string, params *GatewayUpdateDeploymentParams, body GatewayUpdateDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateDeploymentResponse, error)
 
+	// GatewayListDeploymentEventsWithResponse performs a GET /v1/accounts/{account_id}/deployments/{deployment_id}/events (the `GatewayListDeploymentEvents` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayListDeploymentEventsWithResponse(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentEventsParams, reqEditors ...RequestEditorFn) (*GatewayListDeploymentEventsResponse2, error)
+
 	// GatewayResetLedgerWithResponse Reset ledger for hot load
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -23443,12 +32827,56 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards (the `GatewayListDeploymentShards` operationId).
 	GatewayListDeploymentShardsWithResponse(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentShardsParams, reqEditors ...RequestEditorFn) (*GatewayListDeploymentShardsResponse2, error)
 
+	// GatewayListReplicaGroupsWithResponse List Replica Groups
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups (the `GatewayListReplicaGroups` operationId).
+	GatewayListReplicaGroupsWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, params *GatewayListReplicaGroupsParams, reqEditors ...RequestEditorFn) (*GatewayListReplicaGroupsResponse2, error)
+
+	// GatewayGetReplicaGroupWithResponse Get Replica Group
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayGetReplicaGroup` operationId).
+	GatewayGetReplicaGroupWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, params *GatewayGetReplicaGroupParams, reqEditors ...RequestEditorFn) (*GatewayGetReplicaGroupResponse, error)
+
+	// GatewayUpdateReplicaGroupWithBodyWithResponse Update Replica Group desired counts (superuser only)
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+	GatewayUpdateReplicaGroupWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateReplicaGroupResponse, error)
+
+	// GatewayUpdateReplicaGroupWithResponse Update Replica Group desired counts (superuser only)
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+	GatewayUpdateReplicaGroupWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, body GatewayUpdateReplicaGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateReplicaGroupResponse, error)
+
 	// GatewayGetTerminationMessageWithResponse Get termination message from deployment
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/terminationMessage (the `GatewayGetTerminationMessage` operationId).
 	GatewayGetTerminationMessageWithResponse(ctx context.Context, accountId string, deploymentId string, reqEditors ...RequestEditorFn) (*GatewayGetTerminationMessageResponse2, error)
+
+	// GatewayDeleteDeploymentTagsWithBodyWithResponse Delete `custom/*` Deployment tags. Only the named keys are removed;
+	// all other annotations on the Deployment are left unchanged.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+	GatewayDeleteDeploymentTagsWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayDeleteDeploymentTagsResponse, error)
+
+	// GatewayDeleteDeploymentTagsWithResponse Delete `custom/*` Deployment tags. Only the named keys are removed;
+	// all other annotations on the Deployment are left unchanged.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+	GatewayDeleteDeploymentTagsWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewayDeleteDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayDeleteDeploymentTagsResponse, error)
 
 	// GatewayGetDeploymentMetricsWithResponse Get Deployment Metrics (Deprecated)
 	//
@@ -23471,6 +32899,22 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}:scale (the `GatewayScaleDeployment` operationId).
 	GatewayScaleDeploymentWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewayScaleDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayScaleDeploymentResponse, error)
 
+	// GatewaySetDeploymentTagsWithBodyWithResponse Set `custom/*` Deployment tags. Only the named keys are created or
+	// overwritten; all other annotations on the Deployment are left unchanged.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+	GatewaySetDeploymentTagsWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetDeploymentTagsResponse, error)
+
+	// GatewaySetDeploymentTagsWithResponse Set `custom/*` Deployment tags. Only the named keys are created or
+	// overwritten; all other annotations on the Deployment are left unchanged.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+	GatewaySetDeploymentTagsWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewaySetDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetDeploymentTagsResponse, error)
+
 	// GatewayUndeleteDeploymentWithBodyWithResponse Undelete Deployment
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -23484,6 +32928,22 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:undelete (the `GatewayUndeleteDeployment` operationId).
 	GatewayUndeleteDeploymentWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewayUndeleteDeploymentJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUndeleteDeploymentResponse, error)
+
+	// GatewayCheckPTUDeploymentCapacityWithBodyWithResponse CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+	// be placed on the msft-foundry-prod reservation pool right now.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+	GatewayCheckPTUDeploymentCapacityWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCheckPTUDeploymentCapacityResponse2, error)
+
+	// GatewayCheckPTUDeploymentCapacityWithResponse CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+	// be placed on the msft-foundry-prod reservation pool right now.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+	GatewayCheckPTUDeploymentCapacityWithResponse(ctx context.Context, accountId string, body GatewayCheckPTUDeploymentCapacityJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCheckPTUDeploymentCapacityResponse2, error)
 
 	// GatewayListDeveloperPassesWithResponse List Developer Passes
 	//
@@ -23529,6 +32989,78 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/developerPasses/{developer_passe_id} (the `GatewayUpdateDeveloperPass` operationId).
 	GatewayUpdateDeveloperPassWithResponse(ctx context.Context, accountId string, developerPasseId string, body GatewayUpdateDeveloperPassJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateDeveloperPassResponse, error)
 
+	// GatewayGetDirectorySyncConfigurationWithResponse Returns customer-safe directory settings and observed connection status.
+	// Raw provider identifiers are never returned.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayGetDirectorySyncConfiguration` operationId).
+	GatewayGetDirectorySyncConfigurationWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GatewayGetDirectorySyncConfigurationResponse, error)
+
+	// GatewayUpdateDirectorySyncConfigurationWithBodyWithResponse Replaces the IT-contact email while setup is pending. No other field is
+	// mutable through this method.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+	GatewayUpdateDirectorySyncConfigurationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateDirectorySyncConfigurationResponse, error)
+
+	// GatewayUpdateDirectorySyncConfigurationWithResponse Replaces the IT-contact email while setup is pending. No other field is
+	// mutable through this method.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+	GatewayUpdateDirectorySyncConfigurationWithResponse(ctx context.Context, accountId string, body GatewayUpdateDirectorySyncConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateDirectorySyncConfigurationResponse, error)
+
+	// GatewayBeginDirectorySyncSetupWithBodyWithResponse Begins setup with the initial IT contact. The operation disables and locks
+	// JIT before creating or adopting provider state. The caller must explicitly
+	// acknowledge the JIT change.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+	GatewayBeginDirectorySyncSetupWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayBeginDirectorySyncSetupResponse, error)
+
+	// GatewayBeginDirectorySyncSetupWithResponse Begins setup with the initial IT contact. The operation disables and locks
+	// JIT before creating or adopting provider state. The caller must explicitly
+	// acknowledge the JIT change.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+	GatewayBeginDirectorySyncSetupWithResponse(ctx context.Context, accountId string, body GatewayBeginDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayBeginDirectorySyncSetupResponse, error)
+
+	// GatewayCancelDirectorySyncSetupWithBodyWithResponse Cancels pending setup, cleans up the pending contact and invitation, and
+	// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+	GatewayCancelDirectorySyncSetupWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelDirectorySyncSetupResponse, error)
+
+	// GatewayCancelDirectorySyncSetupWithResponse Cancels pending setup, cleans up the pending contact and invitation, and
+	// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+	GatewayCancelDirectorySyncSetupWithResponse(ctx context.Context, accountId string, body GatewayCancelDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelDirectorySyncSetupResponse, error)
+
+	// GatewayResendDirectorySyncInvitationWithBodyWithResponse Resends the setup invitation to the persisted IT contact.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+	GatewayResendDirectorySyncInvitationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayResendDirectorySyncInvitationResponse, error)
+
+	// GatewayResendDirectorySyncInvitationWithResponse Resends the setup invitation to the persisted IT contact.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+	GatewayResendDirectorySyncInvitationWithResponse(ctx context.Context, accountId string, body GatewayResendDirectorySyncInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayResendDirectorySyncInvitationResponse, error)
+
 	// GatewayListDpoJobsWithResponse performs a GET /v1/accounts/{account_id}/dpoJobs (the `GatewayListDpoJobs` operationId) request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -23553,6 +33085,27 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	GatewayGetDpoJobWithResponse(ctx context.Context, accountId string, dpoJobId string, params *GatewayGetDpoJobParams, reqEditors ...RequestEditorFn) (*GatewayGetDpoJobResponse, error)
+
+	// GatewayListTrainingJobCheckpoints2WithResponse List checkpoints saved during a managed SFT or DPO/ORPO job.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints2` operationId).
+	GatewayListTrainingJobCheckpoints2WithResponse(ctx context.Context, accountId string, dpoJobId string, params *GatewayListTrainingJobCheckpoints2Params, reqEditors ...RequestEditorFn) (*GatewayListTrainingJobCheckpoints2Response, error)
+
+	// GatewayPromoteTrainingJobCheckpoint2WithBodyWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+	GatewayPromoteTrainingJobCheckpoint2WithBodyWithResponse(ctx context.Context, accountId string, dpoJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpoint2Response, error)
+
+	// GatewayPromoteTrainingJobCheckpoint2WithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+	GatewayPromoteTrainingJobCheckpoint2WithResponse(ctx context.Context, accountId string, dpoJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpoint2JSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpoint2Response, error)
 
 	// GatewayCancelDpoJobWithBodyWithResponse Cancel Dpo Job
 	//
@@ -23586,6 +33139,20 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}:resume (the `GatewayResumeDpoJob` operationId).
 	GatewayResumeDpoJobWithResponse(ctx context.Context, accountId string, dpoJobId string, body GatewayResumeDpoJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayResumeDpoJobResponse, error)
+
+	// GatewayEstimateDpoJobCostWithBodyWithResponse Estimate the cost of a managed preference job.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+	GatewayEstimateDpoJobCostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayEstimateDpoJobCostResponse2, error)
+
+	// GatewayEstimateDpoJobCostWithResponse Estimate the cost of a managed preference job.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+	GatewayEstimateDpoJobCostWithResponse(ctx context.Context, accountId string, body GatewayEstimateDpoJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayEstimateDpoJobCostResponse2, error)
 
 	// GatewayListEvaluationJobsWithResponse List Evaluation Jobs
 	//
@@ -24025,6 +33592,170 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/externalKeys/{external_key_id} (the `GatewayUpdateExternalKey` operationId).
 	GatewayUpdateExternalKeyWithResponse(ctx context.Context, accountId string, externalKeyId string, body GatewayUpdateExternalKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateExternalKeyResponse, error)
 
+	// GatewayListGroupUsageLimitTiersWithResponse List Group Usage Limit Tiers
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayListGroupUsageLimitTiers` operationId).
+	GatewayListGroupUsageLimitTiersWithResponse(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitTiersParams, reqEditors ...RequestEditorFn) (*GatewayListGroupUsageLimitTiersResponse2, error)
+
+	// GatewayCreateGroupUsageLimitTierWithBodyWithResponse Create Group Usage Limit Tier
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+	GatewayCreateGroupUsageLimitTierWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupUsageLimitTierResponse, error)
+
+	// GatewayCreateGroupUsageLimitTierWithResponse Create Group Usage Limit Tier
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+	GatewayCreateGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, body GatewayCreateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupUsageLimitTierResponse, error)
+
+	// GatewayDeleteGroupUsageLimitTierWithResponse Delete Group Usage Limit Tier
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayDeleteGroupUsageLimitTier` operationId).
+	GatewayDeleteGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupUsageLimitTierResponse, error)
+
+	// GatewayGetGroupUsageLimitTierWithResponse Get Group Usage Limit Tier
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayGetGroupUsageLimitTier` operationId).
+	GatewayGetGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, params *GatewayGetGroupUsageLimitTierParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupUsageLimitTierResponse, error)
+
+	// GatewayUpdateGroupUsageLimitTierWithBodyWithResponse Update Group Usage Limit Tier
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+	GatewayUpdateGroupUsageLimitTierWithBodyWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitTierResponse, error)
+
+	// GatewayUpdateGroupUsageLimitTierWithResponse Update Group Usage Limit Tier
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+	GatewayUpdateGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, body GatewayUpdateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitTierResponse, error)
+
+	// GatewayListGroupUsageLimitsWithResponse List Group Usage Limits. Bound to the account rather than the group
+	// collection because /v1/{parent=accounts/*/groups/*}/usageLimits is the same
+	// path pattern GetGroupUsageLimits already serves; an account parent covers
+	// every group, as the wildcard group ID does over gRPC.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimits (the `GatewayListGroupUsageLimits` operationId).
+	GatewayListGroupUsageLimitsWithResponse(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitsParams, reqEditors ...RequestEditorFn) (*GatewayListGroupUsageLimitsResponse2, error)
+
+	// GatewayListGroupsWithResponse List Groups
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups (the `GatewayListGroups` operationId).
+	GatewayListGroupsWithResponse(ctx context.Context, accountId string, params *GatewayListGroupsParams, reqEditors ...RequestEditorFn) (*GatewayListGroupsResponse2, error)
+
+	// GatewayCreateGroupWithBodyWithResponse Create Group
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+	GatewayCreateGroupWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupResponse, error)
+
+	// GatewayCreateGroupWithResponse Create Group
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+	GatewayCreateGroupWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupParams, body GatewayCreateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupResponse, error)
+
+	// GatewayDeleteGroupWithResponse Delete Group
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id} (the `GatewayDeleteGroup` operationId).
+	GatewayDeleteGroupWithResponse(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupResponse, error)
+
+	// GatewayGetGroupWithResponse Get Group
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id} (the `GatewayGetGroup` operationId).
+	GatewayGetGroupWithResponse(ctx context.Context, accountId string, groupId string, params *GatewayGetGroupParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupResponse, error)
+
+	// GatewayUpdateGroupWithBodyWithResponse Update Group
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+	GatewayUpdateGroupWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupResponse, error)
+
+	// GatewayUpdateGroupWithResponse Update Group
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+	GatewayUpdateGroupWithResponse(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupResponse, error)
+
+	// GatewayListGroupMembersWithResponse List Group Members
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayListGroupMembers` operationId).
+	GatewayListGroupMembersWithResponse(ctx context.Context, accountId string, groupId string, params *GatewayListGroupMembersParams, reqEditors ...RequestEditorFn) (*GatewayListGroupMembersResponse2, error)
+
+	// GatewayCreateGroupMemberWithBodyWithResponse Add Group Member
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+	GatewayCreateGroupMemberWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupMemberResponse, error)
+
+	// GatewayCreateGroupMemberWithResponse Add Group Member
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+	GatewayCreateGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, body GatewayCreateGroupMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupMemberResponse, error)
+
+	// GatewayDeleteGroupMemberWithResponse Remove Group Member
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayDeleteGroupMember` operationId).
+	GatewayDeleteGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, memberId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupMemberResponse, error)
+
+	// GatewayGetGroupMemberWithResponse Get Group Member
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayGetGroupMember` operationId).
+	GatewayGetGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, memberId string, params *GatewayGetGroupMemberParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupMemberResponse, error)
+
+	// GatewayGetGroupUsageLimitsWithResponse Get Group Usage Limits
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayGetGroupUsageLimits` operationId).
+	GatewayGetGroupUsageLimitsWithResponse(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*GatewayGetGroupUsageLimitsResponse, error)
+
+	// GatewayUpdateGroupUsageLimitsWithBodyWithResponse Update Group Usage Limits
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+	GatewayUpdateGroupUsageLimitsWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitsResponse, error)
+
+	// GatewayUpdateGroupUsageLimitsWithResponse Update Group Usage Limits
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+	GatewayUpdateGroupUsageLimitsWithResponse(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitsResponse, error)
+
 	// GatewayListIdentityProvidersWithResponse List Identity Providers
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -24073,6 +33804,16 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/identityProviders/{identity_provider_id} (the `GatewayUpdateIdentityProvider` operationId).
 	GatewayUpdateIdentityProviderWithResponse(ctx context.Context, accountId string, identityProviderId string, body GatewayUpdateIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateIdentityProviderResponse, error)
+
+	// GatewayListModelPricesWithResponse Token prices that apply to the account for each serverless model, with
+	// history, as SKUInfo entries that join to QueryUsageCostReport rows.
+	// Prices come from the account's billing subscription, so negotiated prices
+	// are included.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/modelPrices (the `GatewayListModelPrices` operationId).
+	GatewayListModelPricesWithResponse(ctx context.Context, accountId string, params *GatewayListModelPricesParams, reqEditors ...RequestEditorFn) (*GatewayListModelPricesResponse2, error)
 
 	// GatewayListModelsWithResponse List Models
 	//
@@ -24252,6 +33993,85 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/pricingPlans/{pricing_plan_id} (the `GatewayGetPricingPlan` operationId).
 	GatewayGetPricingPlanWithResponse(ctx context.Context, accountId string, pricingPlanId string, params *GatewayGetPricingPlanParams, reqEditors ...RequestEditorFn) (*GatewayGetPricingPlanResponse, error)
 
+	// GatewayListProviderKeyBindingsWithResponse performs a GET /v1/accounts/{account_id}/providerKeyBindings (the `GatewayListProviderKeyBindings` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayListProviderKeyBindingsWithResponse(ctx context.Context, accountId string, params *GatewayListProviderKeyBindingsParams, reqEditors ...RequestEditorFn) (*GatewayListProviderKeyBindingsResponse2, error)
+
+	// GatewayGetProviderKeyBindingWithResponse NOT_FOUND if never bound.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id} (the `GatewayGetProviderKeyBinding` operationId).
+	GatewayGetProviderKeyBindingWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, reqEditors ...RequestEditorFn) (*GatewayGetProviderKeyBindingResponse, error)
+
+	// GatewayBindProviderKeyWithBodyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayBindProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayBindProviderKeyResponse, error)
+
+	// GatewayBindProviderKeyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	GatewayBindProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayBindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayBindProviderKeyResponse, error)
+
+	// GatewayUnbindProviderKeyWithBodyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayUnbindProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUnbindProviderKeyResponse, error)
+
+	// GatewayUnbindProviderKeyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	GatewayUnbindProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayUnbindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUnbindProviderKeyResponse, error)
+
+	// GatewayListProviderKeysWithResponse performs a GET /v1/accounts/{account_id}/providerKeys (the `GatewayListProviderKeys` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayListProviderKeysWithResponse(ctx context.Context, accountId string, params *GatewayListProviderKeysParams, reqEditors ...RequestEditorFn) (*GatewayListProviderKeysResponse2, error)
+
+	// GatewayDeleteProviderKeyWithResponse Delete a stored key. Does not change routing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayDeleteProviderKey` operationId).
+	GatewayDeleteProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*GatewayDeleteProviderKeyResponse, error)
+
+	// GatewayGetProviderKeyWithResponse performs a GET /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayGetProviderKey` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayGetProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*GatewayGetProviderKeyResponse, error)
+
+	// GatewayUploadProviderKeyWithBodyWithResponse Store a provider credential without changing routing.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+	GatewayUploadProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUploadProviderKeyResponse, error)
+
+	// GatewayUploadProviderKeyWithResponse Store a provider credential without changing routing.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+	GatewayUploadProviderKeyWithResponse(ctx context.Context, accountId string, body GatewayUploadProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUploadProviderKeyResponse, error)
+
+	// GatewayVerifyFoundryWorkloadIdentityWithBodyWithResponse Verifies a Foundry workload identity before upload: issuer mint, Entra
+	// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+	GatewayVerifyFoundryWorkloadIdentityWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayVerifyFoundryWorkloadIdentityResponse2, error)
+
+	// GatewayVerifyFoundryWorkloadIdentityWithResponse Verifies a Foundry workload identity before upload: issuer mint, Entra
+	// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+	GatewayVerifyFoundryWorkloadIdentityWithResponse(ctx context.Context, accountId string, body GatewayVerifyFoundryWorkloadIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayVerifyFoundryWorkloadIdentityResponse2, error)
+
 	// GatewayListQuotasWithResponse List Quotas
 	//
 	// Lists all quotas for an account.
@@ -24402,6 +34222,141 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/reservations/{reservation_id} (the `GatewayGetReservation` operationId).
 	GatewayGetReservationWithResponse(ctx context.Context, accountId string, reservationId string, params *GatewayGetReservationParams, reqEditors ...RequestEditorFn) (*GatewayGetReservationResponse, error)
 
+	// GatewayListReservedThroughputListPricesWithResponse Lists resolved global or account-specific reserved throughput quotes.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputListPrices (the `GatewayListReservedThroughputListPrices` operationId).
+	GatewayListReservedThroughputListPricesWithResponse(ctx context.Context, accountId string, params *GatewayListReservedThroughputListPricesParams, reqEditors ...RequestEditorFn) (*GatewayListReservedThroughputListPricesResponse2, error)
+
+	// GatewayListAccountReservedThroughputMetricsWithResponse Account-scoped reserved-throughput usage for a reserved model's
+	// usage_identifier, split into the portion covered by the reservation and the
+	// overage above it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputMetrics (the `GatewayListAccountReservedThroughputMetrics` operationId).
+	GatewayListAccountReservedThroughputMetricsWithResponse(ctx context.Context, accountId string, params *GatewayListAccountReservedThroughputMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListAccountReservedThroughputMetricsResponse2, error)
+
+	// GatewayListRewardGuidedFineTuningJobsWithResponse Lists reward-guided supervised-training jobs in an account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayListRewardGuidedFineTuningJobs` operationId).
+	GatewayListRewardGuidedFineTuningJobsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardGuidedFineTuningJobsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardGuidedFineTuningJobsResponse2, error)
+
+	// GatewayCreateRewardGuidedFineTuningJobWithBodyWithResponse Creates a single-round reward-guided supervised-training request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+	GatewayCreateRewardGuidedFineTuningJobWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardGuidedFineTuningJobResponse, error)
+
+	// GatewayCreateRewardGuidedFineTuningJobWithResponse Creates a single-round reward-guided supervised-training request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+	GatewayCreateRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, body GatewayCreateRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardGuidedFineTuningJobResponse, error)
+
+	// GatewayGetRewardGuidedFineTuningJobWithResponse Gets a reward-guided supervised-training request and its progress.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id} (the `GatewayGetRewardGuidedFineTuningJob` operationId).
+	GatewayGetRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, params *GatewayGetRewardGuidedFineTuningJobParams, reqEditors ...RequestEditorFn) (*GatewayGetRewardGuidedFineTuningJobResponse, error)
+
+	// GatewayCancelRewardGuidedFineTuningJobWithBodyWithResponse Requests cancellation of a reward-guided supervised-training job.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+	GatewayCancelRewardGuidedFineTuningJobWithBodyWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelRewardGuidedFineTuningJobResponse, error)
+
+	// GatewayCancelRewardGuidedFineTuningJobWithResponse Requests cancellation of a reward-guided supervised-training job.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+	GatewayCancelRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, body GatewayCancelRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelRewardGuidedFineTuningJobResponse, error)
+
+	// GatewayListRewardModelTrainingJobsWithResponse Lists reward-model training jobs in an account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayListRewardModelTrainingJobs` operationId).
+	GatewayListRewardModelTrainingJobsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardModelTrainingJobsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardModelTrainingJobsResponse2, error)
+
+	// GatewayCreateRewardModelTrainingJobWithBodyWithResponse Creates a durable reward-model training request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+	GatewayCreateRewardModelTrainingJobWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardModelTrainingJobResponse, error)
+
+	// GatewayCreateRewardModelTrainingJobWithResponse Creates a durable reward-model training request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+	GatewayCreateRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, body GatewayCreateRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardModelTrainingJobResponse, error)
+
+	// GatewayGetRewardModelTrainingJobWithResponse Gets a reward-model training request and its progress.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id} (the `GatewayGetRewardModelTrainingJob` operationId).
+	GatewayGetRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, params *GatewayGetRewardModelTrainingJobParams, reqEditors ...RequestEditorFn) (*GatewayGetRewardModelTrainingJobResponse, error)
+
+	// GatewayCancelRewardModelTrainingJobWithBodyWithResponse Requests cancellation of a reward-model training job.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+	GatewayCancelRewardModelTrainingJobWithBodyWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelRewardModelTrainingJobResponse, error)
+
+	// GatewayCancelRewardModelTrainingJobWithResponse Requests cancellation of a reward-model training job.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+	GatewayCancelRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, body GatewayCancelRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelRewardModelTrainingJobResponse, error)
+
+	// GatewayListRewardsWithResponse Lists Rewards in an account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewards (the `GatewayListRewards` operationId).
+	GatewayListRewardsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardsResponse2, error)
+
+	// GatewayCreateRewardWithBodyWithResponse Creates a reusable Reward from one criterion and Signal.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+	GatewayCreateRewardWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardResponse, error)
+
+	// GatewayCreateRewardWithResponse Creates a reusable Reward from one criterion and Signal.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+	GatewayCreateRewardWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardParams, body GatewayCreateRewardJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardResponse, error)
+
+	// GatewayDeleteRewardWithResponse Deletes a Reward.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayDeleteReward` operationId).
+	GatewayDeleteRewardWithResponse(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*GatewayDeleteRewardResponse, error)
+
+	// GatewayGetRewardWithResponse Gets a Reward.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayGetReward` operationId).
+	GatewayGetRewardWithResponse(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*GatewayGetRewardResponse, error)
+
 	// GatewayListRlorTrainerJobsWithResponse List Reinforcement Fine-tuning Steps
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -24443,6 +34398,18 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints (the `GatewayListRlorTrainerJobCheckpoints` operationId).
 	GatewayListRlorTrainerJobCheckpointsWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, params *GatewayListRlorTrainerJobCheckpointsParams, reqEditors ...RequestEditorFn) (*GatewayListRlorTrainerJobCheckpointsResponse2, error)
+
+	// GatewayDeleteCheckpointWithResponse Delete a checkpoint. Billing stops at or before the delete is accepted;
+	// the bytes are reclaimed in the background; a repeat request has no
+	// further effect. The delete covers what is stored under the name when it
+	// is accepted, including uploads already in progress; a checkpoint written
+	// under the same name later is not affected. The delete does not check
+	// whether a job is using the checkpoint; a job reading it may fail.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint` operationId).
+	GatewayDeleteCheckpointWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, checkpointId string, reqEditors ...RequestEditorFn) (*GatewayDeleteCheckpointResponse, error)
 
 	// GatewaySyncRlorTrainerJobCheckpointWithBodyWithResponse Ensure an RLOR training checkpoint is present in the requested storage
 	// availability class. By default this copies a single-region runtime
@@ -24486,6 +34453,27 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:cancel (the `GatewayCancelRlorTrainerJob` operationId).
 	GatewayCancelRlorTrainerJobWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayCancelRlorTrainerJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelRlorTrainerJobResponse, error)
+
+	// GatewayGetRlorTrainerJobMetricsFileEndpointWithResponse Get a signed URL for the metrics JSONL file reported by the training script.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:getMetricsFileEndpoint (the `GatewayGetRlorTrainerJobMetricsFileEndpoint` operationId).
+	GatewayGetRlorTrainerJobMetricsFileEndpointWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, reqEditors ...RequestEditorFn) (*GatewayGetRlorTrainerJobMetricsFileEndpointResponse2, error)
+
+	// GatewayLogRlorTrainerJobMetricsWithBodyWithResponse Append scalar metrics reported by the training script for an RLOR trainer job.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+	GatewayLogRlorTrainerJobMetricsWithBodyWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLogRlorTrainerJobMetricsResponse2, error)
+
+	// GatewayLogRlorTrainerJobMetricsWithResponse Append scalar metrics reported by the training script for an RLOR trainer job.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+	GatewayLogRlorTrainerJobMetricsWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayLogRlorTrainerJobMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLogRlorTrainerJobMetricsResponse2, error)
 
 	// GatewayResumeRlorTrainerJobWithBodyWithResponse Resume Rlor Trainer Job
 	//
@@ -24594,6 +34582,13 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	GatewayUpdateSecretWithResponse(ctx context.Context, accountId string, secretId string, body GatewayUpdateSecretJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateSecretResponse, error)
 
+	// GatewayListAccountServerlessMetricsWithResponse Account-scoped metrics for traffic on a serverless model's usage_identifier.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/serverlessMetrics (the `GatewayListAccountServerlessMetrics` operationId).
+	GatewayListAccountServerlessMetricsWithResponse(ctx context.Context, accountId string, params *GatewayListAccountServerlessMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListAccountServerlessMetricsResponse2, error)
+
 	// GatewayListServerlessModelsWithResponse List serverless models available to the account (public catalog).
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -24652,6 +34647,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id} (the `GatewayGetSupervisedFineTuningJob` operationId).
 	GatewayGetSupervisedFineTuningJobWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayGetSupervisedFineTuningJobParams, reqEditors ...RequestEditorFn) (*GatewayGetSupervisedFineTuningJobResponse, error)
 
+	// GatewayListTrainingJobCheckpointsWithResponse List checkpoints saved during a managed SFT or DPO/ORPO job.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints` operationId).
+	GatewayListTrainingJobCheckpointsWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayListTrainingJobCheckpointsParams, reqEditors ...RequestEditorFn) (*GatewayListTrainingJobCheckpointsResponse2, error)
+
+	// GatewayPromoteTrainingJobCheckpointWithBodyWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+	GatewayPromoteTrainingJobCheckpointWithBodyWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpointResponse, error)
+
+	// GatewayPromoteTrainingJobCheckpointWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+	GatewayPromoteTrainingJobCheckpointWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpointJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpointResponse, error)
+
 	// GatewayCancelSupervisedFineTuningJobWithBodyWithResponse Cancel Supervised Fine-tuning Job
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -24694,62 +34710,104 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs:estimateCost (the `GatewayEstimateSupervisedFineTuningJobCost` operationId).
 	GatewayEstimateSupervisedFineTuningJobCostWithResponse(ctx context.Context, accountId string, body GatewayEstimateSupervisedFineTuningJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayEstimateSupervisedFineTuningJobCostResponse2, error)
 
-	// GatewayListTrailsWithResponse List Trails
+	// GatewayListThirdPartyModelsWithResponse Lists third-party BYOK models for an account.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails (the `GatewayListTrails` operationId).
-	GatewayListTrailsWithResponse(ctx context.Context, accountId string, params *GatewayListTrailsParams, reqEditors ...RequestEditorFn) (*GatewayListTrailsResponse2, error)
+	// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels (the `GatewayListThirdPartyModels` operationId).
+	GatewayListThirdPartyModelsWithResponse(ctx context.Context, accountId string, params *GatewayListThirdPartyModelsParams, reqEditors ...RequestEditorFn) (*GatewayListThirdPartyModelsResponse2, error)
 
-	// GatewayCreateTrailWithBodyWithResponse Create Trail
+	// GatewayGetThirdPartyModelWithResponse Gets a third-party BYOK model for an account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels/{third_party_model_id} (the `GatewayGetThirdPartyModel` operationId).
+	GatewayGetThirdPartyModelWithResponse(ctx context.Context, accountId string, thirdPartyModelId string, reqEditors ...RequestEditorFn) (*GatewayGetThirdPartyModelResponse, error)
+
+	// GatewayListThroughputReservationContractsWithResponse Lists an account's active reserved throughput contracts and the
+	// reservations they fund. Writes are admin-only.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/throughputReservationContracts (the `GatewayListThroughputReservationContracts` operationId).
+	GatewayListThroughputReservationContractsWithResponse(ctx context.Context, accountId string, params *GatewayListThroughputReservationContractsParams, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationContractsResponse2, error)
+
+	// GatewayListThroughputReservationRequestsWithResponse performs a GET /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayListThroughputReservationRequests` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayListThroughputReservationRequestsWithResponse(ctx context.Context, accountId string, params *GatewayListThroughputReservationRequestsParams, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationRequestsResponse2, error)
+
+	// GatewayCreateThroughputReservationRequestWithBodyWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayCreateThroughputReservationRequestWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateThroughputReservationRequestResponse, error)
+
+	// GatewayCreateThroughputReservationRequestWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	GatewayCreateThroughputReservationRequestWithResponse(ctx context.Context, accountId string, body GatewayCreateThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateThroughputReservationRequestResponse, error)
+
+	// GatewayGetThroughputReservationRequestWithResponse performs a GET /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id} (the `GatewayGetThroughputReservationRequest` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayGetThroughputReservationRequestWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, params *GatewayGetThroughputReservationRequestParams, reqEditors ...RequestEditorFn) (*GatewayGetThroughputReservationRequestResponse, error)
+
+	// GatewayCancelThroughputReservationRequestWithBodyWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request,
+	// with any type of body and a specified content type.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayCancelThroughputReservationRequestWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelThroughputReservationRequestResponse, error)
+
+	// GatewayCancelThroughputReservationRequestWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request.
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	GatewayCancelThroughputReservationRequestWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, body GatewayCancelThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelThroughputReservationRequestResponse, error)
+
+	// GatewayListThroughputReservationLorasWithResponse Lists the customer-owned LoRAs attached to a throughput reservation.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/loras (the `GatewayListThroughputReservationLoras` operationId).
+	GatewayListThroughputReservationLorasWithResponse(ctx context.Context, accountId string, throughputReservationId string, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationLorasResponse2, error)
+
+	// GatewayListDedicatedThroughputReservationPerformanceMetricsWithResponse performs a GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/performanceMetrics (the `GatewayListDedicatedThroughputReservationPerformanceMetrics` operationId) request.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	GatewayListDedicatedThroughputReservationPerformanceMetricsWithResponse(ctx context.Context, accountId string, throughputReservationId string, params *GatewayListDedicatedThroughputReservationPerformanceMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2, error)
+
+	// GatewayLoadThroughputReservationLoraWithBodyWithResponse Loads a customer-owned LoRA onto a dedicated throughput reservation.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-	GatewayCreateTrailWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateTrailResponse, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+	GatewayLoadThroughputReservationLoraWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLoadThroughputReservationLoraResponse, error)
 
-	// GatewayCreateTrailWithResponse Create Trail
+	// GatewayLoadThroughputReservationLoraWithResponse Loads a customer-owned LoRA onto a dedicated throughput reservation.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-	GatewayCreateTrailWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrailParams, body GatewayCreateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateTrailResponse, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+	GatewayLoadThroughputReservationLoraWithResponse(ctx context.Context, accountId string, throughputReservationId string, body GatewayLoadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLoadThroughputReservationLoraResponse, error)
 
-	// GatewayDeleteTrailWithResponse Delete Trail
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayDeleteTrail` operationId).
-	GatewayDeleteTrailWithResponse(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*GatewayDeleteTrailResponse, error)
-
-	// GatewayGetTrailWithResponse CRUD APIs for trails.
-	// Get Trail
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayGetTrail` operationId).
-	GatewayGetTrailWithResponse(ctx context.Context, accountId string, trailId string, params *GatewayGetTrailParams, reqEditors ...RequestEditorFn) (*GatewayGetTrailResponse, error)
-
-	// GatewayUpdateTrailWithBodyWithResponse Update Trail
+	// GatewayUnloadThroughputReservationLoraWithBodyWithResponse Unloads a LoRA previously attached to a dedicated throughput reservation.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-	GatewayUpdateTrailWithBodyWithResponse(ctx context.Context, accountId string, trailId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateTrailResponse, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+	GatewayUnloadThroughputReservationLoraWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUnloadThroughputReservationLoraResponse, error)
 
-	// GatewayUpdateTrailWithResponse Update Trail
+	// GatewayUnloadThroughputReservationLoraWithResponse Unloads a LoRA previously attached to a dedicated throughput reservation.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-	GatewayUpdateTrailWithResponse(ctx context.Context, accountId string, trailId string, body GatewayUpdateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateTrailResponse, error)
+	// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+	GatewayUnloadThroughputReservationLoraWithResponse(ctx context.Context, accountId string, throughputReservationId string, body GatewayUnloadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUnloadThroughputReservationLoraResponse, error)
 
-	// GatewayGetTrailMetricsWithResponse Get Trail Metrics (trace counts, token usage from tracing service)
+	// GatewayListAccountTokenUsageWithResponse Per-bucket token usage and ceiling by lane and model for the caller's account.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id}:getMetrics (the `GatewayGetTrailMetrics` operationId).
-	GatewayGetTrailMetricsWithResponse(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*GatewayGetTrailMetricsResponse, error)
+	// Corresponds with GET /v1/accounts/{account_id}/tokenUsage (the `GatewayListAccountTokenUsage` operationId).
+	GatewayListAccountTokenUsageWithResponse(ctx context.Context, accountId string, params *GatewayListAccountTokenUsageParams, reqEditors ...RequestEditorFn) (*GatewayListAccountTokenUsageResponse2, error)
 
 	// GatewayListTrainingRunsWithResponse List training runs under an account (Tinker RestClient list_training_runs).
 	//
@@ -24782,6 +34840,18 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingRuns/{training_run_id} (the `GatewayGetTrainingRun` operationId).
 	GatewayGetTrainingRunWithResponse(ctx context.Context, accountId string, trainingRunId string, params *GatewayGetTrainingRunParams, reqEditors ...RequestEditorFn) (*GatewayGetTrainingRunResponse, error)
+
+	// GatewayDeleteCheckpoint2WithResponse Delete a checkpoint. Billing stops at or before the delete is accepted;
+	// the bytes are reclaimed in the background; a repeat request has no
+	// further effect. The delete covers what is stored under the name when it
+	// is accepted, including uploads already in progress; a checkpoint written
+	// under the same name later is not affected. The delete does not check
+	// whether a job is using the checkpoint; a job reading it may fail.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/trainingRuns/{training_run_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint2` operationId).
+	GatewayDeleteCheckpoint2WithResponse(ctx context.Context, accountId string, trainingRunId string, checkpointId string, reqEditors ...RequestEditorFn) (*GatewayDeleteCheckpoint2Response, error)
 
 	// GatewayAbortTrainingRunMaterializationWithBodyWithResponse Abort a pending training run when trainer materialization failed or timed
 	// out. INTERNAL: api_gateway calls this on failed Tinker create_model.
@@ -24941,51 +35011,49 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/trainingSessions/{training_session_id}:logMetrics (the `GatewayLogTrainingSessionMetrics` operationId).
 	GatewayLogTrainingSessionMetricsWithResponse(ctx context.Context, accountId string, trainingSessionId string, body GatewayLogTrainingSessionMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLogTrainingSessionMetricsResponse2, error)
 
-	// GatewayListTrainingShapesWithResponse List Training Shapes
+	// GatewayListTrainingShapesWithResponse Lists the latest-validated training shapes visible to the caller.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingShapes (the `GatewayListTrainingShapes` operationId).
 	GatewayListTrainingShapesWithResponse(ctx context.Context, accountId string, params *GatewayListTrainingShapesParams, reqEditors ...RequestEditorFn) (*GatewayListTrainingShapesResponse2, error)
 
-	// GatewayCreateTrainingShapeWithBodyWithResponse CRUD APIs for training shape.
-	// Create Training Shape
+	// GatewayCreateTrainingShapeWithBodyWithResponse Creates a training shape with an unvalidated, private initial version.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/trainingShapes (the `GatewayCreateTrainingShape` operationId).
 	GatewayCreateTrainingShapeWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrainingShapeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateTrainingShapeResponse, error)
 
-	// GatewayCreateTrainingShapeWithResponse CRUD APIs for training shape.
-	// Create Training Shape
+	// GatewayCreateTrainingShapeWithResponse Creates a training shape with an unvalidated, private initial version.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/trainingShapes (the `GatewayCreateTrainingShape` operationId).
 	GatewayCreateTrainingShapeWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrainingShapeParams, body GatewayCreateTrainingShapeJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateTrainingShapeResponse, error)
 
-	// GatewayDeleteTrainingShapeWithResponse Delete Training Shape
+	// GatewayDeleteTrainingShapeWithResponse Deletes a training shape and all of its versions.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayDeleteTrainingShape` operationId).
 	GatewayDeleteTrainingShapeWithResponse(ctx context.Context, accountId string, trainingShapeId string, reqEditors ...RequestEditorFn) (*GatewayDeleteTrainingShapeResponse, error)
 
-	// GatewayGetTrainingShapeWithResponse Get Training Shape
+	// GatewayGetTrainingShapeWithResponse Gets the latest-validated training shape visible to the caller.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayGetTrainingShape` operationId).
 	GatewayGetTrainingShapeWithResponse(ctx context.Context, accountId string, trainingShapeId string, params *GatewayGetTrainingShapeParams, reqEditors ...RequestEditorFn) (*GatewayGetTrainingShapeResponse, error)
 
-	// GatewayUpdateTrainingShapeWithBodyWithResponse Update Training Shape
+	// GatewayUpdateTrainingShapeWithBodyWithResponse Appends an unvalidated, private version with the requested updates.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/trainingShapes/{training_shape_id} (the `GatewayUpdateTrainingShape` operationId).
 	GatewayUpdateTrainingShapeWithBodyWithResponse(ctx context.Context, accountId string, trainingShapeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateTrainingShapeResponse, error)
 
-	// GatewayUpdateTrainingShapeWithResponse Update Training Shape
+	// GatewayUpdateTrainingShapeWithResponse Appends an unvalidated, private version with the requested updates.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -25022,16 +35090,12 @@ type ClientWithResponsesInterface interface {
 
 	// GatewayQueryUsageCostsWithBodyWithResponse Query grouped usage cost subtotals for an account.
 	//
-	// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
-	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/accounts/{account_id}/usageCosts:query (the `GatewayQueryUsageCosts` operationId).
 	GatewayQueryUsageCostsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayQueryUsageCostsResponse2, error)
 
 	// GatewayQueryUsageCostsWithResponse Query grouped usage cost subtotals for an account.
-	//
-	// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -25110,6 +35174,95 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /v1/accounts/{account_id}/usageLimits (the `GatewayUpdateAccountUsageLimits` operationId).
 	GatewayUpdateAccountUsageLimitsWithResponse(ctx context.Context, accountId string, body GatewayUpdateAccountUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateAccountUsageLimitsResponse, error)
+
+	// GatewayQueryUsageSavingsWithBodyWithResponse Queries an account's usage cost at public list price against the same
+	// tokens on the baseline model, grouped by day, model, or user.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+	GatewayQueryUsageSavingsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayQueryUsageSavingsResponse, error)
+
+	// GatewayQueryUsageSavingsWithResponse Queries an account's usage cost at public list price against the same
+	// tokens on the baseline model, grouped by day, model, or user.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+	GatewayQueryUsageSavingsWithResponse(ctx context.Context, accountId string, body GatewayQueryUsageSavingsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayQueryUsageSavingsResponse, error)
+
+	// GatewayListUserInvitationsWithResponse Lists the pending invitations to an account. Admins of the account or of
+	// its organization only.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/userInvitations (the `GatewayListUserInvitations` operationId).
+	GatewayListUserInvitationsWithResponse(ctx context.Context, accountId string, params *GatewayListUserInvitationsParams, reqEditors ...RequestEditorFn) (*GatewayListUserInvitationsResponse2, error)
+
+	// GatewayCreateUserInvitationWithBodyWithResponse Invites a person to an account that requires invitations and emails
+	// them. They become a user only by signing in as the invited address and
+	// accepting. Admins of the account or of its organization only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+	GatewayCreateUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateUserInvitationResponse, error)
+
+	// GatewayCreateUserInvitationWithResponse Invites a person to an account that requires invitations and emails
+	// them. They become a user only by signing in as the invited address and
+	// accepting. Admins of the account or of its organization only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+	GatewayCreateUserInvitationWithResponse(ctx context.Context, accountId string, body GatewayCreateUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateUserInvitationResponse, error)
+
+	// GatewayDeleteUserInvitationWithResponse Revokes a pending invitation. Admins of the account or of its organization
+	// only.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayDeleteUserInvitation` operationId).
+	GatewayDeleteUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*GatewayDeleteUserInvitationResponse, error)
+
+	// GatewayGetUserInvitationWithResponse Returns an invitation to the signed-in person it was sent to.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayGetUserInvitation` operationId).
+	GatewayGetUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*GatewayGetUserInvitationResponse, error)
+
+	// GatewayAcceptUserInvitationWithBodyWithResponse Accepts an invitation and returns the new user. Only the invited person,
+	// signed in with the invited email, may call it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+	GatewayAcceptUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayAcceptUserInvitationResponse, error)
+
+	// GatewayAcceptUserInvitationWithResponse Accepts an invitation and returns the new user. Only the invited person,
+	// signed in with the invited email, may call it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+	GatewayAcceptUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, body GatewayAcceptUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayAcceptUserInvitationResponse, error)
+
+	// GatewayDeclineUserInvitationWithBodyWithResponse Declines an invitation. Only the invited person, signed in with the
+	// invited email, may call it.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+	GatewayDeclineUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayDeclineUserInvitationResponse, error)
+
+	// GatewayDeclineUserInvitationWithResponse Declines an invitation. Only the invited person, signed in with the
+	// invited email, may call it.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+	GatewayDeclineUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, body GatewayDeclineUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayDeclineUserInvitationResponse, error)
 
 	// GatewayListUserUsageLimitsWithResponse Lists every user's usage limits in the account (the roster: usage vs.
 	// effective cap and over-limit status per user).
@@ -25196,6 +35349,55 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/apiKeys:delete (the `GatewayDeleteApiKey` operationId).
 	GatewayDeleteApiKeyWithResponse(ctx context.Context, accountId string, userId string, body GatewayDeleteApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayDeleteApiKeyResponse, error)
 
+	// GatewayGetUserSettingsWithResponse Returns a user's own settings. Readable by that user, or by an account
+	// admin on their behalf. A user who has never set a preference reads back
+	// the defaults.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayGetUserSettings` operationId).
+	GatewayGetUserSettingsWithResponse(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*GatewayGetUserSettingsResponse, error)
+
+	// GatewayUpdateUserSettingsWithBodyWithResponse Updates a user's own settings. Writable by that user, or by an account
+	// admin on their behalf. If update_mask is omitted, populated non-empty
+	// fields are updated. Recognized output-only fields are ignored, and a mask
+	// with no mutable fields is a no-op. REST PATCH requests derive the mask
+	// from the request body.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+	GatewayUpdateUserSettingsWithBodyWithResponse(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateUserSettingsResponse, error)
+
+	// GatewayUpdateUserSettingsWithResponse Updates a user's own settings. Writable by that user, or by an account
+	// admin on their behalf. If update_mask is omitted, populated non-empty
+	// fields are updated. Recognized output-only fields are ignored, and a mask
+	// with no mutable fields is a no-op. REST PATCH requests derive the mask
+	// from the request body.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+	GatewayUpdateUserSettingsWithResponse(ctx context.Context, accountId string, userId string, body GatewayUpdateUserSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateUserSettingsResponse, error)
+
+	// GatewaySendTestUsageReportWithBodyWithResponse Emails the caller a usage report for the last complete period, built from
+	// the given settings without saving them. Only account admins can send one,
+	// and only to their own address.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+	GatewaySendTestUsageReportWithBodyWithResponse(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySendTestUsageReportResponse2, error)
+
+	// GatewaySendTestUsageReportWithResponse Emails the caller a usage report for the last complete period, built from
+	// the given settings without saving them. Only account admins can send one,
+	// and only to their own address.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+	GatewaySendTestUsageReportWithResponse(ctx context.Context, accountId string, userId string, body GatewaySendTestUsageReportJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySendTestUsageReportResponse2, error)
+
 	// GatewayGetUserUsageLimitsWithResponse Returns a single user's usage-limits singleton (override, effective cap,
 	// usage, and whether they are over limit).
 	//
@@ -25220,6 +35422,22 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/usageLimits (the `GatewayUpdateUserUsageLimits` operationId).
 	GatewayUpdateUserUsageLimitsWithResponse(ctx context.Context, accountId string, userId string, body GatewayUpdateUserUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateUserUsageLimitsResponse, error)
 
+	// GatewayQueryUsageCostReportWithBodyWithResponse Daily serverless token usage and cost by model, model tier, user and API
+	// key, priced at the account's subscription prices.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+	GatewayQueryUsageCostReportWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayQueryUsageCostReportResponse2, error)
+
+	// GatewayQueryUsageCostReportWithResponse Daily serverless token usage and cost by model, model tier, user and API
+	// key, priced at the account's subscription prices.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+	GatewayQueryUsageCostReportWithResponse(ctx context.Context, accountId string, body GatewayQueryUsageCostReportJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayQueryUsageCostReportResponse2, error)
+
 	// GatewayTestEvaluationWithBodyWithResponse Similar to preview evaluation, but no need to create the evaluation entry first.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -25234,19 +35452,116 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/accounts/{account_id}:testeval (the `GatewayTestEvaluation` operationId).
 	GatewayTestEvaluationWithResponse(ctx context.Context, accountId string, body GatewayTestEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayTestEvaluationResponse, error)
 
-	// GatewayRefreshSessionTokenWithBodyWithResponse Refresh a session JWT before expiry with a fresh TTL.
+	// GatewayRevokeCurrentIDTokenWithResponse Revokes the currently authenticated OIDC ID token after its refresh token
+	// has been revoked at the issuer. No token is accepted in the request body.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/auth/revoke-id-token (the `GatewayRevokeCurrentIDToken` operationId).
+	GatewayRevokeCurrentIDTokenWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GatewayRevokeCurrentIDTokenResponse, error)
+
+	// GatewayLookupAzurePtuLimitWithResponse Look up the current multi-tenant PTU allocation for a tenant + model pair
+	// (MSFT Azure Foundry): returns the currently-enforced PTU count, the most
+	// recently requested count, and the last request status. Returns NOT_FOUND
+	// when no allocation or request exists.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/azure/ptu/limits:lookup (the `GatewayLookupAzurePtuLimit` operationId).
+	GatewayLookupAzurePtuLimitWithResponse(ctx context.Context, params *GatewayLookupAzurePtuLimitParams, reqEditors ...RequestEditorFn) (*GatewayLookupAzurePtuLimitResponse, error)
+
+	// GatewayRevokeAzurePtuLimitWithBodyWithResponse Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+	// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Custom method — the allocation is keyed by
+	// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+	// standard Delete. Idempotent: revoking an allocation that does not exist
+	// succeeds.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-	GatewayRefreshSessionTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRefreshSessionTokenResponse2, error)
+	// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+	GatewayRevokeAzurePtuLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRevokeAzurePtuLimitResponse, error)
 
-	// GatewayRefreshSessionTokenWithResponse Refresh a session JWT before expiry with a fresh TTL.
+	// GatewayRevokeAzurePtuLimitWithResponse Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+	// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Custom method — the allocation is keyed by
+	// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+	// standard Delete. Idempotent: revoking an allocation that does not exist
+	// succeeds.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-	GatewayRefreshSessionTokenWithResponse(ctx context.Context, body GatewayRefreshSessionTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRefreshSessionTokenResponse2, error)
+	// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+	GatewayRevokeAzurePtuLimitWithResponse(ctx context.Context, body GatewayRevokeAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRevokeAzurePtuLimitResponse, error)
+
+	// GatewaySetAzurePtuLimitWithBodyWithResponse Set (create or replace) a multi-tenant PTU allocation for a customer + model
+	// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+	// the underlying rate-limit rows. Idempotent custom method (not a standard
+	// Create): the allocation is derived from rate-limit rows, not a resource.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+	GatewaySetAzurePtuLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetAzurePtuLimitResponse, error)
+
+	// GatewaySetAzurePtuLimitWithResponse Set (create or replace) a multi-tenant PTU allocation for a customer + model
+	// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+	// the underlying rate-limit rows. Idempotent custom method (not a standard
+	// Create): the allocation is derived from rate-limit rows, not a resource.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+	GatewaySetAzurePtuLimitWithResponse(ctx context.Context, body GatewaySetAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetAzurePtuLimitResponse, error)
+
+	// GatewayLookupAzureTpmLimitWithResponse Look up the current PayGo serverless TPM limit for a Microsoft Foundry
+	// tenant + model pair: returns the enforced input_tpm and state. Sibling of
+	// LookupAzurePtuLimit. Returns NOT_FOUND when no limit exists.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/azure/tpm/limits:lookup (the `GatewayLookupAzureTpmLimit` operationId).
+	GatewayLookupAzureTpmLimitWithResponse(ctx context.Context, params *GatewayLookupAzureTpmLimitParams, reqEditors ...RequestEditorFn) (*GatewayLookupAzureTpmLimitResponse, error)
+
+	// GatewayRevokeAzureTpmLimitWithBodyWithResponse Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+	// pair: removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+	// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+	// revoking a limit that does not exist succeeds.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+	GatewayRevokeAzureTpmLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRevokeAzureTpmLimitResponse, error)
+
+	// GatewayRevokeAzureTpmLimitWithResponse Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+	// pair: removes the underlying rate-limit rows so the tenant reverts to the
+	// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+	// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+	// revoking a limit that does not exist succeeds.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+	GatewayRevokeAzureTpmLimitWithResponse(ctx context.Context, body GatewayRevokeAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRevokeAzureTpmLimitResponse, error)
+
+	// GatewaySetAzureTpmLimitWithBodyWithResponse Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+	// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+	// Idempotent custom method.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+	GatewaySetAzureTpmLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetAzureTpmLimitResponse, error)
+
+	// GatewaySetAzureTpmLimitWithResponse Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+	// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+	// Idempotent custom method.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+	GatewaySetAzureTpmLimitWithResponse(ctx context.Context, body GatewaySetAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetAzureTpmLimitResponse, error)
 
 	// CreateChatCompletionV1ChatCompletionsPostWithBodyWithResponse Create Chat Completion
 	//
@@ -25425,6 +35740,59 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/validateModelConfig (the `GatewayValidateModelConfig` operationId).
 	GatewayValidateModelConfigWithResponse(ctx context.Context, body GatewayValidateModelConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayValidateModelConfigResponse, error)
+
+	// GatewayGetWaitRoomSessionWithResponse Returns the caller's session in the named queue. Poll until state is ACTIVE.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/waitRoom/{roomName} (the `GatewayGetWaitRoomSession` operationId).
+	GatewayGetWaitRoomSessionWithResponse(ctx context.Context, roomName string, params *GatewayGetWaitRoomSessionParams, reqEditors ...RequestEditorFn) (*GatewayGetWaitRoomSessionResponse, error)
+
+	// GatewayHeartbeatWaitRoomSessionWithBodyWithResponse Refreshes the caller's place in the named queue and returns the current
+	// session. Stop calling it to give up a waiting place or an idle slot.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+	GatewayHeartbeatWaitRoomSessionWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayHeartbeatWaitRoomSessionResponse, error)
+
+	// GatewayHeartbeatWaitRoomSessionWithResponse Refreshes the caller's place in the named queue and returns the current
+	// session. Stop calling it to give up a waiting place or an idle slot.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+	GatewayHeartbeatWaitRoomSessionWithResponse(ctx context.Context, roomName string, body GatewayHeartbeatWaitRoomSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayHeartbeatWaitRoomSessionResponse, error)
+
+	// GatewayJoinWaitRoomWithBodyWithResponse Joins the named inference queue for the caller's account. Joining again
+	// while already queued returns the current session.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+	GatewayJoinWaitRoomWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayJoinWaitRoomResponse, error)
+
+	// GatewayJoinWaitRoomWithResponse Joins the named inference queue for the caller's account. Joining again
+	// while already queued returns the current session.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+	GatewayJoinWaitRoomWithResponse(ctx context.Context, roomName string, body GatewayJoinWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayJoinWaitRoomResponse, error)
+
+	// GatewayLeaveWaitRoomWithBodyWithResponse Leaves the named queue and releases the caller's slot.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+	GatewayLeaveWaitRoomWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLeaveWaitRoomResponse, error)
+
+	// GatewayLeaveWaitRoomWithResponse Leaves the named queue and releases the caller's slot.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+	GatewayLeaveWaitRoomWithResponse(ctx context.Context, roomName string, body GatewayLeaveWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLeaveWaitRoomResponse, error)
 }
 
 type GatewayListAccountsResponse2 struct {
@@ -25796,6 +36164,47 @@ func (r GatewayGetBatchInferenceJobResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListBillableCheckpointsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListBillableCheckpointsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListBillableCheckpointsResponse2) GetJSON200() *GatewayListBillableCheckpointsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListBillableCheckpointsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListBillableCheckpointsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListBillableCheckpointsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListBillableCheckpointsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayGetBillingSummaryResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -25954,6 +36363,88 @@ func (r GatewayGetAccountUsageResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayGetAccountUsageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetAccountUsage2Response struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayAccountUsage
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetAccountUsage2Response) GetJSON200() *GatewayAccountUsage {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetAccountUsage2Response) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetAccountUsage2Response) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetAccountUsage2Response) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetAccountUsage2Response) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetCheckpointStorageSummaryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayCheckpointStorageSummary
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetCheckpointStorageSummaryResponse) GetJSON200() *GatewayCheckpointStorageSummary {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetCheckpointStorageSummaryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetCheckpointStorageSummaryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetCheckpointStorageSummaryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetCheckpointStorageSummaryResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -26569,6 +37060,47 @@ func (r GatewayGetDatasetUploadEndpointResponse2) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayGetDatasetUploadEndpointResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayRenderDatasetPreviewResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayRenderDatasetPreviewResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayRenderDatasetPreviewResponse2) GetJSON200() *GatewayRenderDatasetPreviewResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayRenderDatasetPreviewResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayRenderDatasetPreviewResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayRenderDatasetPreviewResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayRenderDatasetPreviewResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -27477,6 +38009,47 @@ func (r GatewayUpdateDeploymentResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListDeploymentEventsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListDeploymentEventsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListDeploymentEventsResponse2) GetJSON200() *GatewayListDeploymentEventsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListDeploymentEventsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListDeploymentEventsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListDeploymentEventsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListDeploymentEventsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayResetLedgerResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -27600,6 +38173,129 @@ func (r GatewayListDeploymentShardsResponse2) ContentType() string {
 	return ""
 }
 
+type GatewayListReplicaGroupsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListReplicaGroupsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListReplicaGroupsResponse2) GetJSON200() *GatewayListReplicaGroupsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListReplicaGroupsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListReplicaGroupsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListReplicaGroupsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListReplicaGroupsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetReplicaGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayReplicaGroup
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetReplicaGroupResponse) GetJSON200() *GatewayReplicaGroup {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetReplicaGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetReplicaGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetReplicaGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetReplicaGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateReplicaGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayReplicaGroup
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateReplicaGroupResponse) GetJSON200() *GatewayReplicaGroup {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateReplicaGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateReplicaGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateReplicaGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateReplicaGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayGetTerminationMessageResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -27635,6 +38331,47 @@ func (r GatewayGetTerminationMessageResponse2) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayGetTerminationMessageResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteDeploymentTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteDeploymentTagsResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteDeploymentTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteDeploymentTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteDeploymentTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteDeploymentTagsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -27723,6 +38460,47 @@ func (r GatewayScaleDeploymentResponse) ContentType() string {
 	return ""
 }
 
+type GatewaySetDeploymentTagsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewaySetDeploymentTagsResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewaySetDeploymentTagsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewaySetDeploymentTagsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewaySetDeploymentTagsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewaySetDeploymentTagsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayUndeleteDeploymentResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -27758,6 +38536,47 @@ func (r GatewayUndeleteDeploymentResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayUndeleteDeploymentResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCheckPTUDeploymentCapacityResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayCheckPTUDeploymentCapacityResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCheckPTUDeploymentCapacityResponse2) GetJSON200() *GatewayCheckPTUDeploymentCapacityResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCheckPTUDeploymentCapacityResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCheckPTUDeploymentCapacityResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCheckPTUDeploymentCapacityResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCheckPTUDeploymentCapacityResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -27928,6 +38747,211 @@ func (r GatewayUpdateDeveloperPassResponse) ContentType() string {
 	return ""
 }
 
+type GatewayGetDirectorySyncConfigurationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayDirectorySyncConfiguration
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetDirectorySyncConfigurationResponse) GetJSON200() *GatewayDirectorySyncConfiguration {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetDirectorySyncConfigurationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetDirectorySyncConfigurationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetDirectorySyncConfigurationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetDirectorySyncConfigurationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateDirectorySyncConfigurationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayDirectorySyncConfiguration
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateDirectorySyncConfigurationResponse) GetJSON200() *GatewayDirectorySyncConfiguration {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateDirectorySyncConfigurationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateDirectorySyncConfigurationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateDirectorySyncConfigurationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateDirectorySyncConfigurationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayBeginDirectorySyncSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayDirectorySyncConfiguration
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayBeginDirectorySyncSetupResponse) GetJSON200() *GatewayDirectorySyncConfiguration {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayBeginDirectorySyncSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayBeginDirectorySyncSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayBeginDirectorySyncSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayBeginDirectorySyncSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCancelDirectorySyncSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayDirectorySyncConfiguration
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCancelDirectorySyncSetupResponse) GetJSON200() *GatewayDirectorySyncConfiguration {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCancelDirectorySyncSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCancelDirectorySyncSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCancelDirectorySyncSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCancelDirectorySyncSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayResendDirectorySyncInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayDirectorySyncConfiguration
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayResendDirectorySyncInvitationResponse) GetJSON200() *GatewayDirectorySyncConfiguration {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayResendDirectorySyncInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayResendDirectorySyncInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayResendDirectorySyncInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayResendDirectorySyncInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListDpoJobsResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28092,6 +39116,88 @@ func (r GatewayGetDpoJobResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListTrainingJobCheckpoints2Response struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListTrainingJobCheckpointsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListTrainingJobCheckpoints2Response) GetJSON200() *GatewayListTrainingJobCheckpointsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListTrainingJobCheckpoints2Response) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListTrainingJobCheckpoints2Response) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListTrainingJobCheckpoints2Response) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListTrainingJobCheckpoints2Response) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayPromoteTrainingJobCheckpoint2Response struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayPromoteCheckpointResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayPromoteTrainingJobCheckpoint2Response) GetJSON200() *GatewayPromoteCheckpointResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayPromoteTrainingJobCheckpoint2Response) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayPromoteTrainingJobCheckpoint2Response) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayPromoteTrainingJobCheckpoint2Response) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayPromoteTrainingJobCheckpoint2Response) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayCancelDpoJobResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -28209,6 +39315,47 @@ func (r GatewayResumeDpoJobResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayResumeDpoJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayEstimateDpoJobCostResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayEstimateDpoJobCostResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayEstimateDpoJobCostResponse2) GetJSON200() *GatewayEstimateDpoJobCostResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayEstimateDpoJobCostResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayEstimateDpoJobCostResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayEstimateDpoJobCostResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayEstimateDpoJobCostResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -29527,6 +40674,703 @@ func (r GatewayUpdateExternalKeyResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListGroupUsageLimitTiersResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListGroupUsageLimitTiersResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListGroupUsageLimitTiersResponse2) GetJSON200() *GatewayListGroupUsageLimitTiersResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListGroupUsageLimitTiersResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListGroupUsageLimitTiersResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListGroupUsageLimitTiersResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListGroupUsageLimitTiersResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateGroupUsageLimitTierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupUsageLimitTier
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateGroupUsageLimitTierResponse) GetJSON200() *GatewayGroupUsageLimitTier {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateGroupUsageLimitTierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateGroupUsageLimitTierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateGroupUsageLimitTierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateGroupUsageLimitTierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteGroupUsageLimitTierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteGroupUsageLimitTierResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteGroupUsageLimitTierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteGroupUsageLimitTierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteGroupUsageLimitTierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteGroupUsageLimitTierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetGroupUsageLimitTierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupUsageLimitTier
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetGroupUsageLimitTierResponse) GetJSON200() *GatewayGroupUsageLimitTier {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetGroupUsageLimitTierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetGroupUsageLimitTierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetGroupUsageLimitTierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetGroupUsageLimitTierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateGroupUsageLimitTierResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupUsageLimitTier
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateGroupUsageLimitTierResponse) GetJSON200() *GatewayGroupUsageLimitTier {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateGroupUsageLimitTierResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateGroupUsageLimitTierResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateGroupUsageLimitTierResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateGroupUsageLimitTierResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListGroupUsageLimitsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListGroupUsageLimitsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListGroupUsageLimitsResponse2) GetJSON200() *GatewayListGroupUsageLimitsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListGroupUsageLimitsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListGroupUsageLimitsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListGroupUsageLimitsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListGroupUsageLimitsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListGroupsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListGroupsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListGroupsResponse2) GetJSON200() *GatewayListGroupsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListGroupsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListGroupsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListGroupsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListGroupsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroup
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateGroupResponse) GetJSON200() *GatewayGroup {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteGroupResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroup
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetGroupResponse) GetJSON200() *GatewayGroup {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroup
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateGroupResponse) GetJSON200() *GatewayGroup {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateGroupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateGroupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListGroupMembersResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListGroupMembersResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListGroupMembersResponse2) GetJSON200() *GatewayListGroupMembersResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListGroupMembersResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListGroupMembersResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListGroupMembersResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListGroupMembersResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateGroupMemberResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupMember
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateGroupMemberResponse) GetJSON200() *GatewayGroupMember {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateGroupMemberResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateGroupMemberResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateGroupMemberResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateGroupMemberResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteGroupMemberResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteGroupMemberResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteGroupMemberResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteGroupMemberResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteGroupMemberResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteGroupMemberResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetGroupMemberResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupMember
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetGroupMemberResponse) GetJSON200() *GatewayGroupMember {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetGroupMemberResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetGroupMemberResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetGroupMemberResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetGroupMemberResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetGroupUsageLimitsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupUsageLimits
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetGroupUsageLimitsResponse) GetJSON200() *GatewayGroupUsageLimits {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetGroupUsageLimitsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetGroupUsageLimitsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetGroupUsageLimitsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetGroupUsageLimitsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateGroupUsageLimitsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGroupUsageLimits
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateGroupUsageLimitsResponse) GetJSON200() *GatewayGroupUsageLimits {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateGroupUsageLimitsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateGroupUsageLimitsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateGroupUsageLimitsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateGroupUsageLimitsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListIdentityProvidersResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29726,6 +41570,47 @@ func (r GatewayUpdateIdentityProviderResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayUpdateIdentityProviderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListModelPricesResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListModelPricesResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListModelPricesResponse2) GetJSON200() *GatewayListModelPricesResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListModelPricesResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListModelPricesResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListModelPricesResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListModelPricesResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -30429,6 +42314,375 @@ func (r GatewayGetPricingPlanResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListProviderKeyBindingsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListProviderKeyBindingsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListProviderKeyBindingsResponse2) GetJSON200() *GatewayListProviderKeyBindingsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListProviderKeyBindingsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListProviderKeyBindingsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListProviderKeyBindingsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListProviderKeyBindingsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetProviderKeyBindingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayProviderKeyBinding
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetProviderKeyBindingResponse) GetJSON200() *GatewayProviderKeyBinding {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetProviderKeyBindingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetProviderKeyBindingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetProviderKeyBindingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetProviderKeyBindingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayBindProviderKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayProviderKeyBinding
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayBindProviderKeyResponse) GetJSON200() *GatewayProviderKeyBinding {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayBindProviderKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayBindProviderKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayBindProviderKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayBindProviderKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUnbindProviderKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayProviderKeyBinding
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUnbindProviderKeyResponse) GetJSON200() *GatewayProviderKeyBinding {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUnbindProviderKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUnbindProviderKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUnbindProviderKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUnbindProviderKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListProviderKeysResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListProviderKeysResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListProviderKeysResponse2) GetJSON200() *GatewayListProviderKeysResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListProviderKeysResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListProviderKeysResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListProviderKeysResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListProviderKeysResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteProviderKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteProviderKeyResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteProviderKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteProviderKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteProviderKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteProviderKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetProviderKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayProviderKey
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetProviderKeyResponse) GetJSON200() *GatewayProviderKey {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetProviderKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetProviderKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetProviderKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetProviderKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUploadProviderKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayProviderKey
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUploadProviderKeyResponse) GetJSON200() *GatewayProviderKey {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUploadProviderKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUploadProviderKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUploadProviderKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUploadProviderKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayVerifyFoundryWorkloadIdentityResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayVerifyFoundryWorkloadIdentityResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayVerifyFoundryWorkloadIdentityResponse2) GetJSON200() *GatewayVerifyFoundryWorkloadIdentityResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayVerifyFoundryWorkloadIdentityResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayVerifyFoundryWorkloadIdentityResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayVerifyFoundryWorkloadIdentityResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayVerifyFoundryWorkloadIdentityResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListQuotasResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31003,6 +43257,580 @@ func (r GatewayGetReservationResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListReservedThroughputListPricesResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListReservedThroughputListPricesResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListReservedThroughputListPricesResponse2) GetJSON200() *GatewayListReservedThroughputListPricesResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListReservedThroughputListPricesResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListReservedThroughputListPricesResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListReservedThroughputListPricesResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListReservedThroughputListPricesResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListAccountReservedThroughputMetricsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListAccountReservedThroughputMetricsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListAccountReservedThroughputMetricsResponse2) GetJSON200() *GatewayListAccountReservedThroughputMetricsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListAccountReservedThroughputMetricsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListAccountReservedThroughputMetricsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListAccountReservedThroughputMetricsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListAccountReservedThroughputMetricsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListRewardGuidedFineTuningJobsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListRewardGuidedFineTuningJobsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListRewardGuidedFineTuningJobsResponse2) GetJSON200() *GatewayListRewardGuidedFineTuningJobsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListRewardGuidedFineTuningJobsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListRewardGuidedFineTuningJobsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListRewardGuidedFineTuningJobsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListRewardGuidedFineTuningJobsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateRewardGuidedFineTuningJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayRewardGuidedFineTuningJob
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateRewardGuidedFineTuningJobResponse) GetJSON200() *GatewayRewardGuidedFineTuningJob {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateRewardGuidedFineTuningJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateRewardGuidedFineTuningJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateRewardGuidedFineTuningJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateRewardGuidedFineTuningJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetRewardGuidedFineTuningJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayRewardGuidedFineTuningJob
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetRewardGuidedFineTuningJobResponse) GetJSON200() *GatewayRewardGuidedFineTuningJob {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetRewardGuidedFineTuningJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetRewardGuidedFineTuningJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetRewardGuidedFineTuningJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetRewardGuidedFineTuningJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCancelRewardGuidedFineTuningJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCancelRewardGuidedFineTuningJobResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCancelRewardGuidedFineTuningJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCancelRewardGuidedFineTuningJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCancelRewardGuidedFineTuningJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCancelRewardGuidedFineTuningJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListRewardModelTrainingJobsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListRewardModelTrainingJobsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListRewardModelTrainingJobsResponse2) GetJSON200() *GatewayListRewardModelTrainingJobsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListRewardModelTrainingJobsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListRewardModelTrainingJobsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListRewardModelTrainingJobsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListRewardModelTrainingJobsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateRewardModelTrainingJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayRewardModelTrainingJob
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateRewardModelTrainingJobResponse) GetJSON200() *GatewayRewardModelTrainingJob {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateRewardModelTrainingJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateRewardModelTrainingJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateRewardModelTrainingJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateRewardModelTrainingJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetRewardModelTrainingJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayRewardModelTrainingJob
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetRewardModelTrainingJobResponse) GetJSON200() *GatewayRewardModelTrainingJob {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetRewardModelTrainingJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetRewardModelTrainingJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetRewardModelTrainingJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetRewardModelTrainingJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCancelRewardModelTrainingJobResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCancelRewardModelTrainingJobResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCancelRewardModelTrainingJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCancelRewardModelTrainingJobResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCancelRewardModelTrainingJobResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCancelRewardModelTrainingJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListRewardsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListRewardsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListRewardsResponse2) GetJSON200() *GatewayListRewardsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListRewardsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListRewardsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListRewardsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListRewardsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateRewardResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayReward
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateRewardResponse) GetJSON200() *GatewayReward {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateRewardResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateRewardResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateRewardResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateRewardResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteRewardResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteRewardResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteRewardResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteRewardResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteRewardResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteRewardResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetRewardResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayReward
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetRewardResponse) GetJSON200() *GatewayReward {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetRewardResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetRewardResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetRewardResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetRewardResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListRlorTrainerJobsResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31208,6 +44036,47 @@ func (r GatewayListRlorTrainerJobCheckpointsResponse2) ContentType() string {
 	return ""
 }
 
+type GatewayDeleteCheckpointResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteCheckpointResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteCheckpointResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteCheckpointResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteCheckpointResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteCheckpointResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewaySyncRlorTrainerJobCheckpointResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31325,6 +44194,88 @@ func (r GatewayCancelRlorTrainerJobResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayCancelRlorTrainerJobResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetRlorTrainerJobMetricsFileEndpointResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayGetRlorTrainerJobMetricsFileEndpointResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetRlorTrainerJobMetricsFileEndpointResponse2) GetJSON200() *GatewayGetRlorTrainerJobMetricsFileEndpointResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetRlorTrainerJobMetricsFileEndpointResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetRlorTrainerJobMetricsFileEndpointResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetRlorTrainerJobMetricsFileEndpointResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetRlorTrainerJobMetricsFileEndpointResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayLogRlorTrainerJobMetricsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayLogRlorTrainerJobMetricsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayLogRlorTrainerJobMetricsResponse2) GetJSON200() *GatewayLogRlorTrainerJobMetricsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayLogRlorTrainerJobMetricsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayLogRlorTrainerJobMetricsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayLogRlorTrainerJobMetricsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayLogRlorTrainerJobMetricsResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -31782,6 +44733,47 @@ func (r GatewayUpdateSecretResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListAccountServerlessMetricsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListAccountServerlessMetricsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListAccountServerlessMetricsResponse2) GetJSON200() *GatewayListAccountServerlessMetricsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListAccountServerlessMetricsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListAccountServerlessMetricsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListAccountServerlessMetricsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListAccountServerlessMetricsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListServerlessModelsResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32069,6 +45061,88 @@ func (r GatewayGetSupervisedFineTuningJobResponse) ContentType() string {
 	return ""
 }
 
+type GatewayListTrainingJobCheckpointsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListTrainingJobCheckpointsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListTrainingJobCheckpointsResponse2) GetJSON200() *GatewayListTrainingJobCheckpointsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListTrainingJobCheckpointsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListTrainingJobCheckpointsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListTrainingJobCheckpointsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListTrainingJobCheckpointsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayPromoteTrainingJobCheckpointResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayPromoteCheckpointResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayPromoteTrainingJobCheckpointResponse) GetJSON200() *GatewayPromoteCheckpointResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayPromoteTrainingJobCheckpointResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayPromoteTrainingJobCheckpointResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayPromoteTrainingJobCheckpointResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayPromoteTrainingJobCheckpointResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayCancelSupervisedFineTuningJobResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32192,25 +45266,25 @@ func (r GatewayEstimateSupervisedFineTuningJobCostResponse2) ContentType() strin
 	return ""
 }
 
-type GatewayListTrailsResponse2 struct {
+type GatewayListThirdPartyModelsResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayListTrailsResponse
+	JSON200 *GatewayListThirdPartyModelsResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayListTrailsResponse2) GetJSON200() *GatewayListTrailsResponse {
+func (r GatewayListThirdPartyModelsResponse2) GetJSON200() *GatewayListThirdPartyModelsResponse {
 	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
-func (r GatewayListTrailsResponse2) GetBody() []byte {
+func (r GatewayListThirdPartyModelsResponse2) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GatewayListTrailsResponse2) Status() string {
+func (r GatewayListThirdPartyModelsResponse2) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -32218,7 +45292,7 @@ func (r GatewayListTrailsResponse2) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GatewayListTrailsResponse2) StatusCode() int {
+func (r GatewayListThirdPartyModelsResponse2) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -32226,32 +45300,32 @@ func (r GatewayListTrailsResponse2) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayListTrailsResponse2) ContentType() string {
+func (r GatewayListThirdPartyModelsResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GatewayCreateTrailResponse struct {
+type GatewayGetThirdPartyModelResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayTrail
+	JSON200 *GatewayThirdPartyModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayCreateTrailResponse) GetJSON200() *GatewayTrail {
+func (r GatewayGetThirdPartyModelResponse) GetJSON200() *GatewayThirdPartyModel {
 	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
-func (r GatewayCreateTrailResponse) GetBody() []byte {
+func (r GatewayGetThirdPartyModelResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GatewayCreateTrailResponse) Status() string {
+func (r GatewayGetThirdPartyModelResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -32259,7 +45333,7 @@ func (r GatewayCreateTrailResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GatewayCreateTrailResponse) StatusCode() int {
+func (r GatewayGetThirdPartyModelResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -32267,14 +45341,342 @@ func (r GatewayCreateTrailResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayCreateTrailResponse) ContentType() string {
+func (r GatewayGetThirdPartyModelResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GatewayDeleteTrailResponse struct {
+type GatewayListThroughputReservationContractsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListThroughputReservationContractsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListThroughputReservationContractsResponse2) GetJSON200() *GatewayListThroughputReservationContractsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListThroughputReservationContractsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListThroughputReservationContractsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListThroughputReservationContractsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListThroughputReservationContractsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListThroughputReservationRequestsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListThroughputReservationRequestsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListThroughputReservationRequestsResponse2) GetJSON200() *GatewayListThroughputReservationRequestsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListThroughputReservationRequestsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListThroughputReservationRequestsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListThroughputReservationRequestsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListThroughputReservationRequestsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateThroughputReservationRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayThroughputReservationRequest
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateThroughputReservationRequestResponse) GetJSON200() *GatewayThroughputReservationRequest {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateThroughputReservationRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateThroughputReservationRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateThroughputReservationRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateThroughputReservationRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetThroughputReservationRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayThroughputReservationRequest
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetThroughputReservationRequestResponse) GetJSON200() *GatewayThroughputReservationRequest {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetThroughputReservationRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetThroughputReservationRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetThroughputReservationRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetThroughputReservationRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCancelThroughputReservationRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayThroughputReservationRequest
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCancelThroughputReservationRequestResponse) GetJSON200() *GatewayThroughputReservationRequest {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCancelThroughputReservationRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCancelThroughputReservationRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCancelThroughputReservationRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCancelThroughputReservationRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListThroughputReservationLorasResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListThroughputReservationLorasResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListThroughputReservationLorasResponse2) GetJSON200() *GatewayListThroughputReservationLorasResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListThroughputReservationLorasResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListThroughputReservationLorasResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListThroughputReservationLorasResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListThroughputReservationLorasResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListDedicatedThroughputReservationPerformanceMetricsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2) GetJSON200() *GatewayListDedicatedThroughputReservationPerformanceMetricsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayLoadThroughputReservationLoraResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayThroughputReservationLora
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayLoadThroughputReservationLoraResponse) GetJSON200() *GatewayThroughputReservationLora {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayLoadThroughputReservationLoraResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayLoadThroughputReservationLoraResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayLoadThroughputReservationLoraResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayLoadThroughputReservationLoraResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUnloadThroughputReservationLoraResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -32282,17 +45684,17 @@ type GatewayDeleteTrailResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayDeleteTrailResponse) GetJSON200() *map[string]interface{} {
+func (r GatewayUnloadThroughputReservationLoraResponse) GetJSON200() *map[string]interface{} {
 	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
-func (r GatewayDeleteTrailResponse) GetBody() []byte {
+func (r GatewayUnloadThroughputReservationLoraResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GatewayDeleteTrailResponse) Status() string {
+func (r GatewayUnloadThroughputReservationLoraResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -32300,7 +45702,7 @@ func (r GatewayDeleteTrailResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GatewayDeleteTrailResponse) StatusCode() int {
+func (r GatewayUnloadThroughputReservationLoraResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -32308,32 +45710,32 @@ func (r GatewayDeleteTrailResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayDeleteTrailResponse) ContentType() string {
+func (r GatewayUnloadThroughputReservationLoraResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GatewayGetTrailResponse struct {
+type GatewayListAccountTokenUsageResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayTrail
+	JSON200 *GatewayListAccountTokenUsageResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayGetTrailResponse) GetJSON200() *GatewayTrail {
+func (r GatewayListAccountTokenUsageResponse2) GetJSON200() *GatewayListAccountTokenUsageResponse {
 	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
-func (r GatewayGetTrailResponse) GetBody() []byte {
+func (r GatewayListAccountTokenUsageResponse2) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GatewayGetTrailResponse) Status() string {
+func (r GatewayListAccountTokenUsageResponse2) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -32341,7 +45743,7 @@ func (r GatewayGetTrailResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GatewayGetTrailResponse) StatusCode() int {
+func (r GatewayListAccountTokenUsageResponse2) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -32349,89 +45751,7 @@ func (r GatewayGetTrailResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayGetTrailResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GatewayUpdateTrailResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayTrail
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayUpdateTrailResponse) GetJSON200() *GatewayTrail {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GatewayUpdateTrailResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GatewayUpdateTrailResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GatewayUpdateTrailResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayUpdateTrailResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GatewayGetTrailMetricsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayTrailMetrics
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayGetTrailMetricsResponse) GetJSON200() *GatewayTrailMetrics {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GatewayGetTrailMetricsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GatewayGetTrailMetricsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GatewayGetTrailMetricsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayGetTrailMetricsResponse) ContentType() string {
+func (r GatewayListAccountTokenUsageResponse2) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -32555,6 +45875,47 @@ func (r GatewayGetTrainingRunResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GatewayGetTrainingRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteCheckpoint2Response struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteCheckpoint2Response) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteCheckpoint2Response) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteCheckpoint2Response) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteCheckpoint2Response) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteCheckpoint2Response) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -33709,6 +47070,293 @@ func (r GatewayUpdateAccountUsageLimitsResponse) ContentType() string {
 	return ""
 }
 
+type GatewayQueryUsageSavingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *V1QueryUsageSavingsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayQueryUsageSavingsResponse) GetJSON200() *V1QueryUsageSavingsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayQueryUsageSavingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayQueryUsageSavingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayQueryUsageSavingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayQueryUsageSavingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayListUserInvitationsResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayListUserInvitationsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayListUserInvitationsResponse2) GetJSON200() *GatewayListUserInvitationsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayListUserInvitationsResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayListUserInvitationsResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayListUserInvitationsResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayListUserInvitationsResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayCreateUserInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayUserInvitation
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayCreateUserInvitationResponse) GetJSON200() *GatewayUserInvitation {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayCreateUserInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayCreateUserInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayCreateUserInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayCreateUserInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeleteUserInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeleteUserInvitationResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeleteUserInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeleteUserInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeleteUserInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeleteUserInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayGetUserInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayUserInvitation
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetUserInvitationResponse) GetJSON200() *GatewayUserInvitation {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetUserInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetUserInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetUserInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetUserInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayAcceptUserInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayUser
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayAcceptUserInvitationResponse) GetJSON200() *GatewayUser {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayAcceptUserInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayAcceptUserInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayAcceptUserInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayAcceptUserInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayDeclineUserInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayDeclineUserInvitationResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayDeclineUserInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayDeclineUserInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayDeclineUserInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayDeclineUserInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayListUserUsageLimitsResponse2 struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34037,6 +47685,129 @@ func (r GatewayDeleteApiKeyResponse) ContentType() string {
 	return ""
 }
 
+type GatewayGetUserSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayUserSettings
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetUserSettingsResponse) GetJSON200() *GatewayUserSettings {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetUserSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetUserSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetUserSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetUserSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayUpdateUserSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayUserSettings
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayUpdateUserSettingsResponse) GetJSON200() *GatewayUserSettings {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayUpdateUserSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayUpdateUserSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayUpdateUserSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayUpdateUserSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewaySendTestUsageReportResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewaySendTestUsageReportResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewaySendTestUsageReportResponse2) GetJSON200() *GatewaySendTestUsageReportResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewaySendTestUsageReportResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewaySendTestUsageReportResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewaySendTestUsageReportResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewaySendTestUsageReportResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayGetUserUsageLimitsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34119,6 +47890,47 @@ func (r GatewayUpdateUserUsageLimitsResponse) ContentType() string {
 	return ""
 }
 
+type GatewayQueryUsageCostReportResponse2 struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayQueryUsageCostReportResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayQueryUsageCostReportResponse2) GetJSON200() *GatewayQueryUsageCostReportResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayQueryUsageCostReportResponse2) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayQueryUsageCostReportResponse2) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayQueryUsageCostReportResponse2) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayQueryUsageCostReportResponse2) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GatewayTestEvaluationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34160,25 +47972,25 @@ func (r GatewayTestEvaluationResponse) ContentType() string {
 	return ""
 }
 
-type GatewayRefreshSessionTokenResponse2 struct {
+type GatewayRevokeCurrentIDTokenResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GatewayRefreshSessionTokenResponse
+	JSON200 *map[string]interface{}
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GatewayRefreshSessionTokenResponse2) GetJSON200() *GatewayRefreshSessionTokenResponse {
+func (r GatewayRevokeCurrentIDTokenResponse) GetJSON200() *map[string]interface{} {
 	return r.JSON200
 }
 
 // GetBody returns the raw response body bytes
-func (r GatewayRefreshSessionTokenResponse2) GetBody() []byte {
+func (r GatewayRevokeCurrentIDTokenResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GatewayRefreshSessionTokenResponse2) Status() string {
+func (r GatewayRevokeCurrentIDTokenResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -34186,7 +47998,7 @@ func (r GatewayRefreshSessionTokenResponse2) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GatewayRefreshSessionTokenResponse2) StatusCode() int {
+func (r GatewayRevokeCurrentIDTokenResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -34194,7 +48006,253 @@ func (r GatewayRefreshSessionTokenResponse2) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GatewayRefreshSessionTokenResponse2) ContentType() string {
+func (r GatewayRevokeCurrentIDTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayLookupAzurePtuLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayAzurePtuLimit
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayLookupAzurePtuLimitResponse) GetJSON200() *GatewayAzurePtuLimit {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayLookupAzurePtuLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayLookupAzurePtuLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayLookupAzurePtuLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayLookupAzurePtuLimitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayRevokeAzurePtuLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayRevokeAzurePtuLimitResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayRevokeAzurePtuLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayRevokeAzurePtuLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayRevokeAzurePtuLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayRevokeAzurePtuLimitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewaySetAzurePtuLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayAzurePtuLimit
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewaySetAzurePtuLimitResponse) GetJSON200() *GatewayAzurePtuLimit {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewaySetAzurePtuLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewaySetAzurePtuLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewaySetAzurePtuLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewaySetAzurePtuLimitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayLookupAzureTpmLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayAzureTpmLimit
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayLookupAzureTpmLimitResponse) GetJSON200() *GatewayAzureTpmLimit {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayLookupAzureTpmLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayLookupAzureTpmLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayLookupAzureTpmLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayLookupAzureTpmLimitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayRevokeAzureTpmLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayRevokeAzureTpmLimitResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayRevokeAzureTpmLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayRevokeAzureTpmLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayRevokeAzureTpmLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayRevokeAzureTpmLimitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewaySetAzureTpmLimitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayAzureTpmLimit
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewaySetAzureTpmLimitResponse) GetJSON200() *GatewayAzureTpmLimit {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewaySetAzureTpmLimitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewaySetAzureTpmLimitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewaySetAzureTpmLimitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewaySetAzureTpmLimitResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -34619,6 +48677,170 @@ func (r GatewayValidateModelConfigResponse) ContentType() string {
 	return ""
 }
 
+type GatewayGetWaitRoomSessionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayWaitRoomSession
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayGetWaitRoomSessionResponse) GetJSON200() *GatewayWaitRoomSession {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayGetWaitRoomSessionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayGetWaitRoomSessionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayGetWaitRoomSessionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayGetWaitRoomSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayHeartbeatWaitRoomSessionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayWaitRoomSession
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayHeartbeatWaitRoomSessionResponse) GetJSON200() *GatewayWaitRoomSession {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayHeartbeatWaitRoomSessionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayHeartbeatWaitRoomSessionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayHeartbeatWaitRoomSessionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayHeartbeatWaitRoomSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayJoinWaitRoomResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GatewayWaitRoomSession
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayJoinWaitRoomResponse) GetJSON200() *GatewayWaitRoomSession {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayJoinWaitRoomResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayJoinWaitRoomResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayJoinWaitRoomResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayJoinWaitRoomResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GatewayLeaveWaitRoomResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GatewayLeaveWaitRoomResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GatewayLeaveWaitRoomResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GatewayLeaveWaitRoomResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GatewayLeaveWaitRoomResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GatewayLeaveWaitRoomResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GatewayListAccountsWithResponse List Accounts
 //
 // Returns a wrapper object for the known response body format(s).
@@ -34753,6 +48975,19 @@ func (c *ClientWithResponses) GatewayGetBatchInferenceJobWithResponse(ctx contex
 	return ParseGatewayGetBatchInferenceJobResponse(rsp)
 }
 
+// GatewayListBillableCheckpointsWithResponse List an account's billable checkpoints.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/billableCheckpoints (the `GatewayListBillableCheckpoints` operationId).
+func (c *ClientWithResponses) GatewayListBillableCheckpointsWithResponse(ctx context.Context, accountId string, params *GatewayListBillableCheckpointsParams, reqEditors ...RequestEditorFn) (*GatewayListBillableCheckpointsResponse2, error) {
+	rsp, err := c.GatewayListBillableCheckpoints(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListBillableCheckpointsResponse2(rsp)
+}
+
 // GatewayGetBillingSummaryWithResponse Get billing summary information for an account
 //
 // Returns a wrapper object for the known response body format(s).
@@ -34816,6 +49051,45 @@ func (c *ClientWithResponses) GatewayGetAccountUsageWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseGatewayGetAccountUsageResponse(rsp)
+}
+
+// GatewayGetAccountUsage2WithBodyWithResponse Get Account Usage
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+func (c *ClientWithResponses) GatewayGetAccountUsage2WithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayGetAccountUsage2Response, error) {
+	rsp, err := c.GatewayGetAccountUsage2WithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetAccountUsage2Response(rsp)
+}
+
+// GatewayGetAccountUsage2WithResponse Get Account Usage
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/billingUsage:query (the `GatewayGetAccountUsage2` operationId).
+func (c *ClientWithResponses) GatewayGetAccountUsage2WithResponse(ctx context.Context, accountId string, body GatewayGetAccountUsage2JSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayGetAccountUsage2Response, error) {
+	rsp, err := c.GatewayGetAccountUsage2(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetAccountUsage2Response(rsp)
+}
+
+// GatewayGetCheckpointStorageSummaryWithResponse Summarize an account's stored checkpoint bytes.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/checkpointStorageSummary (the `GatewayGetCheckpointStorageSummary` operationId).
+func (c *ClientWithResponses) GatewayGetCheckpointStorageSummaryWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GatewayGetCheckpointStorageSummaryResponse, error) {
+	rsp, err := c.GatewayGetCheckpointStorageSummary(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetCheckpointStorageSummaryResponse(rsp)
 }
 
 // GatewayPromoteCheckpointWithBodyWithResponse Promote a checkpoint to a model.
@@ -35097,6 +49371,32 @@ func (c *ClientWithResponses) GatewayGetDatasetUploadEndpointWithResponse(ctx co
 	return ParseGatewayGetDatasetUploadEndpointResponse2(rsp)
 }
 
+// GatewayRenderDatasetPreviewWithBodyWithResponse Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+func (c *ClientWithResponses) GatewayRenderDatasetPreviewWithBodyWithResponse(ctx context.Context, accountId string, datasetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRenderDatasetPreviewResponse2, error) {
+	rsp, err := c.GatewayRenderDatasetPreviewWithBody(ctx, accountId, datasetId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayRenderDatasetPreviewResponse2(rsp)
+}
+
+// GatewayRenderDatasetPreviewWithResponse Render Dataset Preview, returning rendered text spans and training masks for a few dataset rows.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/datasets/{dataset_id}:renderPreview (the `GatewayRenderDatasetPreview` operationId).
+func (c *ClientWithResponses) GatewayRenderDatasetPreviewWithResponse(ctx context.Context, accountId string, datasetId string, body GatewayRenderDatasetPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRenderDatasetPreviewResponse2, error) {
+	rsp, err := c.GatewayRenderDatasetPreview(ctx, accountId, datasetId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayRenderDatasetPreviewResponse2(rsp)
+}
+
 // GatewaySplitDatasetWithBodyWithResponse performs a POST /v1/accounts/{account_id}/datasets/{dataset_id}:splitDataset (the `GatewaySplitDataset` operationId) request,
 // with any type of body and a specified content type.
 //
@@ -35253,7 +49553,11 @@ func (c *ClientWithResponses) GatewayUpdateDeployedModelWithResponse(ctx context
 
 // GatewayMatchDeploymentShapeVersionsWithBodyWithResponse Match Deployment Shape Versions
 //
-// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+// Returns the deployment shape versions compatible with the provided
+// deployment create request. Use this to discover a validated shape before
+// creating a deployment with `deployment_shape` set — shapeless deployments
+// (raw accelerator type/count) skip validated-configuration checks and are
+// far more likely to fail at creation.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35268,7 +49572,11 @@ func (c *ClientWithResponses) GatewayMatchDeploymentShapeVersionsWithBodyWithRes
 
 // GatewayMatchDeploymentShapeVersionsWithResponse Match Deployment Shape Versions
 //
-// Returns the deployment shape versions compatible with the provided deployment create request. Use this to discover a validated shape before creating a deployment with `deployment_shape` set - shapeless deployments (raw accelerator type/count) skip validated-configuration checks and are far more likely to fail at creation.
+// Returns the deployment shape versions compatible with the provided
+// deployment create request. Use this to discover a validated shape before
+// creating a deployment with `deployment_shape` set — shapeless deployments
+// (raw accelerator type/count) skip validated-configuration checks and are
+// far more likely to fail at creation.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35517,6 +49825,17 @@ func (c *ClientWithResponses) GatewayUpdateDeploymentWithResponse(ctx context.Co
 	return ParseGatewayUpdateDeploymentResponse(rsp)
 }
 
+// GatewayListDeploymentEventsWithResponse performs a GET /v1/accounts/{account_id}/deployments/{deployment_id}/events (the `GatewayListDeploymentEvents` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayListDeploymentEventsWithResponse(ctx context.Context, accountId string, deploymentId string, params *GatewayListDeploymentEventsParams, reqEditors ...RequestEditorFn) (*GatewayListDeploymentEventsResponse2, error) {
+	rsp, err := c.GatewayListDeploymentEvents(ctx, accountId, deploymentId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListDeploymentEventsResponse2(rsp)
+}
+
 // GatewayResetLedgerWithResponse Reset ledger for hot load
 //
 // Returns a wrapper object for the known response body format(s).
@@ -35556,6 +49875,58 @@ func (c *ClientWithResponses) GatewayListDeploymentShardsWithResponse(ctx contex
 	return ParseGatewayListDeploymentShardsResponse2(rsp)
 }
 
+// GatewayListReplicaGroupsWithResponse List Replica Groups
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups (the `GatewayListReplicaGroups` operationId).
+func (c *ClientWithResponses) GatewayListReplicaGroupsWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, params *GatewayListReplicaGroupsParams, reqEditors ...RequestEditorFn) (*GatewayListReplicaGroupsResponse2, error) {
+	rsp, err := c.GatewayListReplicaGroups(ctx, accountId, deploymentId, shardId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListReplicaGroupsResponse2(rsp)
+}
+
+// GatewayGetReplicaGroupWithResponse Get Replica Group
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayGetReplicaGroup` operationId).
+func (c *ClientWithResponses) GatewayGetReplicaGroupWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, params *GatewayGetReplicaGroupParams, reqEditors ...RequestEditorFn) (*GatewayGetReplicaGroupResponse, error) {
+	rsp, err := c.GatewayGetReplicaGroup(ctx, accountId, deploymentId, shardId, replicaGroupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetReplicaGroupResponse(rsp)
+}
+
+// GatewayUpdateReplicaGroupWithBodyWithResponse Update Replica Group desired counts (superuser only)
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+func (c *ClientWithResponses) GatewayUpdateReplicaGroupWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateReplicaGroupResponse, error) {
+	rsp, err := c.GatewayUpdateReplicaGroupWithBody(ctx, accountId, deploymentId, shardId, replicaGroupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateReplicaGroupResponse(rsp)
+}
+
+// GatewayUpdateReplicaGroupWithResponse Update Replica Group desired counts (superuser only)
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/deployments/{deployment_id}/shards/{shard_id}/replicaGroups/{replica_group_id} (the `GatewayUpdateReplicaGroup` operationId).
+func (c *ClientWithResponses) GatewayUpdateReplicaGroupWithResponse(ctx context.Context, accountId string, deploymentId string, shardId string, replicaGroupId string, body GatewayUpdateReplicaGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateReplicaGroupResponse, error) {
+	rsp, err := c.GatewayUpdateReplicaGroup(ctx, accountId, deploymentId, shardId, replicaGroupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateReplicaGroupResponse(rsp)
+}
+
 // GatewayGetTerminationMessageWithResponse Get termination message from deployment
 //
 // Returns a wrapper object for the known response body format(s).
@@ -35567,6 +49938,34 @@ func (c *ClientWithResponses) GatewayGetTerminationMessageWithResponse(ctx conte
 		return nil, err
 	}
 	return ParseGatewayGetTerminationMessageResponse2(rsp)
+}
+
+// GatewayDeleteDeploymentTagsWithBodyWithResponse Delete `custom/*` Deployment tags. Only the named keys are removed;
+// all other annotations on the Deployment are left unchanged.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+func (c *ClientWithResponses) GatewayDeleteDeploymentTagsWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayDeleteDeploymentTagsResponse, error) {
+	rsp, err := c.GatewayDeleteDeploymentTagsWithBody(ctx, accountId, deploymentId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteDeploymentTagsResponse(rsp)
+}
+
+// GatewayDeleteDeploymentTagsWithResponse Delete `custom/*` Deployment tags. Only the named keys are removed;
+// all other annotations on the Deployment are left unchanged.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:deleteTags (the `GatewayDeleteDeploymentTags` operationId).
+func (c *ClientWithResponses) GatewayDeleteDeploymentTagsWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewayDeleteDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayDeleteDeploymentTagsResponse, error) {
+	rsp, err := c.GatewayDeleteDeploymentTags(ctx, accountId, deploymentId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteDeploymentTagsResponse(rsp)
 }
 
 // GatewayGetDeploymentMetricsWithResponse Get Deployment Metrics (Deprecated)
@@ -35608,6 +50007,34 @@ func (c *ClientWithResponses) GatewayScaleDeploymentWithResponse(ctx context.Con
 	return ParseGatewayScaleDeploymentResponse(rsp)
 }
 
+// GatewaySetDeploymentTagsWithBodyWithResponse Set `custom/*` Deployment tags. Only the named keys are created or
+// overwritten; all other annotations on the Deployment are left unchanged.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+func (c *ClientWithResponses) GatewaySetDeploymentTagsWithBodyWithResponse(ctx context.Context, accountId string, deploymentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetDeploymentTagsResponse, error) {
+	rsp, err := c.GatewaySetDeploymentTagsWithBody(ctx, accountId, deploymentId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetDeploymentTagsResponse(rsp)
+}
+
+// GatewaySetDeploymentTagsWithResponse Set `custom/*` Deployment tags. Only the named keys are created or
+// overwritten; all other annotations on the Deployment are left unchanged.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments/{deployment_id}:setTags (the `GatewaySetDeploymentTags` operationId).
+func (c *ClientWithResponses) GatewaySetDeploymentTagsWithResponse(ctx context.Context, accountId string, deploymentId string, body GatewaySetDeploymentTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetDeploymentTagsResponse, error) {
+	rsp, err := c.GatewaySetDeploymentTags(ctx, accountId, deploymentId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetDeploymentTagsResponse(rsp)
+}
+
 // GatewayUndeleteDeploymentWithBodyWithResponse Undelete Deployment
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -35632,6 +50059,34 @@ func (c *ClientWithResponses) GatewayUndeleteDeploymentWithResponse(ctx context.
 		return nil, err
 	}
 	return ParseGatewayUndeleteDeploymentResponse(rsp)
+}
+
+// GatewayCheckPTUDeploymentCapacityWithBodyWithResponse CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+// be placed on the msft-foundry-prod reservation pool right now.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+func (c *ClientWithResponses) GatewayCheckPTUDeploymentCapacityWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCheckPTUDeploymentCapacityResponse2, error) {
+	rsp, err := c.GatewayCheckPTUDeploymentCapacityWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCheckPTUDeploymentCapacityResponse2(rsp)
+}
+
+// GatewayCheckPTUDeploymentCapacityWithResponse CheckPTUDeploymentCapacity answers whether a Microsoft Foundry PTU order can
+// be placed on the msft-foundry-prod reservation pool right now.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/deployments:checkPTUCapacity (the `GatewayCheckPTUDeploymentCapacity` operationId).
+func (c *ClientWithResponses) GatewayCheckPTUDeploymentCapacityWithResponse(ctx context.Context, accountId string, body GatewayCheckPTUDeploymentCapacityJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCheckPTUDeploymentCapacityResponse2, error) {
+	rsp, err := c.GatewayCheckPTUDeploymentCapacity(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCheckPTUDeploymentCapacityResponse2(rsp)
 }
 
 // GatewayListDeveloperPassesWithResponse List Developer Passes
@@ -35714,6 +50169,132 @@ func (c *ClientWithResponses) GatewayUpdateDeveloperPassWithResponse(ctx context
 	return ParseGatewayUpdateDeveloperPassResponse(rsp)
 }
 
+// GatewayGetDirectorySyncConfigurationWithResponse Returns customer-safe directory settings and observed connection status.
+// Raw provider identifiers are never returned.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayGetDirectorySyncConfiguration` operationId).
+func (c *ClientWithResponses) GatewayGetDirectorySyncConfigurationWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GatewayGetDirectorySyncConfigurationResponse, error) {
+	rsp, err := c.GatewayGetDirectorySyncConfiguration(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetDirectorySyncConfigurationResponse(rsp)
+}
+
+// GatewayUpdateDirectorySyncConfigurationWithBodyWithResponse Replaces the IT-contact email while setup is pending. No other field is
+// mutable through this method.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+func (c *ClientWithResponses) GatewayUpdateDirectorySyncConfigurationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateDirectorySyncConfigurationResponse, error) {
+	rsp, err := c.GatewayUpdateDirectorySyncConfigurationWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateDirectorySyncConfigurationResponse(rsp)
+}
+
+// GatewayUpdateDirectorySyncConfigurationWithResponse Replaces the IT-contact email while setup is pending. No other field is
+// mutable through this method.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/directorySyncConfiguration (the `GatewayUpdateDirectorySyncConfiguration` operationId).
+func (c *ClientWithResponses) GatewayUpdateDirectorySyncConfigurationWithResponse(ctx context.Context, accountId string, body GatewayUpdateDirectorySyncConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateDirectorySyncConfigurationResponse, error) {
+	rsp, err := c.GatewayUpdateDirectorySyncConfiguration(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateDirectorySyncConfigurationResponse(rsp)
+}
+
+// GatewayBeginDirectorySyncSetupWithBodyWithResponse Begins setup with the initial IT contact. The operation disables and locks
+// JIT before creating or adopting provider state. The caller must explicitly
+// acknowledge the JIT change.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+func (c *ClientWithResponses) GatewayBeginDirectorySyncSetupWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayBeginDirectorySyncSetupResponse, error) {
+	rsp, err := c.GatewayBeginDirectorySyncSetupWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayBeginDirectorySyncSetupResponse(rsp)
+}
+
+// GatewayBeginDirectorySyncSetupWithResponse Begins setup with the initial IT contact. The operation disables and locks
+// JIT before creating or adopting provider state. The caller must explicitly
+// acknowledge the JIT change.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:beginSetup (the `GatewayBeginDirectorySyncSetup` operationId).
+func (c *ClientWithResponses) GatewayBeginDirectorySyncSetupWithResponse(ctx context.Context, accountId string, body GatewayBeginDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayBeginDirectorySyncSetupResponse, error) {
+	rsp, err := c.GatewayBeginDirectorySyncSetup(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayBeginDirectorySyncSetupResponse(rsp)
+}
+
+// GatewayCancelDirectorySyncSetupWithBodyWithResponse Cancels pending setup, cleans up the pending contact and invitation, and
+// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+func (c *ClientWithResponses) GatewayCancelDirectorySyncSetupWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelDirectorySyncSetupResponse, error) {
+	rsp, err := c.GatewayCancelDirectorySyncSetupWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelDirectorySyncSetupResponse(rsp)
+}
+
+// GatewayCancelDirectorySyncSetupWithResponse Cancels pending setup, cleans up the pending contact and invitation, and
+// releases the pre-activation JIT lock. Active setup cannot be cancelled.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:cancelSetup (the `GatewayCancelDirectorySyncSetup` operationId).
+func (c *ClientWithResponses) GatewayCancelDirectorySyncSetupWithResponse(ctx context.Context, accountId string, body GatewayCancelDirectorySyncSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelDirectorySyncSetupResponse, error) {
+	rsp, err := c.GatewayCancelDirectorySyncSetup(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelDirectorySyncSetupResponse(rsp)
+}
+
+// GatewayResendDirectorySyncInvitationWithBodyWithResponse Resends the setup invitation to the persisted IT contact.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+func (c *ClientWithResponses) GatewayResendDirectorySyncInvitationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayResendDirectorySyncInvitationResponse, error) {
+	rsp, err := c.GatewayResendDirectorySyncInvitationWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayResendDirectorySyncInvitationResponse(rsp)
+}
+
+// GatewayResendDirectorySyncInvitationWithResponse Resends the setup invitation to the persisted IT contact.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/directorySyncConfiguration:resendInvitation (the `GatewayResendDirectorySyncInvitation` operationId).
+func (c *ClientWithResponses) GatewayResendDirectorySyncInvitationWithResponse(ctx context.Context, accountId string, body GatewayResendDirectorySyncInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayResendDirectorySyncInvitationResponse, error) {
+	rsp, err := c.GatewayResendDirectorySyncInvitation(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayResendDirectorySyncInvitationResponse(rsp)
+}
+
 // GatewayListDpoJobsWithResponse performs a GET /v1/accounts/{account_id}/dpoJobs (the `GatewayListDpoJobs` operationId) request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -35767,6 +50348,45 @@ func (c *ClientWithResponses) GatewayGetDpoJobWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseGatewayGetDpoJobResponse(rsp)
+}
+
+// GatewayListTrainingJobCheckpoints2WithResponse List checkpoints saved during a managed SFT or DPO/ORPO job.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints2` operationId).
+func (c *ClientWithResponses) GatewayListTrainingJobCheckpoints2WithResponse(ctx context.Context, accountId string, dpoJobId string, params *GatewayListTrainingJobCheckpoints2Params, reqEditors ...RequestEditorFn) (*GatewayListTrainingJobCheckpoints2Response, error) {
+	rsp, err := c.GatewayListTrainingJobCheckpoints2(ctx, accountId, dpoJobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListTrainingJobCheckpoints2Response(rsp)
+}
+
+// GatewayPromoteTrainingJobCheckpoint2WithBodyWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+func (c *ClientWithResponses) GatewayPromoteTrainingJobCheckpoint2WithBodyWithResponse(ctx context.Context, accountId string, dpoJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpoint2Response, error) {
+	rsp, err := c.GatewayPromoteTrainingJobCheckpoint2WithBody(ctx, accountId, dpoJobId, checkpointId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayPromoteTrainingJobCheckpoint2Response(rsp)
+}
+
+// GatewayPromoteTrainingJobCheckpoint2WithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs/{dpo_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint2` operationId).
+func (c *ClientWithResponses) GatewayPromoteTrainingJobCheckpoint2WithResponse(ctx context.Context, accountId string, dpoJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpoint2JSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpoint2Response, error) {
+	rsp, err := c.GatewayPromoteTrainingJobCheckpoint2(ctx, accountId, dpoJobId, checkpointId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayPromoteTrainingJobCheckpoint2Response(rsp)
 }
 
 // GatewayCancelDpoJobWithBodyWithResponse Cancel Dpo Job
@@ -35830,6 +50450,32 @@ func (c *ClientWithResponses) GatewayResumeDpoJobWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseGatewayResumeDpoJobResponse(rsp)
+}
+
+// GatewayEstimateDpoJobCostWithBodyWithResponse Estimate the cost of a managed preference job.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+func (c *ClientWithResponses) GatewayEstimateDpoJobCostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayEstimateDpoJobCostResponse2, error) {
+	rsp, err := c.GatewayEstimateDpoJobCostWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayEstimateDpoJobCostResponse2(rsp)
+}
+
+// GatewayEstimateDpoJobCostWithResponse Estimate the cost of a managed preference job.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/dpoJobs:estimateCost (the `GatewayEstimateDpoJobCost` operationId).
+func (c *ClientWithResponses) GatewayEstimateDpoJobCostWithResponse(ctx context.Context, accountId string, body GatewayEstimateDpoJobCostJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayEstimateDpoJobCostResponse2, error) {
+	rsp, err := c.GatewayEstimateDpoJobCost(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayEstimateDpoJobCostResponse2(rsp)
 }
 
 // GatewayListEvaluationJobsWithResponse List Evaluation Jobs
@@ -36548,6 +51194,308 @@ func (c *ClientWithResponses) GatewayUpdateExternalKeyWithResponse(ctx context.C
 	return ParseGatewayUpdateExternalKeyResponse(rsp)
 }
 
+// GatewayListGroupUsageLimitTiersWithResponse List Group Usage Limit Tiers
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayListGroupUsageLimitTiers` operationId).
+func (c *ClientWithResponses) GatewayListGroupUsageLimitTiersWithResponse(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitTiersParams, reqEditors ...RequestEditorFn) (*GatewayListGroupUsageLimitTiersResponse2, error) {
+	rsp, err := c.GatewayListGroupUsageLimitTiers(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListGroupUsageLimitTiersResponse2(rsp)
+}
+
+// GatewayCreateGroupUsageLimitTierWithBodyWithResponse Create Group Usage Limit Tier
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupUsageLimitTierWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayCreateGroupUsageLimitTierWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayCreateGroupUsageLimitTierWithResponse Create Group Usage Limit Tier
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groupUsageLimitTiers (the `GatewayCreateGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupUsageLimitTierParams, body GatewayCreateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayCreateGroupUsageLimitTier(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayDeleteGroupUsageLimitTierWithResponse Delete Group Usage Limit Tier
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayDeleteGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayDeleteGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayDeleteGroupUsageLimitTier(ctx, accountId, groupUsageLimitTierId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayGetGroupUsageLimitTierWithResponse Get Group Usage Limit Tier
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayGetGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayGetGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, params *GatewayGetGroupUsageLimitTierParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayGetGroupUsageLimitTier(ctx, accountId, groupUsageLimitTierId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayUpdateGroupUsageLimitTierWithBodyWithResponse Update Group Usage Limit Tier
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupUsageLimitTierWithBodyWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayUpdateGroupUsageLimitTierWithBody(ctx, accountId, groupUsageLimitTierId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayUpdateGroupUsageLimitTierWithResponse Update Group Usage Limit Tier
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groupUsageLimitTiers/{group_usage_limit_tier_id} (the `GatewayUpdateGroupUsageLimitTier` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupUsageLimitTierWithResponse(ctx context.Context, accountId string, groupUsageLimitTierId string, body GatewayUpdateGroupUsageLimitTierJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitTierResponse, error) {
+	rsp, err := c.GatewayUpdateGroupUsageLimitTier(ctx, accountId, groupUsageLimitTierId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupUsageLimitTierResponse(rsp)
+}
+
+// GatewayListGroupUsageLimitsWithResponse List Group Usage Limits. Bound to the account rather than the group
+// collection because /v1/{parent=accounts/*/groups/*}/usageLimits is the same
+// path pattern GetGroupUsageLimits already serves; an account parent covers
+// every group, as the wildcard group ID does over gRPC.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groupUsageLimits (the `GatewayListGroupUsageLimits` operationId).
+func (c *ClientWithResponses) GatewayListGroupUsageLimitsWithResponse(ctx context.Context, accountId string, params *GatewayListGroupUsageLimitsParams, reqEditors ...RequestEditorFn) (*GatewayListGroupUsageLimitsResponse2, error) {
+	rsp, err := c.GatewayListGroupUsageLimits(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListGroupUsageLimitsResponse2(rsp)
+}
+
+// GatewayListGroupsWithResponse List Groups
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups (the `GatewayListGroups` operationId).
+func (c *ClientWithResponses) GatewayListGroupsWithResponse(ctx context.Context, accountId string, params *GatewayListGroupsParams, reqEditors ...RequestEditorFn) (*GatewayListGroupsResponse2, error) {
+	rsp, err := c.GatewayListGroups(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListGroupsResponse2(rsp)
+}
+
+// GatewayCreateGroupWithBodyWithResponse Create Group
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupResponse, error) {
+	rsp, err := c.GatewayCreateGroupWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupResponse(rsp)
+}
+
+// GatewayCreateGroupWithResponse Create Group
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups (the `GatewayCreateGroup` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupWithResponse(ctx context.Context, accountId string, params *GatewayCreateGroupParams, body GatewayCreateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupResponse, error) {
+	rsp, err := c.GatewayCreateGroup(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupResponse(rsp)
+}
+
+// GatewayDeleteGroupWithResponse Delete Group
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id} (the `GatewayDeleteGroup` operationId).
+func (c *ClientWithResponses) GatewayDeleteGroupWithResponse(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupResponse, error) {
+	rsp, err := c.GatewayDeleteGroup(ctx, accountId, groupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteGroupResponse(rsp)
+}
+
+// GatewayGetGroupWithResponse Get Group
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id} (the `GatewayGetGroup` operationId).
+func (c *ClientWithResponses) GatewayGetGroupWithResponse(ctx context.Context, accountId string, groupId string, params *GatewayGetGroupParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupResponse, error) {
+	rsp, err := c.GatewayGetGroup(ctx, accountId, groupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetGroupResponse(rsp)
+}
+
+// GatewayUpdateGroupWithBodyWithResponse Update Group
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupResponse, error) {
+	rsp, err := c.GatewayUpdateGroupWithBody(ctx, accountId, groupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupResponse(rsp)
+}
+
+// GatewayUpdateGroupWithResponse Update Group
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id} (the `GatewayUpdateGroup` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupWithResponse(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupResponse, error) {
+	rsp, err := c.GatewayUpdateGroup(ctx, accountId, groupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupResponse(rsp)
+}
+
+// GatewayListGroupMembersWithResponse List Group Members
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayListGroupMembers` operationId).
+func (c *ClientWithResponses) GatewayListGroupMembersWithResponse(ctx context.Context, accountId string, groupId string, params *GatewayListGroupMembersParams, reqEditors ...RequestEditorFn) (*GatewayListGroupMembersResponse2, error) {
+	rsp, err := c.GatewayListGroupMembers(ctx, accountId, groupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListGroupMembersResponse2(rsp)
+}
+
+// GatewayCreateGroupMemberWithBodyWithResponse Add Group Member
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupMemberWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateGroupMemberResponse, error) {
+	rsp, err := c.GatewayCreateGroupMemberWithBody(ctx, accountId, groupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupMemberResponse(rsp)
+}
+
+// GatewayCreateGroupMemberWithResponse Add Group Member
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/groups/{group_id}/members (the `GatewayCreateGroupMember` operationId).
+func (c *ClientWithResponses) GatewayCreateGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, body GatewayCreateGroupMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateGroupMemberResponse, error) {
+	rsp, err := c.GatewayCreateGroupMember(ctx, accountId, groupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateGroupMemberResponse(rsp)
+}
+
+// GatewayDeleteGroupMemberWithResponse Remove Group Member
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayDeleteGroupMember` operationId).
+func (c *ClientWithResponses) GatewayDeleteGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, memberId string, reqEditors ...RequestEditorFn) (*GatewayDeleteGroupMemberResponse, error) {
+	rsp, err := c.GatewayDeleteGroupMember(ctx, accountId, groupId, memberId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteGroupMemberResponse(rsp)
+}
+
+// GatewayGetGroupMemberWithResponse Get Group Member
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/members/{member_id} (the `GatewayGetGroupMember` operationId).
+func (c *ClientWithResponses) GatewayGetGroupMemberWithResponse(ctx context.Context, accountId string, groupId string, memberId string, params *GatewayGetGroupMemberParams, reqEditors ...RequestEditorFn) (*GatewayGetGroupMemberResponse, error) {
+	rsp, err := c.GatewayGetGroupMember(ctx, accountId, groupId, memberId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetGroupMemberResponse(rsp)
+}
+
+// GatewayGetGroupUsageLimitsWithResponse Get Group Usage Limits
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayGetGroupUsageLimits` operationId).
+func (c *ClientWithResponses) GatewayGetGroupUsageLimitsWithResponse(ctx context.Context, accountId string, groupId string, reqEditors ...RequestEditorFn) (*GatewayGetGroupUsageLimitsResponse, error) {
+	rsp, err := c.GatewayGetGroupUsageLimits(ctx, accountId, groupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetGroupUsageLimitsResponse(rsp)
+}
+
+// GatewayUpdateGroupUsageLimitsWithBodyWithResponse Update Group Usage Limits
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupUsageLimitsWithBodyWithResponse(ctx context.Context, accountId string, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitsResponse, error) {
+	rsp, err := c.GatewayUpdateGroupUsageLimitsWithBody(ctx, accountId, groupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupUsageLimitsResponse(rsp)
+}
+
+// GatewayUpdateGroupUsageLimitsWithResponse Update Group Usage Limits
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/groups/{group_id}/usageLimits (the `GatewayUpdateGroupUsageLimits` operationId).
+func (c *ClientWithResponses) GatewayUpdateGroupUsageLimitsWithResponse(ctx context.Context, accountId string, groupId string, body GatewayUpdateGroupUsageLimitsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateGroupUsageLimitsResponse, error) {
+	rsp, err := c.GatewayUpdateGroupUsageLimits(ctx, accountId, groupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateGroupUsageLimitsResponse(rsp)
+}
+
 // GatewayListIdentityProvidersWithResponse List Identity Providers
 //
 // Returns a wrapper object for the known response body format(s).
@@ -36637,6 +51585,22 @@ func (c *ClientWithResponses) GatewayUpdateIdentityProviderWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseGatewayUpdateIdentityProviderResponse(rsp)
+}
+
+// GatewayListModelPricesWithResponse Token prices that apply to the account for each serverless model, with
+// history, as SKUInfo entries that join to QueryUsageCostReport rows.
+// Prices come from the account's billing subscription, so negotiated prices
+// are included.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/modelPrices (the `GatewayListModelPrices` operationId).
+func (c *ClientWithResponses) GatewayListModelPricesWithResponse(ctx context.Context, accountId string, params *GatewayListModelPricesParams, reqEditors ...RequestEditorFn) (*GatewayListModelPricesResponse2, error) {
+	rsp, err := c.GatewayListModelPrices(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListModelPricesResponse2(rsp)
 }
 
 // GatewayListModelsWithResponse List Models
@@ -36967,6 +51931,163 @@ func (c *ClientWithResponses) GatewayGetPricingPlanWithResponse(ctx context.Cont
 	return ParseGatewayGetPricingPlanResponse(rsp)
 }
 
+// GatewayListProviderKeyBindingsWithResponse performs a GET /v1/accounts/{account_id}/providerKeyBindings (the `GatewayListProviderKeyBindings` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayListProviderKeyBindingsWithResponse(ctx context.Context, accountId string, params *GatewayListProviderKeyBindingsParams, reqEditors ...RequestEditorFn) (*GatewayListProviderKeyBindingsResponse2, error) {
+	rsp, err := c.GatewayListProviderKeyBindings(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListProviderKeyBindingsResponse2(rsp)
+}
+
+// GatewayGetProviderKeyBindingWithResponse NOT_FOUND if never bound.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id} (the `GatewayGetProviderKeyBinding` operationId).
+func (c *ClientWithResponses) GatewayGetProviderKeyBindingWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, reqEditors ...RequestEditorFn) (*GatewayGetProviderKeyBindingResponse, error) {
+	rsp, err := c.GatewayGetProviderKeyBinding(ctx, accountId, providerKeyBindingId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetProviderKeyBindingResponse(rsp)
+}
+
+// GatewayBindProviderKeyWithBodyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayBindProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayBindProviderKeyResponse, error) {
+	rsp, err := c.GatewayBindProviderKeyWithBody(ctx, accountId, providerKeyBindingId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayBindProviderKeyResponse(rsp)
+}
+
+// GatewayBindProviderKeyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:bind (the `GatewayBindProviderKey` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayBindProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayBindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayBindProviderKeyResponse, error) {
+	rsp, err := c.GatewayBindProviderKey(ctx, accountId, providerKeyBindingId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayBindProviderKeyResponse(rsp)
+}
+
+// GatewayUnbindProviderKeyWithBodyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayUnbindProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUnbindProviderKeyResponse, error) {
+	rsp, err := c.GatewayUnbindProviderKeyWithBody(ctx, accountId, providerKeyBindingId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUnbindProviderKeyResponse(rsp)
+}
+
+// GatewayUnbindProviderKeyWithResponse performs a POST /v1/accounts/{account_id}/providerKeyBindings/{provider_key_binding_id}:unbind (the `GatewayUnbindProviderKey` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayUnbindProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyBindingId string, body GatewayUnbindProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUnbindProviderKeyResponse, error) {
+	rsp, err := c.GatewayUnbindProviderKey(ctx, accountId, providerKeyBindingId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUnbindProviderKeyResponse(rsp)
+}
+
+// GatewayListProviderKeysWithResponse performs a GET /v1/accounts/{account_id}/providerKeys (the `GatewayListProviderKeys` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayListProviderKeysWithResponse(ctx context.Context, accountId string, params *GatewayListProviderKeysParams, reqEditors ...RequestEditorFn) (*GatewayListProviderKeysResponse2, error) {
+	rsp, err := c.GatewayListProviderKeys(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListProviderKeysResponse2(rsp)
+}
+
+// GatewayDeleteProviderKeyWithResponse Delete a stored key. Does not change routing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayDeleteProviderKey` operationId).
+func (c *ClientWithResponses) GatewayDeleteProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*GatewayDeleteProviderKeyResponse, error) {
+	rsp, err := c.GatewayDeleteProviderKey(ctx, accountId, providerKeyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteProviderKeyResponse(rsp)
+}
+
+// GatewayGetProviderKeyWithResponse performs a GET /v1/accounts/{account_id}/providerKeys/{provider_key_id} (the `GatewayGetProviderKey` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayGetProviderKeyWithResponse(ctx context.Context, accountId string, providerKeyId string, reqEditors ...RequestEditorFn) (*GatewayGetProviderKeyResponse, error) {
+	rsp, err := c.GatewayGetProviderKey(ctx, accountId, providerKeyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetProviderKeyResponse(rsp)
+}
+
+// GatewayUploadProviderKeyWithBodyWithResponse Store a provider credential without changing routing.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+func (c *ClientWithResponses) GatewayUploadProviderKeyWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUploadProviderKeyResponse, error) {
+	rsp, err := c.GatewayUploadProviderKeyWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUploadProviderKeyResponse(rsp)
+}
+
+// GatewayUploadProviderKeyWithResponse Store a provider credential without changing routing.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:upload (the `GatewayUploadProviderKey` operationId).
+func (c *ClientWithResponses) GatewayUploadProviderKeyWithResponse(ctx context.Context, accountId string, body GatewayUploadProviderKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUploadProviderKeyResponse, error) {
+	rsp, err := c.GatewayUploadProviderKey(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUploadProviderKeyResponse(rsp)
+}
+
+// GatewayVerifyFoundryWorkloadIdentityWithBodyWithResponse Verifies a Foundry workload identity before upload: issuer mint, Entra
+// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+func (c *ClientWithResponses) GatewayVerifyFoundryWorkloadIdentityWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayVerifyFoundryWorkloadIdentityResponse2, error) {
+	rsp, err := c.GatewayVerifyFoundryWorkloadIdentityWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayVerifyFoundryWorkloadIdentityResponse2(rsp)
+}
+
+// GatewayVerifyFoundryWorkloadIdentityWithResponse Verifies a Foundry workload identity before upload: issuer mint, Entra
+// exchange, ARM deployment listing and one Foundry probe. Writes nothing.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/providerKeys:verifyFoundry (the `GatewayVerifyFoundryWorkloadIdentity` operationId).
+func (c *ClientWithResponses) GatewayVerifyFoundryWorkloadIdentityWithResponse(ctx context.Context, accountId string, body GatewayVerifyFoundryWorkloadIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayVerifyFoundryWorkloadIdentityResponse2, error) {
+	rsp, err := c.GatewayVerifyFoundryWorkloadIdentity(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayVerifyFoundryWorkloadIdentityResponse2(rsp)
+}
+
 // GatewayListQuotasWithResponse List Quotas
 //
 // Lists all quotas for an account.
@@ -37237,6 +52358,255 @@ func (c *ClientWithResponses) GatewayGetReservationWithResponse(ctx context.Cont
 	return ParseGatewayGetReservationResponse(rsp)
 }
 
+// GatewayListReservedThroughputListPricesWithResponse Lists resolved global or account-specific reserved throughput quotes.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputListPrices (the `GatewayListReservedThroughputListPrices` operationId).
+func (c *ClientWithResponses) GatewayListReservedThroughputListPricesWithResponse(ctx context.Context, accountId string, params *GatewayListReservedThroughputListPricesParams, reqEditors ...RequestEditorFn) (*GatewayListReservedThroughputListPricesResponse2, error) {
+	rsp, err := c.GatewayListReservedThroughputListPrices(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListReservedThroughputListPricesResponse2(rsp)
+}
+
+// GatewayListAccountReservedThroughputMetricsWithResponse Account-scoped reserved-throughput usage for a reserved model's
+// usage_identifier, split into the portion covered by the reservation and the
+// overage above it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/reservedThroughputMetrics (the `GatewayListAccountReservedThroughputMetrics` operationId).
+func (c *ClientWithResponses) GatewayListAccountReservedThroughputMetricsWithResponse(ctx context.Context, accountId string, params *GatewayListAccountReservedThroughputMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListAccountReservedThroughputMetricsResponse2, error) {
+	rsp, err := c.GatewayListAccountReservedThroughputMetrics(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListAccountReservedThroughputMetricsResponse2(rsp)
+}
+
+// GatewayListRewardGuidedFineTuningJobsWithResponse Lists reward-guided supervised-training jobs in an account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayListRewardGuidedFineTuningJobs` operationId).
+func (c *ClientWithResponses) GatewayListRewardGuidedFineTuningJobsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardGuidedFineTuningJobsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardGuidedFineTuningJobsResponse2, error) {
+	rsp, err := c.GatewayListRewardGuidedFineTuningJobs(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListRewardGuidedFineTuningJobsResponse2(rsp)
+}
+
+// GatewayCreateRewardGuidedFineTuningJobWithBodyWithResponse Creates a single-round reward-guided supervised-training request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardGuidedFineTuningJobWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardGuidedFineTuningJobResponse, error) {
+	rsp, err := c.GatewayCreateRewardGuidedFineTuningJobWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardGuidedFineTuningJobResponse(rsp)
+}
+
+// GatewayCreateRewardGuidedFineTuningJobWithResponse Creates a single-round reward-guided supervised-training request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs (the `GatewayCreateRewardGuidedFineTuningJob` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardGuidedFineTuningJobParams, body GatewayCreateRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardGuidedFineTuningJobResponse, error) {
+	rsp, err := c.GatewayCreateRewardGuidedFineTuningJob(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardGuidedFineTuningJobResponse(rsp)
+}
+
+// GatewayGetRewardGuidedFineTuningJobWithResponse Gets a reward-guided supervised-training request and its progress.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id} (the `GatewayGetRewardGuidedFineTuningJob` operationId).
+func (c *ClientWithResponses) GatewayGetRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, params *GatewayGetRewardGuidedFineTuningJobParams, reqEditors ...RequestEditorFn) (*GatewayGetRewardGuidedFineTuningJobResponse, error) {
+	rsp, err := c.GatewayGetRewardGuidedFineTuningJob(ctx, accountId, rewardGuidedFineTuningJobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetRewardGuidedFineTuningJobResponse(rsp)
+}
+
+// GatewayCancelRewardGuidedFineTuningJobWithBodyWithResponse Requests cancellation of a reward-guided supervised-training job.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+func (c *ClientWithResponses) GatewayCancelRewardGuidedFineTuningJobWithBodyWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelRewardGuidedFineTuningJobResponse, error) {
+	rsp, err := c.GatewayCancelRewardGuidedFineTuningJobWithBody(ctx, accountId, rewardGuidedFineTuningJobId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelRewardGuidedFineTuningJobResponse(rsp)
+}
+
+// GatewayCancelRewardGuidedFineTuningJobWithResponse Requests cancellation of a reward-guided supervised-training job.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardGuidedFineTuningJobs/{reward_guided_fine_tuning_job_id}:cancel (the `GatewayCancelRewardGuidedFineTuningJob` operationId).
+func (c *ClientWithResponses) GatewayCancelRewardGuidedFineTuningJobWithResponse(ctx context.Context, accountId string, rewardGuidedFineTuningJobId string, body GatewayCancelRewardGuidedFineTuningJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelRewardGuidedFineTuningJobResponse, error) {
+	rsp, err := c.GatewayCancelRewardGuidedFineTuningJob(ctx, accountId, rewardGuidedFineTuningJobId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelRewardGuidedFineTuningJobResponse(rsp)
+}
+
+// GatewayListRewardModelTrainingJobsWithResponse Lists reward-model training jobs in an account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayListRewardModelTrainingJobs` operationId).
+func (c *ClientWithResponses) GatewayListRewardModelTrainingJobsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardModelTrainingJobsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardModelTrainingJobsResponse2, error) {
+	rsp, err := c.GatewayListRewardModelTrainingJobs(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListRewardModelTrainingJobsResponse2(rsp)
+}
+
+// GatewayCreateRewardModelTrainingJobWithBodyWithResponse Creates a durable reward-model training request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardModelTrainingJobWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardModelTrainingJobResponse, error) {
+	rsp, err := c.GatewayCreateRewardModelTrainingJobWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardModelTrainingJobResponse(rsp)
+}
+
+// GatewayCreateRewardModelTrainingJobWithResponse Creates a durable reward-model training request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs (the `GatewayCreateRewardModelTrainingJob` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardModelTrainingJobParams, body GatewayCreateRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardModelTrainingJobResponse, error) {
+	rsp, err := c.GatewayCreateRewardModelTrainingJob(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardModelTrainingJobResponse(rsp)
+}
+
+// GatewayGetRewardModelTrainingJobWithResponse Gets a reward-model training request and its progress.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id} (the `GatewayGetRewardModelTrainingJob` operationId).
+func (c *ClientWithResponses) GatewayGetRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, params *GatewayGetRewardModelTrainingJobParams, reqEditors ...RequestEditorFn) (*GatewayGetRewardModelTrainingJobResponse, error) {
+	rsp, err := c.GatewayGetRewardModelTrainingJob(ctx, accountId, rewardModelTrainingJobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetRewardModelTrainingJobResponse(rsp)
+}
+
+// GatewayCancelRewardModelTrainingJobWithBodyWithResponse Requests cancellation of a reward-model training job.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+func (c *ClientWithResponses) GatewayCancelRewardModelTrainingJobWithBodyWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelRewardModelTrainingJobResponse, error) {
+	rsp, err := c.GatewayCancelRewardModelTrainingJobWithBody(ctx, accountId, rewardModelTrainingJobId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelRewardModelTrainingJobResponse(rsp)
+}
+
+// GatewayCancelRewardModelTrainingJobWithResponse Requests cancellation of a reward-model training job.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewardModelTrainingJobs/{reward_model_training_job_id}:cancel (the `GatewayCancelRewardModelTrainingJob` operationId).
+func (c *ClientWithResponses) GatewayCancelRewardModelTrainingJobWithResponse(ctx context.Context, accountId string, rewardModelTrainingJobId string, body GatewayCancelRewardModelTrainingJobJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelRewardModelTrainingJobResponse, error) {
+	rsp, err := c.GatewayCancelRewardModelTrainingJob(ctx, accountId, rewardModelTrainingJobId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelRewardModelTrainingJobResponse(rsp)
+}
+
+// GatewayListRewardsWithResponse Lists Rewards in an account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewards (the `GatewayListRewards` operationId).
+func (c *ClientWithResponses) GatewayListRewardsWithResponse(ctx context.Context, accountId string, params *GatewayListRewardsParams, reqEditors ...RequestEditorFn) (*GatewayListRewardsResponse2, error) {
+	rsp, err := c.GatewayListRewards(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListRewardsResponse2(rsp)
+}
+
+// GatewayCreateRewardWithBodyWithResponse Creates a reusable Reward from one criterion and Signal.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateRewardResponse, error) {
+	rsp, err := c.GatewayCreateRewardWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardResponse(rsp)
+}
+
+// GatewayCreateRewardWithResponse Creates a reusable Reward from one criterion and Signal.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rewards (the `GatewayCreateReward` operationId).
+func (c *ClientWithResponses) GatewayCreateRewardWithResponse(ctx context.Context, accountId string, params *GatewayCreateRewardParams, body GatewayCreateRewardJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateRewardResponse, error) {
+	rsp, err := c.GatewayCreateReward(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateRewardResponse(rsp)
+}
+
+// GatewayDeleteRewardWithResponse Deletes a Reward.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayDeleteReward` operationId).
+func (c *ClientWithResponses) GatewayDeleteRewardWithResponse(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*GatewayDeleteRewardResponse, error) {
+	rsp, err := c.GatewayDeleteReward(ctx, accountId, rewardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteRewardResponse(rsp)
+}
+
+// GatewayGetRewardWithResponse Gets a Reward.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rewards/{reward_id} (the `GatewayGetReward` operationId).
+func (c *ClientWithResponses) GatewayGetRewardWithResponse(ctx context.Context, accountId string, rewardId string, reqEditors ...RequestEditorFn) (*GatewayGetRewardResponse, error) {
+	rsp, err := c.GatewayGetReward(ctx, accountId, rewardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetRewardResponse(rsp)
+}
+
 // GatewayListRlorTrainerJobsWithResponse List Reinforcement Fine-tuning Steps
 //
 // Returns a wrapper object for the known response body format(s).
@@ -37315,6 +52685,24 @@ func (c *ClientWithResponses) GatewayListRlorTrainerJobCheckpointsWithResponse(c
 	return ParseGatewayListRlorTrainerJobCheckpointsResponse2(rsp)
 }
 
+// GatewayDeleteCheckpointWithResponse Delete a checkpoint. Billing stops at or before the delete is accepted;
+// the bytes are reclaimed in the background; a repeat request has no
+// further effect. The delete covers what is stored under the name when it
+// is accepted, including uploads already in progress; a checkpoint written
+// under the same name later is not affected. The delete does not check
+// whether a job is using the checkpoint; a job reading it may fail.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint` operationId).
+func (c *ClientWithResponses) GatewayDeleteCheckpointWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, checkpointId string, reqEditors ...RequestEditorFn) (*GatewayDeleteCheckpointResponse, error) {
+	rsp, err := c.GatewayDeleteCheckpoint(ctx, accountId, rlorTrainerJobId, checkpointId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteCheckpointResponse(rsp)
+}
+
 // GatewaySyncRlorTrainerJobCheckpointWithBodyWithResponse Ensure an RLOR training checkpoint is present in the requested storage
 // availability class. By default this copies a single-region runtime
 // checkpoint into managed durable storage. Set
@@ -37386,6 +52774,45 @@ func (c *ClientWithResponses) GatewayCancelRlorTrainerJobWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseGatewayCancelRlorTrainerJobResponse(rsp)
+}
+
+// GatewayGetRlorTrainerJobMetricsFileEndpointWithResponse Get a signed URL for the metrics JSONL file reported by the training script.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:getMetricsFileEndpoint (the `GatewayGetRlorTrainerJobMetricsFileEndpoint` operationId).
+func (c *ClientWithResponses) GatewayGetRlorTrainerJobMetricsFileEndpointWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, reqEditors ...RequestEditorFn) (*GatewayGetRlorTrainerJobMetricsFileEndpointResponse2, error) {
+	rsp, err := c.GatewayGetRlorTrainerJobMetricsFileEndpoint(ctx, accountId, rlorTrainerJobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetRlorTrainerJobMetricsFileEndpointResponse2(rsp)
+}
+
+// GatewayLogRlorTrainerJobMetricsWithBodyWithResponse Append scalar metrics reported by the training script for an RLOR trainer job.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+func (c *ClientWithResponses) GatewayLogRlorTrainerJobMetricsWithBodyWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLogRlorTrainerJobMetricsResponse2, error) {
+	rsp, err := c.GatewayLogRlorTrainerJobMetricsWithBody(ctx, accountId, rlorTrainerJobId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLogRlorTrainerJobMetricsResponse2(rsp)
+}
+
+// GatewayLogRlorTrainerJobMetricsWithResponse Append scalar metrics reported by the training script for an RLOR trainer job.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/rlorTrainerJobs/{rlor_trainer_job_id}:logMetrics (the `GatewayLogRlorTrainerJobMetrics` operationId).
+func (c *ClientWithResponses) GatewayLogRlorTrainerJobMetricsWithResponse(ctx context.Context, accountId string, rlorTrainerJobId string, body GatewayLogRlorTrainerJobMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLogRlorTrainerJobMetricsResponse2, error) {
+	rsp, err := c.GatewayLogRlorTrainerJobMetrics(ctx, accountId, rlorTrainerJobId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLogRlorTrainerJobMetricsResponse2(rsp)
 }
 
 // GatewayResumeRlorTrainerJobWithBodyWithResponse Resume Rlor Trainer Job
@@ -37591,6 +53018,19 @@ func (c *ClientWithResponses) GatewayUpdateSecretWithResponse(ctx context.Contex
 	return ParseGatewayUpdateSecretResponse(rsp)
 }
 
+// GatewayListAccountServerlessMetricsWithResponse Account-scoped metrics for traffic on a serverless model's usage_identifier.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/serverlessMetrics (the `GatewayListAccountServerlessMetrics` operationId).
+func (c *ClientWithResponses) GatewayListAccountServerlessMetricsWithResponse(ctx context.Context, accountId string, params *GatewayListAccountServerlessMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListAccountServerlessMetricsResponse2, error) {
+	rsp, err := c.GatewayListAccountServerlessMetrics(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListAccountServerlessMetricsResponse2(rsp)
+}
+
 // GatewayListServerlessModelsWithResponse List serverless models available to the account (public catalog).
 //
 // Returns a wrapper object for the known response body format(s).
@@ -37697,6 +53137,45 @@ func (c *ClientWithResponses) GatewayGetSupervisedFineTuningJobWithResponse(ctx 
 	return ParseGatewayGetSupervisedFineTuningJobResponse(rsp)
 }
 
+// GatewayListTrainingJobCheckpointsWithResponse List checkpoints saved during a managed SFT or DPO/ORPO job.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints (the `GatewayListTrainingJobCheckpoints` operationId).
+func (c *ClientWithResponses) GatewayListTrainingJobCheckpointsWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, params *GatewayListTrainingJobCheckpointsParams, reqEditors ...RequestEditorFn) (*GatewayListTrainingJobCheckpointsResponse2, error) {
+	rsp, err := c.GatewayListTrainingJobCheckpoints(ctx, accountId, supervisedFineTuningJobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListTrainingJobCheckpointsResponse2(rsp)
+}
+
+// GatewayPromoteTrainingJobCheckpointWithBodyWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+func (c *ClientWithResponses) GatewayPromoteTrainingJobCheckpointWithBodyWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpointResponse, error) {
+	rsp, err := c.GatewayPromoteTrainingJobCheckpointWithBody(ctx, accountId, supervisedFineTuningJobId, checkpointId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayPromoteTrainingJobCheckpointResponse(rsp)
+}
+
+// GatewayPromoteTrainingJobCheckpointWithResponse Promote a managed SFT or DPO/ORPO sampler checkpoint into a customer-owned Model.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/supervisedFineTuningJobs/{supervised_fine_tuning_job_id}/checkpoints/{checkpoint_id}:promote (the `GatewayPromoteTrainingJobCheckpoint` operationId).
+func (c *ClientWithResponses) GatewayPromoteTrainingJobCheckpointWithResponse(ctx context.Context, accountId string, supervisedFineTuningJobId string, checkpointId string, body GatewayPromoteTrainingJobCheckpointJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayPromoteTrainingJobCheckpointResponse, error) {
+	rsp, err := c.GatewayPromoteTrainingJobCheckpoint(ctx, accountId, supervisedFineTuningJobId, checkpointId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayPromoteTrainingJobCheckpointResponse(rsp)
+}
+
 // GatewayCancelSupervisedFineTuningJobWithBodyWithResponse Cancel Supervised Fine-tuning Job
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -37775,109 +53254,199 @@ func (c *ClientWithResponses) GatewayEstimateSupervisedFineTuningJobCostWithResp
 	return ParseGatewayEstimateSupervisedFineTuningJobCostResponse2(rsp)
 }
 
-// GatewayListTrailsWithResponse List Trails
+// GatewayListThirdPartyModelsWithResponse Lists third-party BYOK models for an account.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /v1/accounts/{account_id}/trails (the `GatewayListTrails` operationId).
-func (c *ClientWithResponses) GatewayListTrailsWithResponse(ctx context.Context, accountId string, params *GatewayListTrailsParams, reqEditors ...RequestEditorFn) (*GatewayListTrailsResponse2, error) {
-	rsp, err := c.GatewayListTrails(ctx, accountId, params, reqEditors...)
+// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels (the `GatewayListThirdPartyModels` operationId).
+func (c *ClientWithResponses) GatewayListThirdPartyModelsWithResponse(ctx context.Context, accountId string, params *GatewayListThirdPartyModelsParams, reqEditors ...RequestEditorFn) (*GatewayListThirdPartyModelsResponse2, error) {
+	rsp, err := c.GatewayListThirdPartyModels(ctx, accountId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayListTrailsResponse2(rsp)
+	return ParseGatewayListThirdPartyModelsResponse2(rsp)
 }
 
-// GatewayCreateTrailWithBodyWithResponse Create Trail
+// GatewayGetThirdPartyModelWithResponse Gets a third-party BYOK model for an account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/thirdPartyModels/{third_party_model_id} (the `GatewayGetThirdPartyModel` operationId).
+func (c *ClientWithResponses) GatewayGetThirdPartyModelWithResponse(ctx context.Context, accountId string, thirdPartyModelId string, reqEditors ...RequestEditorFn) (*GatewayGetThirdPartyModelResponse, error) {
+	rsp, err := c.GatewayGetThirdPartyModel(ctx, accountId, thirdPartyModelId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetThirdPartyModelResponse(rsp)
+}
+
+// GatewayListThroughputReservationContractsWithResponse Lists an account's active reserved throughput contracts and the
+// reservations they fund. Writes are admin-only.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/throughputReservationContracts (the `GatewayListThroughputReservationContracts` operationId).
+func (c *ClientWithResponses) GatewayListThroughputReservationContractsWithResponse(ctx context.Context, accountId string, params *GatewayListThroughputReservationContractsParams, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationContractsResponse2, error) {
+	rsp, err := c.GatewayListThroughputReservationContracts(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListThroughputReservationContractsResponse2(rsp)
+}
+
+// GatewayListThroughputReservationRequestsWithResponse performs a GET /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayListThroughputReservationRequests` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayListThroughputReservationRequestsWithResponse(ctx context.Context, accountId string, params *GatewayListThroughputReservationRequestsParams, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationRequestsResponse2, error) {
+	rsp, err := c.GatewayListThroughputReservationRequests(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListThroughputReservationRequestsResponse2(rsp)
+}
+
+// GatewayCreateThroughputReservationRequestWithBodyWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayCreateThroughputReservationRequestWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateThroughputReservationRequestResponse, error) {
+	rsp, err := c.GatewayCreateThroughputReservationRequestWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateThroughputReservationRequestResponse(rsp)
+}
+
+// GatewayCreateThroughputReservationRequestWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests (the `GatewayCreateThroughputReservationRequest` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayCreateThroughputReservationRequestWithResponse(ctx context.Context, accountId string, body GatewayCreateThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateThroughputReservationRequestResponse, error) {
+	rsp, err := c.GatewayCreateThroughputReservationRequest(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateThroughputReservationRequestResponse(rsp)
+}
+
+// GatewayGetThroughputReservationRequestWithResponse performs a GET /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id} (the `GatewayGetThroughputReservationRequest` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayGetThroughputReservationRequestWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, params *GatewayGetThroughputReservationRequestParams, reqEditors ...RequestEditorFn) (*GatewayGetThroughputReservationRequestResponse, error) {
+	rsp, err := c.GatewayGetThroughputReservationRequest(ctx, accountId, throughputReservationRequestId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetThroughputReservationRequestResponse(rsp)
+}
+
+// GatewayCancelThroughputReservationRequestWithBodyWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request,
+// with any type of body and a specified content type.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayCancelThroughputReservationRequestWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCancelThroughputReservationRequestResponse, error) {
+	rsp, err := c.GatewayCancelThroughputReservationRequestWithBody(ctx, accountId, throughputReservationRequestId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelThroughputReservationRequestResponse(rsp)
+}
+
+// GatewayCancelThroughputReservationRequestWithResponse performs a POST /v1/accounts/{account_id}/throughputReservationRequests/{throughput_reservation_request_id}:cancel (the `GatewayCancelThroughputReservationRequest` operationId) request.
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayCancelThroughputReservationRequestWithResponse(ctx context.Context, accountId string, throughputReservationRequestId string, body GatewayCancelThroughputReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCancelThroughputReservationRequestResponse, error) {
+	rsp, err := c.GatewayCancelThroughputReservationRequest(ctx, accountId, throughputReservationRequestId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCancelThroughputReservationRequestResponse(rsp)
+}
+
+// GatewayListThroughputReservationLorasWithResponse Lists the customer-owned LoRAs attached to a throughput reservation.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/loras (the `GatewayListThroughputReservationLoras` operationId).
+func (c *ClientWithResponses) GatewayListThroughputReservationLorasWithResponse(ctx context.Context, accountId string, throughputReservationId string, reqEditors ...RequestEditorFn) (*GatewayListThroughputReservationLorasResponse2, error) {
+	rsp, err := c.GatewayListThroughputReservationLoras(ctx, accountId, throughputReservationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListThroughputReservationLorasResponse2(rsp)
+}
+
+// GatewayListDedicatedThroughputReservationPerformanceMetricsWithResponse performs a GET /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}/performanceMetrics (the `GatewayListDedicatedThroughputReservationPerformanceMetrics` operationId) request.
+//
+// Returns a wrapper object for the known response body format(s).
+func (c *ClientWithResponses) GatewayListDedicatedThroughputReservationPerformanceMetricsWithResponse(ctx context.Context, accountId string, throughputReservationId string, params *GatewayListDedicatedThroughputReservationPerformanceMetricsParams, reqEditors ...RequestEditorFn) (*GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2, error) {
+	rsp, err := c.GatewayListDedicatedThroughputReservationPerformanceMetrics(ctx, accountId, throughputReservationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListDedicatedThroughputReservationPerformanceMetricsResponse2(rsp)
+}
+
+// GatewayLoadThroughputReservationLoraWithBodyWithResponse Loads a customer-owned LoRA onto a dedicated throughput reservation.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-func (c *ClientWithResponses) GatewayCreateTrailWithBodyWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrailParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateTrailResponse, error) {
-	rsp, err := c.GatewayCreateTrailWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+func (c *ClientWithResponses) GatewayLoadThroughputReservationLoraWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLoadThroughputReservationLoraResponse, error) {
+	rsp, err := c.GatewayLoadThroughputReservationLoraWithBody(ctx, accountId, throughputReservationId, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayCreateTrailResponse(rsp)
+	return ParseGatewayLoadThroughputReservationLoraResponse(rsp)
 }
 
-// GatewayCreateTrailWithResponse Create Trail
+// GatewayLoadThroughputReservationLoraWithResponse Loads a customer-owned LoRA onto a dedicated throughput reservation.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /v1/accounts/{account_id}/trails (the `GatewayCreateTrail` operationId).
-func (c *ClientWithResponses) GatewayCreateTrailWithResponse(ctx context.Context, accountId string, params *GatewayCreateTrailParams, body GatewayCreateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateTrailResponse, error) {
-	rsp, err := c.GatewayCreateTrail(ctx, accountId, params, body, reqEditors...)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:loadLora (the `GatewayLoadThroughputReservationLora` operationId).
+func (c *ClientWithResponses) GatewayLoadThroughputReservationLoraWithResponse(ctx context.Context, accountId string, throughputReservationId string, body GatewayLoadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLoadThroughputReservationLoraResponse, error) {
+	rsp, err := c.GatewayLoadThroughputReservationLora(ctx, accountId, throughputReservationId, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayCreateTrailResponse(rsp)
+	return ParseGatewayLoadThroughputReservationLoraResponse(rsp)
 }
 
-// GatewayDeleteTrailWithResponse Delete Trail
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayDeleteTrail` operationId).
-func (c *ClientWithResponses) GatewayDeleteTrailWithResponse(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*GatewayDeleteTrailResponse, error) {
-	rsp, err := c.GatewayDeleteTrail(ctx, accountId, trailId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGatewayDeleteTrailResponse(rsp)
-}
-
-// GatewayGetTrailWithResponse CRUD APIs for trails.
-// Get Trail
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayGetTrail` operationId).
-func (c *ClientWithResponses) GatewayGetTrailWithResponse(ctx context.Context, accountId string, trailId string, params *GatewayGetTrailParams, reqEditors ...RequestEditorFn) (*GatewayGetTrailResponse, error) {
-	rsp, err := c.GatewayGetTrail(ctx, accountId, trailId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGatewayGetTrailResponse(rsp)
-}
-
-// GatewayUpdateTrailWithBodyWithResponse Update Trail
+// GatewayUnloadThroughputReservationLoraWithBodyWithResponse Unloads a LoRA previously attached to a dedicated throughput reservation.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-func (c *ClientWithResponses) GatewayUpdateTrailWithBodyWithResponse(ctx context.Context, accountId string, trailId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateTrailResponse, error) {
-	rsp, err := c.GatewayUpdateTrailWithBody(ctx, accountId, trailId, contentType, body, reqEditors...)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+func (c *ClientWithResponses) GatewayUnloadThroughputReservationLoraWithBodyWithResponse(ctx context.Context, accountId string, throughputReservationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUnloadThroughputReservationLoraResponse, error) {
+	rsp, err := c.GatewayUnloadThroughputReservationLoraWithBody(ctx, accountId, throughputReservationId, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayUpdateTrailResponse(rsp)
+	return ParseGatewayUnloadThroughputReservationLoraResponse(rsp)
 }
 
-// GatewayUpdateTrailWithResponse Update Trail
+// GatewayUnloadThroughputReservationLoraWithResponse Unloads a LoRA previously attached to a dedicated throughput reservation.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /v1/accounts/{account_id}/trails/{trail_id} (the `GatewayUpdateTrail` operationId).
-func (c *ClientWithResponses) GatewayUpdateTrailWithResponse(ctx context.Context, accountId string, trailId string, body GatewayUpdateTrailJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateTrailResponse, error) {
-	rsp, err := c.GatewayUpdateTrail(ctx, accountId, trailId, body, reqEditors...)
+// Corresponds with POST /v1/accounts/{account_id}/throughputReservations/{throughput_reservation_id}:unloadLora (the `GatewayUnloadThroughputReservationLora` operationId).
+func (c *ClientWithResponses) GatewayUnloadThroughputReservationLoraWithResponse(ctx context.Context, accountId string, throughputReservationId string, body GatewayUnloadThroughputReservationLoraJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUnloadThroughputReservationLoraResponse, error) {
+	rsp, err := c.GatewayUnloadThroughputReservationLora(ctx, accountId, throughputReservationId, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayUpdateTrailResponse(rsp)
+	return ParseGatewayUnloadThroughputReservationLoraResponse(rsp)
 }
 
-// GatewayGetTrailMetricsWithResponse Get Trail Metrics (trace counts, token usage from tracing service)
+// GatewayListAccountTokenUsageWithResponse Per-bucket token usage and ceiling by lane and model for the caller's account.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /v1/accounts/{account_id}/trails/{trail_id}:getMetrics (the `GatewayGetTrailMetrics` operationId).
-func (c *ClientWithResponses) GatewayGetTrailMetricsWithResponse(ctx context.Context, accountId string, trailId string, reqEditors ...RequestEditorFn) (*GatewayGetTrailMetricsResponse, error) {
-	rsp, err := c.GatewayGetTrailMetrics(ctx, accountId, trailId, reqEditors...)
+// Corresponds with GET /v1/accounts/{account_id}/tokenUsage (the `GatewayListAccountTokenUsage` operationId).
+func (c *ClientWithResponses) GatewayListAccountTokenUsageWithResponse(ctx context.Context, accountId string, params *GatewayListAccountTokenUsageParams, reqEditors ...RequestEditorFn) (*GatewayListAccountTokenUsageResponse2, error) {
+	rsp, err := c.GatewayListAccountTokenUsage(ctx, accountId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayGetTrailMetricsResponse(rsp)
+	return ParseGatewayListAccountTokenUsageResponse2(rsp)
 }
 
 // GatewayListTrainingRunsWithResponse List training runs under an account (Tinker RestClient list_training_runs).
@@ -37934,6 +53503,24 @@ func (c *ClientWithResponses) GatewayGetTrainingRunWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseGatewayGetTrainingRunResponse(rsp)
+}
+
+// GatewayDeleteCheckpoint2WithResponse Delete a checkpoint. Billing stops at or before the delete is accepted;
+// the bytes are reclaimed in the background; a repeat request has no
+// further effect. The delete covers what is stored under the name when it
+// is accepted, including uploads already in progress; a checkpoint written
+// under the same name later is not affected. The delete does not check
+// whether a job is using the checkpoint; a job reading it may fail.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/trainingRuns/{training_run_id}/checkpoints/{checkpoint_id} (the `GatewayDeleteCheckpoint2` operationId).
+func (c *ClientWithResponses) GatewayDeleteCheckpoint2WithResponse(ctx context.Context, accountId string, trainingRunId string, checkpointId string, reqEditors ...RequestEditorFn) (*GatewayDeleteCheckpoint2Response, error) {
+	rsp, err := c.GatewayDeleteCheckpoint2(ctx, accountId, trainingRunId, checkpointId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteCheckpoint2Response(rsp)
 }
 
 // GatewayAbortTrainingRunMaterializationWithBodyWithResponse Abort a pending training run when trainer materialization failed or timed
@@ -38214,7 +53801,7 @@ func (c *ClientWithResponses) GatewayLogTrainingSessionMetricsWithResponse(ctx c
 	return ParseGatewayLogTrainingSessionMetricsResponse2(rsp)
 }
 
-// GatewayListTrainingShapesWithResponse List Training Shapes
+// GatewayListTrainingShapesWithResponse Lists the latest-validated training shapes visible to the caller.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38227,8 +53814,7 @@ func (c *ClientWithResponses) GatewayListTrainingShapesWithResponse(ctx context.
 	return ParseGatewayListTrainingShapesResponse2(rsp)
 }
 
-// GatewayCreateTrainingShapeWithBodyWithResponse CRUD APIs for training shape.
-// Create Training Shape
+// GatewayCreateTrainingShapeWithBodyWithResponse Creates a training shape with an unvalidated, private initial version.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38241,8 +53827,7 @@ func (c *ClientWithResponses) GatewayCreateTrainingShapeWithBodyWithResponse(ctx
 	return ParseGatewayCreateTrainingShapeResponse(rsp)
 }
 
-// GatewayCreateTrainingShapeWithResponse CRUD APIs for training shape.
-// Create Training Shape
+// GatewayCreateTrainingShapeWithResponse Creates a training shape with an unvalidated, private initial version.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38255,7 +53840,7 @@ func (c *ClientWithResponses) GatewayCreateTrainingShapeWithResponse(ctx context
 	return ParseGatewayCreateTrainingShapeResponse(rsp)
 }
 
-// GatewayDeleteTrainingShapeWithResponse Delete Training Shape
+// GatewayDeleteTrainingShapeWithResponse Deletes a training shape and all of its versions.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38268,7 +53853,7 @@ func (c *ClientWithResponses) GatewayDeleteTrainingShapeWithResponse(ctx context
 	return ParseGatewayDeleteTrainingShapeResponse(rsp)
 }
 
-// GatewayGetTrainingShapeWithResponse Get Training Shape
+// GatewayGetTrainingShapeWithResponse Gets the latest-validated training shape visible to the caller.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38281,7 +53866,7 @@ func (c *ClientWithResponses) GatewayGetTrainingShapeWithResponse(ctx context.Co
 	return ParseGatewayGetTrainingShapeResponse(rsp)
 }
 
-// GatewayUpdateTrainingShapeWithBodyWithResponse Update Training Shape
+// GatewayUpdateTrainingShapeWithBodyWithResponse Appends an unvalidated, private version with the requested updates.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38294,7 +53879,7 @@ func (c *ClientWithResponses) GatewayUpdateTrainingShapeWithBodyWithResponse(ctx
 	return ParseGatewayUpdateTrainingShapeResponse(rsp)
 }
 
-// GatewayUpdateTrainingShapeWithResponse Update Training Shape
+// GatewayUpdateTrainingShapeWithResponse Appends an unvalidated, private version with the requested updates.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38361,8 +53946,6 @@ func (c *ClientWithResponses) GatewayUpdateTrainingShapeVersionWithResponse(ctx 
 
 // GatewayQueryUsageCostsWithBodyWithResponse Query grouped usage cost subtotals for an account.
 //
-// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
-//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/accounts/{account_id}/usageCosts:query (the `GatewayQueryUsageCosts` operationId).
@@ -38375,8 +53958,6 @@ func (c *ClientWithResponses) GatewayQueryUsageCostsWithBodyWithResponse(ctx con
 }
 
 // GatewayQueryUsageCostsWithResponse Query grouped usage cost subtotals for an account.
-//
-// Returns rated dollar subtotals for usage over a time range, grouped by up to two of: HOUR, DAY, MODEL, USER, or API_KEY. Unlike `GET /billingUsage` (metered quantities) and `GET /billing/summary` (line items by billing category), this endpoint returns *rated costs* broken down by caller-supplied dimensions, with pagination and an account-wide `subtotal`. Requires account administrator access for `ACCOUNT` scope; `SELF` scope returns costs for the authenticated principal only.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38520,6 +54101,161 @@ func (c *ClientWithResponses) GatewayUpdateAccountUsageLimitsWithResponse(ctx co
 		return nil, err
 	}
 	return ParseGatewayUpdateAccountUsageLimitsResponse(rsp)
+}
+
+// GatewayQueryUsageSavingsWithBodyWithResponse Queries an account's usage cost at public list price against the same
+// tokens on the baseline model, grouped by day, model, or user.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+func (c *ClientWithResponses) GatewayQueryUsageSavingsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayQueryUsageSavingsResponse, error) {
+	rsp, err := c.GatewayQueryUsageSavingsWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayQueryUsageSavingsResponse(rsp)
+}
+
+// GatewayQueryUsageSavingsWithResponse Queries an account's usage cost at public list price against the same
+// tokens on the baseline model, grouped by day, model, or user.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/usageSavings:query (the `GatewayQueryUsageSavings` operationId).
+func (c *ClientWithResponses) GatewayQueryUsageSavingsWithResponse(ctx context.Context, accountId string, body GatewayQueryUsageSavingsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayQueryUsageSavingsResponse, error) {
+	rsp, err := c.GatewayQueryUsageSavings(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayQueryUsageSavingsResponse(rsp)
+}
+
+// GatewayListUserInvitationsWithResponse Lists the pending invitations to an account. Admins of the account or of
+// its organization only.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/userInvitations (the `GatewayListUserInvitations` operationId).
+func (c *ClientWithResponses) GatewayListUserInvitationsWithResponse(ctx context.Context, accountId string, params *GatewayListUserInvitationsParams, reqEditors ...RequestEditorFn) (*GatewayListUserInvitationsResponse2, error) {
+	rsp, err := c.GatewayListUserInvitations(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayListUserInvitationsResponse2(rsp)
+}
+
+// GatewayCreateUserInvitationWithBodyWithResponse Invites a person to an account that requires invitations and emails
+// them. They become a user only by signing in as the invited address and
+// accepting. Admins of the account or of its organization only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayCreateUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayCreateUserInvitationResponse, error) {
+	rsp, err := c.GatewayCreateUserInvitationWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateUserInvitationResponse(rsp)
+}
+
+// GatewayCreateUserInvitationWithResponse Invites a person to an account that requires invitations and emails
+// them. They become a user only by signing in as the invited address and
+// accepting. Admins of the account or of its organization only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations (the `GatewayCreateUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayCreateUserInvitationWithResponse(ctx context.Context, accountId string, body GatewayCreateUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayCreateUserInvitationResponse, error) {
+	rsp, err := c.GatewayCreateUserInvitation(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayCreateUserInvitationResponse(rsp)
+}
+
+// GatewayDeleteUserInvitationWithResponse Revokes a pending invitation. Admins of the account or of its organization
+// only.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayDeleteUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayDeleteUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*GatewayDeleteUserInvitationResponse, error) {
+	rsp, err := c.GatewayDeleteUserInvitation(ctx, accountId, userInvitationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeleteUserInvitationResponse(rsp)
+}
+
+// GatewayGetUserInvitationWithResponse Returns an invitation to the signed-in person it was sent to.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/userInvitations/{user_invitation_id} (the `GatewayGetUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayGetUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, reqEditors ...RequestEditorFn) (*GatewayGetUserInvitationResponse, error) {
+	rsp, err := c.GatewayGetUserInvitation(ctx, accountId, userInvitationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetUserInvitationResponse(rsp)
+}
+
+// GatewayAcceptUserInvitationWithBodyWithResponse Accepts an invitation and returns the new user. Only the invited person,
+// signed in with the invited email, may call it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayAcceptUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayAcceptUserInvitationResponse, error) {
+	rsp, err := c.GatewayAcceptUserInvitationWithBody(ctx, accountId, userInvitationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayAcceptUserInvitationResponse(rsp)
+}
+
+// GatewayAcceptUserInvitationWithResponse Accepts an invitation and returns the new user. Only the invited person,
+// signed in with the invited email, may call it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:accept (the `GatewayAcceptUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayAcceptUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, body GatewayAcceptUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayAcceptUserInvitationResponse, error) {
+	rsp, err := c.GatewayAcceptUserInvitation(ctx, accountId, userInvitationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayAcceptUserInvitationResponse(rsp)
+}
+
+// GatewayDeclineUserInvitationWithBodyWithResponse Declines an invitation. Only the invited person, signed in with the
+// invited email, may call it.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayDeclineUserInvitationWithBodyWithResponse(ctx context.Context, accountId string, userInvitationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayDeclineUserInvitationResponse, error) {
+	rsp, err := c.GatewayDeclineUserInvitationWithBody(ctx, accountId, userInvitationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeclineUserInvitationResponse(rsp)
+}
+
+// GatewayDeclineUserInvitationWithResponse Declines an invitation. Only the invited person, signed in with the
+// invited email, may call it.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/userInvitations/{user_invitation_id}:decline (the `GatewayDeclineUserInvitation` operationId).
+func (c *ClientWithResponses) GatewayDeclineUserInvitationWithResponse(ctx context.Context, accountId string, userInvitationId string, body GatewayDeclineUserInvitationJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayDeclineUserInvitationResponse, error) {
+	rsp, err := c.GatewayDeclineUserInvitation(ctx, accountId, userInvitationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayDeclineUserInvitationResponse(rsp)
 }
 
 // GatewayListUserUsageLimitsWithResponse Lists every user's usage limits in the account (the roster: usage vs.
@@ -38679,6 +54415,85 @@ func (c *ClientWithResponses) GatewayDeleteApiKeyWithResponse(ctx context.Contex
 	return ParseGatewayDeleteApiKeyResponse(rsp)
 }
 
+// GatewayGetUserSettingsWithResponse Returns a user's own settings. Readable by that user, or by an account
+// admin on their behalf. A user who has never set a preference reads back
+// the defaults.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayGetUserSettings` operationId).
+func (c *ClientWithResponses) GatewayGetUserSettingsWithResponse(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*GatewayGetUserSettingsResponse, error) {
+	rsp, err := c.GatewayGetUserSettings(ctx, accountId, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetUserSettingsResponse(rsp)
+}
+
+// GatewayUpdateUserSettingsWithBodyWithResponse Updates a user's own settings. Writable by that user, or by an account
+// admin on their behalf. If update_mask is omitted, populated non-empty
+// fields are updated. Recognized output-only fields are ignored, and a mask
+// with no mutable fields is a no-op. REST PATCH requests derive the mask
+// from the request body.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+func (c *ClientWithResponses) GatewayUpdateUserSettingsWithBodyWithResponse(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayUpdateUserSettingsResponse, error) {
+	rsp, err := c.GatewayUpdateUserSettingsWithBody(ctx, accountId, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateUserSettingsResponse(rsp)
+}
+
+// GatewayUpdateUserSettingsWithResponse Updates a user's own settings. Writable by that user, or by an account
+// admin on their behalf. If update_mask is omitted, populated non-empty
+// fields are updated. Recognized output-only fields are ignored, and a mask
+// with no mutable fields is a no-op. REST PATCH requests derive the mask
+// from the request body.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/accounts/{account_id}/users/{user_id}/settings (the `GatewayUpdateUserSettings` operationId).
+func (c *ClientWithResponses) GatewayUpdateUserSettingsWithResponse(ctx context.Context, accountId string, userId string, body GatewayUpdateUserSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayUpdateUserSettingsResponse, error) {
+	rsp, err := c.GatewayUpdateUserSettings(ctx, accountId, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayUpdateUserSettingsResponse(rsp)
+}
+
+// GatewaySendTestUsageReportWithBodyWithResponse Emails the caller a usage report for the last complete period, built from
+// the given settings without saving them. Only account admins can send one,
+// and only to their own address.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+func (c *ClientWithResponses) GatewaySendTestUsageReportWithBodyWithResponse(ctx context.Context, accountId string, userId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySendTestUsageReportResponse2, error) {
+	rsp, err := c.GatewaySendTestUsageReportWithBody(ctx, accountId, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySendTestUsageReportResponse2(rsp)
+}
+
+// GatewaySendTestUsageReportWithResponse Emails the caller a usage report for the last complete period, built from
+// the given settings without saving them. Only account admins can send one,
+// and only to their own address.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}/users/{user_id}/settings:sendTestUsageReport (the `GatewaySendTestUsageReport` operationId).
+func (c *ClientWithResponses) GatewaySendTestUsageReportWithResponse(ctx context.Context, accountId string, userId string, body GatewaySendTestUsageReportJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySendTestUsageReportResponse2, error) {
+	rsp, err := c.GatewaySendTestUsageReport(ctx, accountId, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySendTestUsageReportResponse2(rsp)
+}
+
 // GatewayGetUserUsageLimitsWithResponse Returns a single user's usage-limits singleton (override, effective cap,
 // usage, and whether they are over limit).
 //
@@ -38721,6 +54536,34 @@ func (c *ClientWithResponses) GatewayUpdateUserUsageLimitsWithResponse(ctx conte
 	return ParseGatewayUpdateUserUsageLimitsResponse(rsp)
 }
 
+// GatewayQueryUsageCostReportWithBodyWithResponse Daily serverless token usage and cost by model, model tier, user and API
+// key, priced at the account's subscription prices.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+func (c *ClientWithResponses) GatewayQueryUsageCostReportWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayQueryUsageCostReportResponse2, error) {
+	rsp, err := c.GatewayQueryUsageCostReportWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayQueryUsageCostReportResponse2(rsp)
+}
+
+// GatewayQueryUsageCostReportWithResponse Daily serverless token usage and cost by model, model tier, user and API
+// key, priced at the account's subscription prices.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/accounts/{account_id}:queryUsageCostReport (the `GatewayQueryUsageCostReport` operationId).
+func (c *ClientWithResponses) GatewayQueryUsageCostReportWithResponse(ctx context.Context, accountId string, body GatewayQueryUsageCostReportJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayQueryUsageCostReportResponse2, error) {
+	rsp, err := c.GatewayQueryUsageCostReport(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayQueryUsageCostReportResponse2(rsp)
+}
+
 // GatewayTestEvaluationWithBodyWithResponse Similar to preview evaluation, but no need to create the evaluation entry first.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -38747,30 +54590,181 @@ func (c *ClientWithResponses) GatewayTestEvaluationWithResponse(ctx context.Cont
 	return ParseGatewayTestEvaluationResponse(rsp)
 }
 
-// GatewayRefreshSessionTokenWithBodyWithResponse Refresh a session JWT before expiry with a fresh TTL.
+// GatewayRevokeCurrentIDTokenWithResponse Revokes the currently authenticated OIDC ID token after its refresh token
+// has been revoked at the issuer. No token is accepted in the request body.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/auth/revoke-id-token (the `GatewayRevokeCurrentIDToken` operationId).
+func (c *ClientWithResponses) GatewayRevokeCurrentIDTokenWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GatewayRevokeCurrentIDTokenResponse, error) {
+	rsp, err := c.GatewayRevokeCurrentIDToken(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayRevokeCurrentIDTokenResponse(rsp)
+}
+
+// GatewayLookupAzurePtuLimitWithResponse Look up the current multi-tenant PTU allocation for a tenant + model pair
+// (MSFT Azure Foundry): returns the currently-enforced PTU count, the most
+// recently requested count, and the last request status. Returns NOT_FOUND
+// when no allocation or request exists.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/azure/ptu/limits:lookup (the `GatewayLookupAzurePtuLimit` operationId).
+func (c *ClientWithResponses) GatewayLookupAzurePtuLimitWithResponse(ctx context.Context, params *GatewayLookupAzurePtuLimitParams, reqEditors ...RequestEditorFn) (*GatewayLookupAzurePtuLimitResponse, error) {
+	rsp, err := c.GatewayLookupAzurePtuLimit(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLookupAzurePtuLimitResponse(rsp)
+}
+
+// GatewayRevokeAzurePtuLimitWithBodyWithResponse Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Custom method — the allocation is keyed by
+// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+// standard Delete. Idempotent: revoking an allocation that does not exist
+// succeeds.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-func (c *ClientWithResponses) GatewayRefreshSessionTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRefreshSessionTokenResponse2, error) {
-	rsp, err := c.GatewayRefreshSessionTokenWithBody(ctx, contentType, body, reqEditors...)
+// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+func (c *ClientWithResponses) GatewayRevokeAzurePtuLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRevokeAzurePtuLimitResponse, error) {
+	rsp, err := c.GatewayRevokeAzurePtuLimitWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayRefreshSessionTokenResponse2(rsp)
+	return ParseGatewayRevokeAzurePtuLimitResponse(rsp)
 }
 
-// GatewayRefreshSessionTokenWithResponse Refresh a session JWT before expiry with a fresh TTL.
+// GatewayRevokeAzurePtuLimitWithResponse Revoke a multi-tenant PTU allocation for a customer + model pair (MSFT Azure
+// Foundry): removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Custom method — the allocation is keyed by
+// (foundry_tenant_id, model) and is not an AIP resource, so this is not a
+// standard Delete. Idempotent: revoking an allocation that does not exist
+// succeeds.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /v1/auth/refresh (the `GatewayRefreshSessionToken` operationId).
-func (c *ClientWithResponses) GatewayRefreshSessionTokenWithResponse(ctx context.Context, body GatewayRefreshSessionTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRefreshSessionTokenResponse2, error) {
-	rsp, err := c.GatewayRefreshSessionToken(ctx, body, reqEditors...)
+// Corresponds with POST /v1/azure/ptu/limits:revoke (the `GatewayRevokeAzurePtuLimit` operationId).
+func (c *ClientWithResponses) GatewayRevokeAzurePtuLimitWithResponse(ctx context.Context, body GatewayRevokeAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRevokeAzurePtuLimitResponse, error) {
+	rsp, err := c.GatewayRevokeAzurePtuLimit(ctx, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGatewayRefreshSessionTokenResponse2(rsp)
+	return ParseGatewayRevokeAzurePtuLimitResponse(rsp)
+}
+
+// GatewaySetAzurePtuLimitWithBodyWithResponse Set (create or replace) a multi-tenant PTU allocation for a customer + model
+// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+// the underlying rate-limit rows. Idempotent custom method (not a standard
+// Create): the allocation is derived from rate-limit rows, not a resource.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+func (c *ClientWithResponses) GatewaySetAzurePtuLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetAzurePtuLimitResponse, error) {
+	rsp, err := c.GatewaySetAzurePtuLimitWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetAzurePtuLimitResponse(rsp)
+}
+
+// GatewaySetAzurePtuLimitWithResponse Set (create or replace) a multi-tenant PTU allocation for a customer + model
+// pair (MSFT Azure Foundry). Converts the PTU value to TPM limits and writes
+// the underlying rate-limit rows. Idempotent custom method (not a standard
+// Create): the allocation is derived from rate-limit rows, not a resource.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/ptu/limits:set (the `GatewaySetAzurePtuLimit` operationId).
+func (c *ClientWithResponses) GatewaySetAzurePtuLimitWithResponse(ctx context.Context, body GatewaySetAzurePtuLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetAzurePtuLimitResponse, error) {
+	rsp, err := c.GatewaySetAzurePtuLimit(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetAzurePtuLimitResponse(rsp)
+}
+
+// GatewayLookupAzureTpmLimitWithResponse Look up the current PayGo serverless TPM limit for a Microsoft Foundry
+// tenant + model pair: returns the enforced input_tpm and state. Sibling of
+// LookupAzurePtuLimit. Returns NOT_FOUND when no limit exists.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/azure/tpm/limits:lookup (the `GatewayLookupAzureTpmLimit` operationId).
+func (c *ClientWithResponses) GatewayLookupAzureTpmLimitWithResponse(ctx context.Context, params *GatewayLookupAzureTpmLimitParams, reqEditors ...RequestEditorFn) (*GatewayLookupAzureTpmLimitResponse, error) {
+	rsp, err := c.GatewayLookupAzureTpmLimit(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLookupAzureTpmLimitResponse(rsp)
+}
+
+// GatewayRevokeAzureTpmLimitWithBodyWithResponse Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+// pair: removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+// revoking a limit that does not exist succeeds.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+func (c *ClientWithResponses) GatewayRevokeAzureTpmLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayRevokeAzureTpmLimitResponse, error) {
+	rsp, err := c.GatewayRevokeAzureTpmLimitWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayRevokeAzureTpmLimitResponse(rsp)
+}
+
+// GatewayRevokeAzureTpmLimitWithResponse Revoke a PayGo serverless TPM limit for a Microsoft Foundry tenant + model
+// pair: removes the underlying rate-limit rows so the tenant reverts to the
+// default serverless limit. Sibling of RevokeAzurePtuLimit. Custom method (the
+// limit is keyed by (tenant_id, model), not an AIP resource). Idempotent:
+// revoking a limit that does not exist succeeds.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/tpm/limits:revoke (the `GatewayRevokeAzureTpmLimit` operationId).
+func (c *ClientWithResponses) GatewayRevokeAzureTpmLimitWithResponse(ctx context.Context, body GatewayRevokeAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayRevokeAzureTpmLimitResponse, error) {
+	rsp, err := c.GatewayRevokeAzureTpmLimit(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayRevokeAzureTpmLimitResponse(rsp)
+}
+
+// GatewaySetAzureTpmLimitWithBodyWithResponse Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+// Idempotent custom method.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+func (c *ClientWithResponses) GatewaySetAzureTpmLimitWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewaySetAzureTpmLimitResponse, error) {
+	rsp, err := c.GatewaySetAzureTpmLimitWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetAzureTpmLimitResponse(rsp)
+}
+
+// GatewaySetAzureTpmLimitWithResponse Set (create or replace) a serverless TPM limit for a Microsoft Foundry
+// pay-as-you-go tenant + model pair. Sibling of SetAzurePtuLimit.
+// Idempotent custom method.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/azure/tpm/limits:set (the `GatewaySetAzureTpmLimit` operationId).
+func (c *ClientWithResponses) GatewaySetAzureTpmLimitWithResponse(ctx context.Context, body GatewaySetAzureTpmLimitJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewaySetAzureTpmLimitResponse, error) {
+	rsp, err := c.GatewaySetAzureTpmLimit(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewaySetAzureTpmLimitResponse(rsp)
 }
 
 // CreateChatCompletionV1ChatCompletionsPostWithBodyWithResponse Create Chat Completion
@@ -39042,6 +55036,101 @@ func (c *ClientWithResponses) GatewayValidateModelConfigWithResponse(ctx context
 	return ParseGatewayValidateModelConfigResponse(rsp)
 }
 
+// GatewayGetWaitRoomSessionWithResponse Returns the caller's session in the named queue. Poll until state is ACTIVE.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/waitRoom/{roomName} (the `GatewayGetWaitRoomSession` operationId).
+func (c *ClientWithResponses) GatewayGetWaitRoomSessionWithResponse(ctx context.Context, roomName string, params *GatewayGetWaitRoomSessionParams, reqEditors ...RequestEditorFn) (*GatewayGetWaitRoomSessionResponse, error) {
+	rsp, err := c.GatewayGetWaitRoomSession(ctx, roomName, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayGetWaitRoomSessionResponse(rsp)
+}
+
+// GatewayHeartbeatWaitRoomSessionWithBodyWithResponse Refreshes the caller's place in the named queue and returns the current
+// session. Stop calling it to give up a waiting place or an idle slot.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+func (c *ClientWithResponses) GatewayHeartbeatWaitRoomSessionWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayHeartbeatWaitRoomSessionResponse, error) {
+	rsp, err := c.GatewayHeartbeatWaitRoomSessionWithBody(ctx, roomName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayHeartbeatWaitRoomSessionResponse(rsp)
+}
+
+// GatewayHeartbeatWaitRoomSessionWithResponse Refreshes the caller's place in the named queue and returns the current
+// session. Stop calling it to give up a waiting place or an idle slot.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:heartbeat (the `GatewayHeartbeatWaitRoomSession` operationId).
+func (c *ClientWithResponses) GatewayHeartbeatWaitRoomSessionWithResponse(ctx context.Context, roomName string, body GatewayHeartbeatWaitRoomSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayHeartbeatWaitRoomSessionResponse, error) {
+	rsp, err := c.GatewayHeartbeatWaitRoomSession(ctx, roomName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayHeartbeatWaitRoomSessionResponse(rsp)
+}
+
+// GatewayJoinWaitRoomWithBodyWithResponse Joins the named inference queue for the caller's account. Joining again
+// while already queued returns the current session.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+func (c *ClientWithResponses) GatewayJoinWaitRoomWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayJoinWaitRoomResponse, error) {
+	rsp, err := c.GatewayJoinWaitRoomWithBody(ctx, roomName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayJoinWaitRoomResponse(rsp)
+}
+
+// GatewayJoinWaitRoomWithResponse Joins the named inference queue for the caller's account. Joining again
+// while already queued returns the current session.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:join (the `GatewayJoinWaitRoom` operationId).
+func (c *ClientWithResponses) GatewayJoinWaitRoomWithResponse(ctx context.Context, roomName string, body GatewayJoinWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayJoinWaitRoomResponse, error) {
+	rsp, err := c.GatewayJoinWaitRoom(ctx, roomName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayJoinWaitRoomResponse(rsp)
+}
+
+// GatewayLeaveWaitRoomWithBodyWithResponse Leaves the named queue and releases the caller's slot.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+func (c *ClientWithResponses) GatewayLeaveWaitRoomWithBodyWithResponse(ctx context.Context, roomName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GatewayLeaveWaitRoomResponse, error) {
+	rsp, err := c.GatewayLeaveWaitRoomWithBody(ctx, roomName, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLeaveWaitRoomResponse(rsp)
+}
+
+// GatewayLeaveWaitRoomWithResponse Leaves the named queue and releases the caller's slot.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/waitRoom/{roomName}:leave (the `GatewayLeaveWaitRoom` operationId).
+func (c *ClientWithResponses) GatewayLeaveWaitRoomWithResponse(ctx context.Context, roomName string, body GatewayLeaveWaitRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*GatewayLeaveWaitRoomResponse, error) {
+	rsp, err := c.GatewayLeaveWaitRoom(ctx, roomName, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGatewayLeaveWaitRoomResponse(rsp)
+}
+
 // ParseGatewayListAccountsResponse2 parses an HTTP response from a GatewayListAccountsWithResponse call
 func ParseGatewayListAccountsResponse2(rsp *http.Response) (*GatewayListAccountsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -39276,6 +55365,32 @@ func ParseGatewayGetBatchInferenceJobResponse(rsp *http.Response) (*GatewayGetBa
 	return response, nil
 }
 
+// ParseGatewayListBillableCheckpointsResponse2 parses an HTTP response from a GatewayListBillableCheckpointsWithResponse call
+func ParseGatewayListBillableCheckpointsResponse2(rsp *http.Response) (*GatewayListBillableCheckpointsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListBillableCheckpointsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListBillableCheckpointsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayGetBillingSummaryResponse2 parses an HTTP response from a GatewayGetBillingSummaryWithResponse call
 func ParseGatewayGetBillingSummaryResponse2(rsp *http.Response) (*GatewayGetBillingSummaryResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -39370,6 +55485,58 @@ func ParseGatewayGetAccountUsageResponse(rsp *http.Response) (*GatewayGetAccount
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayAccountUsage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetAccountUsage2Response parses an HTTP response from a GatewayGetAccountUsage2WithResponse call
+func ParseGatewayGetAccountUsage2Response(rsp *http.Response) (*GatewayGetAccountUsage2Response, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetAccountUsage2Response{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayAccountUsage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetCheckpointStorageSummaryResponse parses an HTTP response from a GatewayGetCheckpointStorageSummaryWithResponse call
+func ParseGatewayGetCheckpointStorageSummaryResponse(rsp *http.Response) (*GatewayGetCheckpointStorageSummaryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetCheckpointStorageSummaryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayCheckpointStorageSummary
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -39760,6 +55927,32 @@ func ParseGatewayGetDatasetUploadEndpointResponse2(rsp *http.Response) (*Gateway
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayGetDatasetUploadEndpointResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayRenderDatasetPreviewResponse2 parses an HTTP response from a GatewayRenderDatasetPreviewWithResponse call
+func ParseGatewayRenderDatasetPreviewResponse2(rsp *http.Response) (*GatewayRenderDatasetPreviewResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayRenderDatasetPreviewResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayRenderDatasetPreviewResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40354,6 +56547,32 @@ func ParseGatewayUpdateDeploymentResponse(rsp *http.Response) (*GatewayUpdateDep
 	return response, nil
 }
 
+// ParseGatewayListDeploymentEventsResponse2 parses an HTTP response from a GatewayListDeploymentEventsWithResponse call
+func ParseGatewayListDeploymentEventsResponse2(rsp *http.Response) (*GatewayListDeploymentEventsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListDeploymentEventsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListDeploymentEventsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayResetLedgerResponse parses an HTTP response from a GatewayResetLedgerWithResponse call
 func ParseGatewayResetLedgerResponse(rsp *http.Response) (*GatewayResetLedgerResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40432,6 +56651,84 @@ func ParseGatewayListDeploymentShardsResponse2(rsp *http.Response) (*GatewayList
 	return response, nil
 }
 
+// ParseGatewayListReplicaGroupsResponse2 parses an HTTP response from a GatewayListReplicaGroupsWithResponse call
+func ParseGatewayListReplicaGroupsResponse2(rsp *http.Response) (*GatewayListReplicaGroupsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListReplicaGroupsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListReplicaGroupsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetReplicaGroupResponse parses an HTTP response from a GatewayGetReplicaGroupWithResponse call
+func ParseGatewayGetReplicaGroupResponse(rsp *http.Response) (*GatewayGetReplicaGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetReplicaGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayReplicaGroup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateReplicaGroupResponse parses an HTTP response from a GatewayUpdateReplicaGroupWithResponse call
+func ParseGatewayUpdateReplicaGroupResponse(rsp *http.Response) (*GatewayUpdateReplicaGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateReplicaGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayReplicaGroup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayGetTerminationMessageResponse2 parses an HTTP response from a GatewayGetTerminationMessageWithResponse call
 func ParseGatewayGetTerminationMessageResponse2(rsp *http.Response) (*GatewayGetTerminationMessageResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40448,6 +56745,32 @@ func ParseGatewayGetTerminationMessageResponse2(rsp *http.Response) (*GatewayGet
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayGetTerminationMessageResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteDeploymentTagsResponse parses an HTTP response from a GatewayDeleteDeploymentTagsWithResponse call
+func ParseGatewayDeleteDeploymentTagsResponse(rsp *http.Response) (*GatewayDeleteDeploymentTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteDeploymentTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40510,6 +56833,32 @@ func ParseGatewayScaleDeploymentResponse(rsp *http.Response) (*GatewayScaleDeplo
 	return response, nil
 }
 
+// ParseGatewaySetDeploymentTagsResponse parses an HTTP response from a GatewaySetDeploymentTagsWithResponse call
+func ParseGatewaySetDeploymentTagsResponse(rsp *http.Response) (*GatewaySetDeploymentTagsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewaySetDeploymentTagsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayUndeleteDeploymentResponse parses an HTTP response from a GatewayUndeleteDeploymentWithResponse call
 func ParseGatewayUndeleteDeploymentResponse(rsp *http.Response) (*GatewayUndeleteDeploymentResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40526,6 +56875,32 @@ func ParseGatewayUndeleteDeploymentResponse(rsp *http.Response) (*GatewayUndelet
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayDeployment
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCheckPTUDeploymentCapacityResponse2 parses an HTTP response from a GatewayCheckPTUDeploymentCapacityWithResponse call
+func ParseGatewayCheckPTUDeploymentCapacityResponse2(rsp *http.Response) (*GatewayCheckPTUDeploymentCapacityResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCheckPTUDeploymentCapacityResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayCheckPTUDeploymentCapacityResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -40640,6 +57015,136 @@ func ParseGatewayUpdateDeveloperPassResponse(rsp *http.Response) (*GatewayUpdate
 	return response, nil
 }
 
+// ParseGatewayGetDirectorySyncConfigurationResponse parses an HTTP response from a GatewayGetDirectorySyncConfigurationWithResponse call
+func ParseGatewayGetDirectorySyncConfigurationResponse(rsp *http.Response) (*GatewayGetDirectorySyncConfigurationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetDirectorySyncConfigurationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayDirectorySyncConfiguration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateDirectorySyncConfigurationResponse parses an HTTP response from a GatewayUpdateDirectorySyncConfigurationWithResponse call
+func ParseGatewayUpdateDirectorySyncConfigurationResponse(rsp *http.Response) (*GatewayUpdateDirectorySyncConfigurationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateDirectorySyncConfigurationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayDirectorySyncConfiguration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayBeginDirectorySyncSetupResponse parses an HTTP response from a GatewayBeginDirectorySyncSetupWithResponse call
+func ParseGatewayBeginDirectorySyncSetupResponse(rsp *http.Response) (*GatewayBeginDirectorySyncSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayBeginDirectorySyncSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayDirectorySyncConfiguration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCancelDirectorySyncSetupResponse parses an HTTP response from a GatewayCancelDirectorySyncSetupWithResponse call
+func ParseGatewayCancelDirectorySyncSetupResponse(rsp *http.Response) (*GatewayCancelDirectorySyncSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCancelDirectorySyncSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayDirectorySyncConfiguration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayResendDirectorySyncInvitationResponse parses an HTTP response from a GatewayResendDirectorySyncInvitationWithResponse call
+func ParseGatewayResendDirectorySyncInvitationResponse(rsp *http.Response) (*GatewayResendDirectorySyncInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayResendDirectorySyncInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayDirectorySyncConfiguration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListDpoJobsResponse2 parses an HTTP response from a GatewayListDpoJobsWithResponse call
 func ParseGatewayListDpoJobsResponse2(rsp *http.Response) (*GatewayListDpoJobsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40744,6 +57249,58 @@ func ParseGatewayGetDpoJobResponse(rsp *http.Response) (*GatewayGetDpoJobRespons
 	return response, nil
 }
 
+// ParseGatewayListTrainingJobCheckpoints2Response parses an HTTP response from a GatewayListTrainingJobCheckpoints2WithResponse call
+func ParseGatewayListTrainingJobCheckpoints2Response(rsp *http.Response) (*GatewayListTrainingJobCheckpoints2Response, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListTrainingJobCheckpoints2Response{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListTrainingJobCheckpointsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayPromoteTrainingJobCheckpoint2Response parses an HTTP response from a GatewayPromoteTrainingJobCheckpoint2WithResponse call
+func ParseGatewayPromoteTrainingJobCheckpoint2Response(rsp *http.Response) (*GatewayPromoteTrainingJobCheckpoint2Response, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayPromoteTrainingJobCheckpoint2Response{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayPromoteCheckpointResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayCancelDpoJobResponse parses an HTTP response from a GatewayCancelDpoJobWithResponse call
 func ParseGatewayCancelDpoJobResponse(rsp *http.Response) (*GatewayCancelDpoJobResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40812,6 +57369,32 @@ func ParseGatewayResumeDpoJobResponse(rsp *http.Response) (*GatewayResumeDpoJobR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayDpoJob
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayEstimateDpoJobCostResponse2 parses an HTTP response from a GatewayEstimateDpoJobCostWithResponse call
+func ParseGatewayEstimateDpoJobCostResponse2(rsp *http.Response) (*GatewayEstimateDpoJobCostResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayEstimateDpoJobCostResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayEstimateDpoJobCostResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -41654,6 +58237,448 @@ func ParseGatewayUpdateExternalKeyResponse(rsp *http.Response) (*GatewayUpdateEx
 	return response, nil
 }
 
+// ParseGatewayListGroupUsageLimitTiersResponse2 parses an HTTP response from a GatewayListGroupUsageLimitTiersWithResponse call
+func ParseGatewayListGroupUsageLimitTiersResponse2(rsp *http.Response) (*GatewayListGroupUsageLimitTiersResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListGroupUsageLimitTiersResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListGroupUsageLimitTiersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateGroupUsageLimitTierResponse parses an HTTP response from a GatewayCreateGroupUsageLimitTierWithResponse call
+func ParseGatewayCreateGroupUsageLimitTierResponse(rsp *http.Response) (*GatewayCreateGroupUsageLimitTierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateGroupUsageLimitTierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupUsageLimitTier
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteGroupUsageLimitTierResponse parses an HTTP response from a GatewayDeleteGroupUsageLimitTierWithResponse call
+func ParseGatewayDeleteGroupUsageLimitTierResponse(rsp *http.Response) (*GatewayDeleteGroupUsageLimitTierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteGroupUsageLimitTierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetGroupUsageLimitTierResponse parses an HTTP response from a GatewayGetGroupUsageLimitTierWithResponse call
+func ParseGatewayGetGroupUsageLimitTierResponse(rsp *http.Response) (*GatewayGetGroupUsageLimitTierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetGroupUsageLimitTierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupUsageLimitTier
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateGroupUsageLimitTierResponse parses an HTTP response from a GatewayUpdateGroupUsageLimitTierWithResponse call
+func ParseGatewayUpdateGroupUsageLimitTierResponse(rsp *http.Response) (*GatewayUpdateGroupUsageLimitTierResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateGroupUsageLimitTierResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupUsageLimitTier
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListGroupUsageLimitsResponse2 parses an HTTP response from a GatewayListGroupUsageLimitsWithResponse call
+func ParseGatewayListGroupUsageLimitsResponse2(rsp *http.Response) (*GatewayListGroupUsageLimitsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListGroupUsageLimitsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListGroupUsageLimitsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListGroupsResponse2 parses an HTTP response from a GatewayListGroupsWithResponse call
+func ParseGatewayListGroupsResponse2(rsp *http.Response) (*GatewayListGroupsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListGroupsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListGroupsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateGroupResponse parses an HTTP response from a GatewayCreateGroupWithResponse call
+func ParseGatewayCreateGroupResponse(rsp *http.Response) (*GatewayCreateGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteGroupResponse parses an HTTP response from a GatewayDeleteGroupWithResponse call
+func ParseGatewayDeleteGroupResponse(rsp *http.Response) (*GatewayDeleteGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetGroupResponse parses an HTTP response from a GatewayGetGroupWithResponse call
+func ParseGatewayGetGroupResponse(rsp *http.Response) (*GatewayGetGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateGroupResponse parses an HTTP response from a GatewayUpdateGroupWithResponse call
+func ParseGatewayUpdateGroupResponse(rsp *http.Response) (*GatewayUpdateGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListGroupMembersResponse2 parses an HTTP response from a GatewayListGroupMembersWithResponse call
+func ParseGatewayListGroupMembersResponse2(rsp *http.Response) (*GatewayListGroupMembersResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListGroupMembersResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListGroupMembersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateGroupMemberResponse parses an HTTP response from a GatewayCreateGroupMemberWithResponse call
+func ParseGatewayCreateGroupMemberResponse(rsp *http.Response) (*GatewayCreateGroupMemberResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateGroupMemberResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupMember
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteGroupMemberResponse parses an HTTP response from a GatewayDeleteGroupMemberWithResponse call
+func ParseGatewayDeleteGroupMemberResponse(rsp *http.Response) (*GatewayDeleteGroupMemberResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteGroupMemberResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetGroupMemberResponse parses an HTTP response from a GatewayGetGroupMemberWithResponse call
+func ParseGatewayGetGroupMemberResponse(rsp *http.Response) (*GatewayGetGroupMemberResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetGroupMemberResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupMember
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetGroupUsageLimitsResponse parses an HTTP response from a GatewayGetGroupUsageLimitsWithResponse call
+func ParseGatewayGetGroupUsageLimitsResponse(rsp *http.Response) (*GatewayGetGroupUsageLimitsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetGroupUsageLimitsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupUsageLimits
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateGroupUsageLimitsResponse parses an HTTP response from a GatewayUpdateGroupUsageLimitsWithResponse call
+func ParseGatewayUpdateGroupUsageLimitsResponse(rsp *http.Response) (*GatewayUpdateGroupUsageLimitsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateGroupUsageLimitsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGroupUsageLimits
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListIdentityProvidersResponse2 parses an HTTP response from a GatewayListIdentityProvidersWithResponse call
 func ParseGatewayListIdentityProvidersResponse2(rsp *http.Response) (*GatewayListIdentityProvidersResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -41774,6 +58799,32 @@ func ParseGatewayUpdateIdentityProviderResponse(rsp *http.Response) (*GatewayUpd
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayIdentityProvider
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListModelPricesResponse2 parses an HTTP response from a GatewayListModelPricesWithResponse call
+func ParseGatewayListModelPricesResponse2(rsp *http.Response) (*GatewayListModelPricesResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListModelPricesResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListModelPricesResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42226,6 +59277,240 @@ func ParseGatewayGetPricingPlanResponse(rsp *http.Response) (*GatewayGetPricingP
 	return response, nil
 }
 
+// ParseGatewayListProviderKeyBindingsResponse2 parses an HTTP response from a GatewayListProviderKeyBindingsWithResponse call
+func ParseGatewayListProviderKeyBindingsResponse2(rsp *http.Response) (*GatewayListProviderKeyBindingsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListProviderKeyBindingsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListProviderKeyBindingsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetProviderKeyBindingResponse parses an HTTP response from a GatewayGetProviderKeyBindingWithResponse call
+func ParseGatewayGetProviderKeyBindingResponse(rsp *http.Response) (*GatewayGetProviderKeyBindingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetProviderKeyBindingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayProviderKeyBinding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayBindProviderKeyResponse parses an HTTP response from a GatewayBindProviderKeyWithResponse call
+func ParseGatewayBindProviderKeyResponse(rsp *http.Response) (*GatewayBindProviderKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayBindProviderKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayProviderKeyBinding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUnbindProviderKeyResponse parses an HTTP response from a GatewayUnbindProviderKeyWithResponse call
+func ParseGatewayUnbindProviderKeyResponse(rsp *http.Response) (*GatewayUnbindProviderKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUnbindProviderKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayProviderKeyBinding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListProviderKeysResponse2 parses an HTTP response from a GatewayListProviderKeysWithResponse call
+func ParseGatewayListProviderKeysResponse2(rsp *http.Response) (*GatewayListProviderKeysResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListProviderKeysResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListProviderKeysResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteProviderKeyResponse parses an HTTP response from a GatewayDeleteProviderKeyWithResponse call
+func ParseGatewayDeleteProviderKeyResponse(rsp *http.Response) (*GatewayDeleteProviderKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteProviderKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetProviderKeyResponse parses an HTTP response from a GatewayGetProviderKeyWithResponse call
+func ParseGatewayGetProviderKeyResponse(rsp *http.Response) (*GatewayGetProviderKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetProviderKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayProviderKey
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUploadProviderKeyResponse parses an HTTP response from a GatewayUploadProviderKeyWithResponse call
+func ParseGatewayUploadProviderKeyResponse(rsp *http.Response) (*GatewayUploadProviderKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUploadProviderKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayProviderKey
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayVerifyFoundryWorkloadIdentityResponse2 parses an HTTP response from a GatewayVerifyFoundryWorkloadIdentityWithResponse call
+func ParseGatewayVerifyFoundryWorkloadIdentityResponse2(rsp *http.Response) (*GatewayVerifyFoundryWorkloadIdentityResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayVerifyFoundryWorkloadIdentityResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayVerifyFoundryWorkloadIdentityResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListQuotasResponse2 parses an HTTP response from a GatewayListQuotasWithResponse call
 func ParseGatewayListQuotasResponse2(rsp *http.Response) (*GatewayListQuotasResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -42590,6 +59875,370 @@ func ParseGatewayGetReservationResponse(rsp *http.Response) (*GatewayGetReservat
 	return response, nil
 }
 
+// ParseGatewayListReservedThroughputListPricesResponse2 parses an HTTP response from a GatewayListReservedThroughputListPricesWithResponse call
+func ParseGatewayListReservedThroughputListPricesResponse2(rsp *http.Response) (*GatewayListReservedThroughputListPricesResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListReservedThroughputListPricesResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListReservedThroughputListPricesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListAccountReservedThroughputMetricsResponse2 parses an HTTP response from a GatewayListAccountReservedThroughputMetricsWithResponse call
+func ParseGatewayListAccountReservedThroughputMetricsResponse2(rsp *http.Response) (*GatewayListAccountReservedThroughputMetricsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListAccountReservedThroughputMetricsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListAccountReservedThroughputMetricsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListRewardGuidedFineTuningJobsResponse2 parses an HTTP response from a GatewayListRewardGuidedFineTuningJobsWithResponse call
+func ParseGatewayListRewardGuidedFineTuningJobsResponse2(rsp *http.Response) (*GatewayListRewardGuidedFineTuningJobsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListRewardGuidedFineTuningJobsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListRewardGuidedFineTuningJobsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateRewardGuidedFineTuningJobResponse parses an HTTP response from a GatewayCreateRewardGuidedFineTuningJobWithResponse call
+func ParseGatewayCreateRewardGuidedFineTuningJobResponse(rsp *http.Response) (*GatewayCreateRewardGuidedFineTuningJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateRewardGuidedFineTuningJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayRewardGuidedFineTuningJob
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetRewardGuidedFineTuningJobResponse parses an HTTP response from a GatewayGetRewardGuidedFineTuningJobWithResponse call
+func ParseGatewayGetRewardGuidedFineTuningJobResponse(rsp *http.Response) (*GatewayGetRewardGuidedFineTuningJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetRewardGuidedFineTuningJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayRewardGuidedFineTuningJob
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCancelRewardGuidedFineTuningJobResponse parses an HTTP response from a GatewayCancelRewardGuidedFineTuningJobWithResponse call
+func ParseGatewayCancelRewardGuidedFineTuningJobResponse(rsp *http.Response) (*GatewayCancelRewardGuidedFineTuningJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCancelRewardGuidedFineTuningJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListRewardModelTrainingJobsResponse2 parses an HTTP response from a GatewayListRewardModelTrainingJobsWithResponse call
+func ParseGatewayListRewardModelTrainingJobsResponse2(rsp *http.Response) (*GatewayListRewardModelTrainingJobsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListRewardModelTrainingJobsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListRewardModelTrainingJobsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateRewardModelTrainingJobResponse parses an HTTP response from a GatewayCreateRewardModelTrainingJobWithResponse call
+func ParseGatewayCreateRewardModelTrainingJobResponse(rsp *http.Response) (*GatewayCreateRewardModelTrainingJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateRewardModelTrainingJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayRewardModelTrainingJob
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetRewardModelTrainingJobResponse parses an HTTP response from a GatewayGetRewardModelTrainingJobWithResponse call
+func ParseGatewayGetRewardModelTrainingJobResponse(rsp *http.Response) (*GatewayGetRewardModelTrainingJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetRewardModelTrainingJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayRewardModelTrainingJob
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCancelRewardModelTrainingJobResponse parses an HTTP response from a GatewayCancelRewardModelTrainingJobWithResponse call
+func ParseGatewayCancelRewardModelTrainingJobResponse(rsp *http.Response) (*GatewayCancelRewardModelTrainingJobResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCancelRewardModelTrainingJobResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListRewardsResponse2 parses an HTTP response from a GatewayListRewardsWithResponse call
+func ParseGatewayListRewardsResponse2(rsp *http.Response) (*GatewayListRewardsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListRewardsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListRewardsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateRewardResponse parses an HTTP response from a GatewayCreateRewardWithResponse call
+func ParseGatewayCreateRewardResponse(rsp *http.Response) (*GatewayCreateRewardResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateRewardResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayReward
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteRewardResponse parses an HTTP response from a GatewayDeleteRewardWithResponse call
+func ParseGatewayDeleteRewardResponse(rsp *http.Response) (*GatewayDeleteRewardResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteRewardResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetRewardResponse parses an HTTP response from a GatewayGetRewardWithResponse call
+func ParseGatewayGetRewardResponse(rsp *http.Response) (*GatewayGetRewardResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetRewardResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayReward
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListRlorTrainerJobsResponse2 parses an HTTP response from a GatewayListRlorTrainerJobsWithResponse call
 func ParseGatewayListRlorTrainerJobsResponse2(rsp *http.Response) (*GatewayListRlorTrainerJobsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -42720,6 +60369,32 @@ func ParseGatewayListRlorTrainerJobCheckpointsResponse2(rsp *http.Response) (*Ga
 	return response, nil
 }
 
+// ParseGatewayDeleteCheckpointResponse parses an HTTP response from a GatewayDeleteCheckpointWithResponse call
+func ParseGatewayDeleteCheckpointResponse(rsp *http.Response) (*GatewayDeleteCheckpointResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteCheckpointResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewaySyncRlorTrainerJobCheckpointResponse2 parses an HTTP response from a GatewaySyncRlorTrainerJobCheckpointWithResponse call
 func ParseGatewaySyncRlorTrainerJobCheckpointResponse2(rsp *http.Response) (*GatewaySyncRlorTrainerJobCheckpointResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -42788,6 +60463,58 @@ func ParseGatewayCancelRlorTrainerJobResponse(rsp *http.Response) (*GatewayCance
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetRlorTrainerJobMetricsFileEndpointResponse2 parses an HTTP response from a GatewayGetRlorTrainerJobMetricsFileEndpointWithResponse call
+func ParseGatewayGetRlorTrainerJobMetricsFileEndpointResponse2(rsp *http.Response) (*GatewayGetRlorTrainerJobMetricsFileEndpointResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetRlorTrainerJobMetricsFileEndpointResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayGetRlorTrainerJobMetricsFileEndpointResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayLogRlorTrainerJobMetricsResponse2 parses an HTTP response from a GatewayLogRlorTrainerJobMetricsWithResponse call
+func ParseGatewayLogRlorTrainerJobMetricsResponse2(rsp *http.Response) (*GatewayLogRlorTrainerJobMetricsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayLogRlorTrainerJobMetricsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayLogRlorTrainerJobMetricsResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43084,6 +60811,32 @@ func ParseGatewayUpdateSecretResponse(rsp *http.Response) (*GatewayUpdateSecretR
 	return response, nil
 }
 
+// ParseGatewayListAccountServerlessMetricsResponse2 parses an HTTP response from a GatewayListAccountServerlessMetricsWithResponse call
+func ParseGatewayListAccountServerlessMetricsResponse2(rsp *http.Response) (*GatewayListAccountServerlessMetricsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListAccountServerlessMetricsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListAccountServerlessMetricsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListServerlessModelsResponse2 parses an HTTP response from a GatewayListServerlessModelsWithResponse call
 func ParseGatewayListServerlessModelsResponse2(rsp *http.Response) (*GatewayListServerlessModelsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -43266,6 +61019,58 @@ func ParseGatewayGetSupervisedFineTuningJobResponse(rsp *http.Response) (*Gatewa
 	return response, nil
 }
 
+// ParseGatewayListTrainingJobCheckpointsResponse2 parses an HTTP response from a GatewayListTrainingJobCheckpointsWithResponse call
+func ParseGatewayListTrainingJobCheckpointsResponse2(rsp *http.Response) (*GatewayListTrainingJobCheckpointsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListTrainingJobCheckpointsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListTrainingJobCheckpointsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayPromoteTrainingJobCheckpointResponse parses an HTTP response from a GatewayPromoteTrainingJobCheckpointWithResponse call
+func ParseGatewayPromoteTrainingJobCheckpointResponse(rsp *http.Response) (*GatewayPromoteTrainingJobCheckpointResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayPromoteTrainingJobCheckpointResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayPromoteCheckpointResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayCancelSupervisedFineTuningJobResponse parses an HTTP response from a GatewayCancelSupervisedFineTuningJobWithResponse call
 func ParseGatewayCancelSupervisedFineTuningJobResponse(rsp *http.Response) (*GatewayCancelSupervisedFineTuningJobResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -43344,22 +61149,22 @@ func ParseGatewayEstimateSupervisedFineTuningJobCostResponse2(rsp *http.Response
 	return response, nil
 }
 
-// ParseGatewayListTrailsResponse2 parses an HTTP response from a GatewayListTrailsWithResponse call
-func ParseGatewayListTrailsResponse2(rsp *http.Response) (*GatewayListTrailsResponse2, error) {
+// ParseGatewayListThirdPartyModelsResponse2 parses an HTTP response from a GatewayListThirdPartyModelsWithResponse call
+func ParseGatewayListThirdPartyModelsResponse2(rsp *http.Response) (*GatewayListThirdPartyModelsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GatewayListTrailsResponse2{
+	response := &GatewayListThirdPartyModelsResponse2{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayListTrailsResponse
+		var dest GatewayListThirdPartyModelsResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43370,22 +61175,22 @@ func ParseGatewayListTrailsResponse2(rsp *http.Response) (*GatewayListTrailsResp
 	return response, nil
 }
 
-// ParseGatewayCreateTrailResponse parses an HTTP response from a GatewayCreateTrailWithResponse call
-func ParseGatewayCreateTrailResponse(rsp *http.Response) (*GatewayCreateTrailResponse, error) {
+// ParseGatewayGetThirdPartyModelResponse parses an HTTP response from a GatewayGetThirdPartyModelWithResponse call
+func ParseGatewayGetThirdPartyModelResponse(rsp *http.Response) (*GatewayGetThirdPartyModelResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GatewayCreateTrailResponse{
+	response := &GatewayGetThirdPartyModelResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayTrail
+		var dest GatewayThirdPartyModel
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43396,15 +61201,223 @@ func ParseGatewayCreateTrailResponse(rsp *http.Response) (*GatewayCreateTrailRes
 	return response, nil
 }
 
-// ParseGatewayDeleteTrailResponse parses an HTTP response from a GatewayDeleteTrailWithResponse call
-func ParseGatewayDeleteTrailResponse(rsp *http.Response) (*GatewayDeleteTrailResponse, error) {
+// ParseGatewayListThroughputReservationContractsResponse2 parses an HTTP response from a GatewayListThroughputReservationContractsWithResponse call
+func ParseGatewayListThroughputReservationContractsResponse2(rsp *http.Response) (*GatewayListThroughputReservationContractsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GatewayDeleteTrailResponse{
+	response := &GatewayListThroughputReservationContractsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListThroughputReservationContractsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListThroughputReservationRequestsResponse2 parses an HTTP response from a GatewayListThroughputReservationRequestsWithResponse call
+func ParseGatewayListThroughputReservationRequestsResponse2(rsp *http.Response) (*GatewayListThroughputReservationRequestsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListThroughputReservationRequestsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListThroughputReservationRequestsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateThroughputReservationRequestResponse parses an HTTP response from a GatewayCreateThroughputReservationRequestWithResponse call
+func ParseGatewayCreateThroughputReservationRequestResponse(rsp *http.Response) (*GatewayCreateThroughputReservationRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateThroughputReservationRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayThroughputReservationRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetThroughputReservationRequestResponse parses an HTTP response from a GatewayGetThroughputReservationRequestWithResponse call
+func ParseGatewayGetThroughputReservationRequestResponse(rsp *http.Response) (*GatewayGetThroughputReservationRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetThroughputReservationRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayThroughputReservationRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCancelThroughputReservationRequestResponse parses an HTTP response from a GatewayCancelThroughputReservationRequestWithResponse call
+func ParseGatewayCancelThroughputReservationRequestResponse(rsp *http.Response) (*GatewayCancelThroughputReservationRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCancelThroughputReservationRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayThroughputReservationRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListThroughputReservationLorasResponse2 parses an HTTP response from a GatewayListThroughputReservationLorasWithResponse call
+func ParseGatewayListThroughputReservationLorasResponse2(rsp *http.Response) (*GatewayListThroughputReservationLorasResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListThroughputReservationLorasResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListThroughputReservationLorasResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListDedicatedThroughputReservationPerformanceMetricsResponse2 parses an HTTP response from a GatewayListDedicatedThroughputReservationPerformanceMetricsWithResponse call
+func ParseGatewayListDedicatedThroughputReservationPerformanceMetricsResponse2(rsp *http.Response) (*GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListDedicatedThroughputReservationPerformanceMetricsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListDedicatedThroughputReservationPerformanceMetricsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayLoadThroughputReservationLoraResponse parses an HTTP response from a GatewayLoadThroughputReservationLoraWithResponse call
+func ParseGatewayLoadThroughputReservationLoraResponse(rsp *http.Response) (*GatewayLoadThroughputReservationLoraResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayLoadThroughputReservationLoraResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayThroughputReservationLora
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUnloadThroughputReservationLoraResponse parses an HTTP response from a GatewayUnloadThroughputReservationLoraWithResponse call
+func ParseGatewayUnloadThroughputReservationLoraResponse(rsp *http.Response) (*GatewayUnloadThroughputReservationLoraResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUnloadThroughputReservationLoraResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -43422,74 +61435,22 @@ func ParseGatewayDeleteTrailResponse(rsp *http.Response) (*GatewayDeleteTrailRes
 	return response, nil
 }
 
-// ParseGatewayGetTrailResponse parses an HTTP response from a GatewayGetTrailWithResponse call
-func ParseGatewayGetTrailResponse(rsp *http.Response) (*GatewayGetTrailResponse, error) {
+// ParseGatewayListAccountTokenUsageResponse2 parses an HTTP response from a GatewayListAccountTokenUsageWithResponse call
+func ParseGatewayListAccountTokenUsageResponse2(rsp *http.Response) (*GatewayListAccountTokenUsageResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GatewayGetTrailResponse{
+	response := &GatewayListAccountTokenUsageResponse2{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayTrail
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGatewayUpdateTrailResponse parses an HTTP response from a GatewayUpdateTrailWithResponse call
-func ParseGatewayUpdateTrailResponse(rsp *http.Response) (*GatewayUpdateTrailResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GatewayUpdateTrailResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayTrail
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGatewayGetTrailMetricsResponse parses an HTTP response from a GatewayGetTrailMetricsWithResponse call
-func ParseGatewayGetTrailMetricsResponse(rsp *http.Response) (*GatewayGetTrailMetricsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GatewayGetTrailMetricsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayTrailMetrics
+		var dest GatewayListAccountTokenUsageResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43568,6 +61529,32 @@ func ParseGatewayGetTrainingRunResponse(rsp *http.Response) (*GatewayGetTraining
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest GatewayTrainingRun
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteCheckpoint2Response parses an HTTP response from a GatewayDeleteCheckpoint2WithResponse call
+func ParseGatewayDeleteCheckpoint2Response(rsp *http.Response) (*GatewayDeleteCheckpoint2Response, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteCheckpoint2Response{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44306,6 +62293,188 @@ func ParseGatewayUpdateAccountUsageLimitsResponse(rsp *http.Response) (*GatewayU
 	return response, nil
 }
 
+// ParseGatewayQueryUsageSavingsResponse parses an HTTP response from a GatewayQueryUsageSavingsWithResponse call
+func ParseGatewayQueryUsageSavingsResponse(rsp *http.Response) (*GatewayQueryUsageSavingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayQueryUsageSavingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest V1QueryUsageSavingsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayListUserInvitationsResponse2 parses an HTTP response from a GatewayListUserInvitationsWithResponse call
+func ParseGatewayListUserInvitationsResponse2(rsp *http.Response) (*GatewayListUserInvitationsResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayListUserInvitationsResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayListUserInvitationsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayCreateUserInvitationResponse parses an HTTP response from a GatewayCreateUserInvitationWithResponse call
+func ParseGatewayCreateUserInvitationResponse(rsp *http.Response) (*GatewayCreateUserInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayCreateUserInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayUserInvitation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeleteUserInvitationResponse parses an HTTP response from a GatewayDeleteUserInvitationWithResponse call
+func ParseGatewayDeleteUserInvitationResponse(rsp *http.Response) (*GatewayDeleteUserInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeleteUserInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetUserInvitationResponse parses an HTTP response from a GatewayGetUserInvitationWithResponse call
+func ParseGatewayGetUserInvitationResponse(rsp *http.Response) (*GatewayGetUserInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetUserInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayUserInvitation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayAcceptUserInvitationResponse parses an HTTP response from a GatewayAcceptUserInvitationWithResponse call
+func ParseGatewayAcceptUserInvitationResponse(rsp *http.Response) (*GatewayAcceptUserInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayAcceptUserInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayUser
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayDeclineUserInvitationResponse parses an HTTP response from a GatewayDeclineUserInvitationWithResponse call
+func ParseGatewayDeclineUserInvitationResponse(rsp *http.Response) (*GatewayDeclineUserInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayDeclineUserInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayListUserUsageLimitsResponse2 parses an HTTP response from a GatewayListUserUsageLimitsWithResponse call
 func ParseGatewayListUserUsageLimitsResponse2(rsp *http.Response) (*GatewayListUserUsageLimitsResponse2, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -44514,6 +62683,84 @@ func ParseGatewayDeleteApiKeyResponse(rsp *http.Response) (*GatewayDeleteApiKeyR
 	return response, nil
 }
 
+// ParseGatewayGetUserSettingsResponse parses an HTTP response from a GatewayGetUserSettingsWithResponse call
+func ParseGatewayGetUserSettingsResponse(rsp *http.Response) (*GatewayGetUserSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetUserSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayUserSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayUpdateUserSettingsResponse parses an HTTP response from a GatewayUpdateUserSettingsWithResponse call
+func ParseGatewayUpdateUserSettingsResponse(rsp *http.Response) (*GatewayUpdateUserSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayUpdateUserSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayUserSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewaySendTestUsageReportResponse2 parses an HTTP response from a GatewaySendTestUsageReportWithResponse call
+func ParseGatewaySendTestUsageReportResponse2(rsp *http.Response) (*GatewaySendTestUsageReportResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewaySendTestUsageReportResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewaySendTestUsageReportResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayGetUserUsageLimitsResponse parses an HTTP response from a GatewayGetUserUsageLimitsWithResponse call
 func ParseGatewayGetUserUsageLimitsResponse(rsp *http.Response) (*GatewayGetUserUsageLimitsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -44566,6 +62813,32 @@ func ParseGatewayUpdateUserUsageLimitsResponse(rsp *http.Response) (*GatewayUpda
 	return response, nil
 }
 
+// ParseGatewayQueryUsageCostReportResponse2 parses an HTTP response from a GatewayQueryUsageCostReportWithResponse call
+func ParseGatewayQueryUsageCostReportResponse2(rsp *http.Response) (*GatewayQueryUsageCostReportResponse2, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayQueryUsageCostReportResponse2{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayQueryUsageCostReportResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGatewayTestEvaluationResponse parses an HTTP response from a GatewayTestEvaluationWithResponse call
 func ParseGatewayTestEvaluationResponse(rsp *http.Response) (*GatewayTestEvaluationResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -44592,22 +62865,178 @@ func ParseGatewayTestEvaluationResponse(rsp *http.Response) (*GatewayTestEvaluat
 	return response, nil
 }
 
-// ParseGatewayRefreshSessionTokenResponse2 parses an HTTP response from a GatewayRefreshSessionTokenWithResponse call
-func ParseGatewayRefreshSessionTokenResponse2(rsp *http.Response) (*GatewayRefreshSessionTokenResponse2, error) {
+// ParseGatewayRevokeCurrentIDTokenResponse parses an HTTP response from a GatewayRevokeCurrentIDTokenWithResponse call
+func ParseGatewayRevokeCurrentIDTokenResponse(rsp *http.Response) (*GatewayRevokeCurrentIDTokenResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GatewayRefreshSessionTokenResponse2{
+	response := &GatewayRevokeCurrentIDTokenResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GatewayRefreshSessionTokenResponse
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayLookupAzurePtuLimitResponse parses an HTTP response from a GatewayLookupAzurePtuLimitWithResponse call
+func ParseGatewayLookupAzurePtuLimitResponse(rsp *http.Response) (*GatewayLookupAzurePtuLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayLookupAzurePtuLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayAzurePtuLimit
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayRevokeAzurePtuLimitResponse parses an HTTP response from a GatewayRevokeAzurePtuLimitWithResponse call
+func ParseGatewayRevokeAzurePtuLimitResponse(rsp *http.Response) (*GatewayRevokeAzurePtuLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayRevokeAzurePtuLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewaySetAzurePtuLimitResponse parses an HTTP response from a GatewaySetAzurePtuLimitWithResponse call
+func ParseGatewaySetAzurePtuLimitResponse(rsp *http.Response) (*GatewaySetAzurePtuLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewaySetAzurePtuLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayAzurePtuLimit
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayLookupAzureTpmLimitResponse parses an HTTP response from a GatewayLookupAzureTpmLimitWithResponse call
+func ParseGatewayLookupAzureTpmLimitResponse(rsp *http.Response) (*GatewayLookupAzureTpmLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayLookupAzureTpmLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayAzureTpmLimit
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayRevokeAzureTpmLimitResponse parses an HTTP response from a GatewayRevokeAzureTpmLimitWithResponse call
+func ParseGatewayRevokeAzureTpmLimitResponse(rsp *http.Response) (*GatewayRevokeAzureTpmLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayRevokeAzureTpmLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewaySetAzureTpmLimitResponse parses an HTTP response from a GatewaySetAzureTpmLimitWithResponse call
+func ParseGatewaySetAzureTpmLimitResponse(rsp *http.Response) (*GatewaySetAzureTpmLimitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewaySetAzureTpmLimitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayAzureTpmLimit
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44890,6 +63319,110 @@ func ParseGatewayValidateModelConfigResponse(rsp *http.Response) (*GatewayValida
 	}
 
 	response := &GatewayValidateModelConfigResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayGetWaitRoomSessionResponse parses an HTTP response from a GatewayGetWaitRoomSessionWithResponse call
+func ParseGatewayGetWaitRoomSessionResponse(rsp *http.Response) (*GatewayGetWaitRoomSessionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayGetWaitRoomSessionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayWaitRoomSession
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayHeartbeatWaitRoomSessionResponse parses an HTTP response from a GatewayHeartbeatWaitRoomSessionWithResponse call
+func ParseGatewayHeartbeatWaitRoomSessionResponse(rsp *http.Response) (*GatewayHeartbeatWaitRoomSessionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayHeartbeatWaitRoomSessionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayWaitRoomSession
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayJoinWaitRoomResponse parses an HTTP response from a GatewayJoinWaitRoomWithResponse call
+func ParseGatewayJoinWaitRoomResponse(rsp *http.Response) (*GatewayJoinWaitRoomResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayJoinWaitRoomResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GatewayWaitRoomSession
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGatewayLeaveWaitRoomResponse parses an HTTP response from a GatewayLeaveWaitRoomWithResponse call
+func ParseGatewayLeaveWaitRoomResponse(rsp *http.Response) (*GatewayLeaveWaitRoomResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GatewayLeaveWaitRoomResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

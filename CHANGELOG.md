@@ -2,6 +2,18 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.3.0, 2026-12-03
+
+- Regenerated from Fireworks spec version 10.90.0. Only `client.gen.go` and `types.gen.go` changed.
+- Removed the trail endpoints: `GatewayListTrails`, `GatewayGetTrail`, `GatewayGetTrailMetrics`, `GatewayCreateTrail`, `GatewayUpdateTrail` and `GatewayDeleteTrail`, with their `WithResponse` variants, `New...Request` builders, `Parse...Response` functions and the types `GatewayTrail` and `GatewayTrailMetrics`.
+- Removed `GatewayRefreshSessionToken` with its `WithBody` and `WithResponse` variants, `GatewayRefreshSessionTokenRequest` and related types.
+- Removed the types `AccountRateLimitMetric`, `ModelKind` and `QueryUsageCostsRequestDimension` with their constants. Usage cost queries now use `GatewayQueryUsageCostsRequestDimension`.
+- Removed the regions `GatewayRegionEUICELAND1`, `GatewayRegionUSGEORGIA3` and `GatewayRegionUSOHIO1`.
+- Removed the fields `GatewayModel.Tunable`, `GatewayModel.SupervisedFullParameterTunable`, `GatewayModel.RlFullParameterTunable`, `GatewayRlorTrainerJob.DirectRouteHandle`, `GatewaySupervisedFineTuningJob.Nodes`, `GatewayTransformed.Filter` and `ExpireTime` on `GatewayUpdateDeploymentJSONBody`.
+- Changed field types: `GatewayOidcConfig.ClientSecret` is now `*string`, and `GatewayGatewayQueryUsageCostsBody` now uses required `StartTime`, `EndTime`, `Scope` and `GroupBy` values instead of pointers, so it is no longer comparable.
+- Added endpoints on `Client` and `ClientWithResponses` for user invitations, groups and group members, group usage limit tiers, directory sync setup, provider key binding, deployment tags, checkpoint deletion, throughput reservation requests, PTU deployment capacity checks, DPO job cost estimates, rewards, reward guided fine tuning jobs and reward model training jobs, for example `GatewayCreateGroup`, `GatewayBindProviderKey`, `GatewayCreateReward` and `GatewayCheckPTUDeploymentCapacity`.
+- Added matching request builders, parsers, parameter types and response types for the new endpoints.
+
 ## v0.2.3, 2026-11-25
 
 - Added the `service_tier` option to Anthropic message requests: the `AnthropicCreateMessageParams.ServiceTier` field with the new type `AnthropicCreateMessageParamsServiceTier` and the constants `AnthropicCreateMessageParamsServiceTierAuto`, `AnthropicCreateMessageParamsServiceTierPriority`, `AnthropicCreateMessageParamsServiceTierSpot` and `AnthropicCreateMessageParamsServiceTierStandardOnly`.

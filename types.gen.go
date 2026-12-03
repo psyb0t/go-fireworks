@@ -31,30 +31,24 @@ func (e AccountAccountType) Valid() bool {
 	}
 }
 
-// Defines values for AccountRateLimitMetric.
+// Defines values for AccountAccountVerification.
 const (
-	AccountRateLimitMetricMETRICUNSPECIFIED         AccountRateLimitMetric = "METRIC_UNSPECIFIED"
-	AccountRateLimitMetricTOKENSCACHEADJUSTEDPROMPT AccountRateLimitMetric = "TOKENS_CACHE_ADJUSTED_PROMPT"
-	AccountRateLimitMetricTOKENSCACHEDPROMPT        AccountRateLimitMetric = "TOKENS_CACHED_PROMPT"
-	AccountRateLimitMetricTOKENSGENERATED           AccountRateLimitMetric = "TOKENS_GENERATED"
-	AccountRateLimitMetricTOKENSPROMPT              AccountRateLimitMetric = "TOKENS_PROMPT"
-	AccountRateLimitMetricTOKENSUNCACHEDPROMPT      AccountRateLimitMetric = "TOKENS_UNCACHED_PROMPT"
+	AccountAccountVerificationBANKACCOUNTVERIFIED            AccountAccountVerification = "BANK_ACCOUNT_VERIFIED"
+	AccountAccountVerificationCARD3DSVERIFIED                AccountAccountVerification = "CARD_3DS_VERIFIED"
+	AccountAccountVerificationNOTVERIFIED                    AccountAccountVerification = "NOT_VERIFIED"
+	AccountAccountVerificationPAYMENTVERIFICATIONUNSPECIFIED AccountAccountVerification = "PAYMENT_VERIFICATION_UNSPECIFIED"
 )
 
-// Valid indicates whether the value is a known member of the AccountRateLimitMetric enum.
-func (e AccountRateLimitMetric) Valid() bool {
+// Valid indicates whether the value is a known member of the AccountAccountVerification enum.
+func (e AccountAccountVerification) Valid() bool {
 	switch e {
-	case AccountRateLimitMetricMETRICUNSPECIFIED:
+	case AccountAccountVerificationBANKACCOUNTVERIFIED:
 		return true
-	case AccountRateLimitMetricTOKENSCACHEADJUSTEDPROMPT:
+	case AccountAccountVerificationCARD3DSVERIFIED:
 		return true
-	case AccountRateLimitMetricTOKENSCACHEDPROMPT:
+	case AccountAccountVerificationNOTVERIFIED:
 		return true
-	case AccountRateLimitMetricTOKENSGENERATED:
-		return true
-	case AccountRateLimitMetricTOKENSPROMPT:
-		return true
-	case AccountRateLimitMetricTOKENSUNCACHEDPROMPT:
+	case AccountAccountVerificationPAYMENTVERIFICATIONUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -1084,6 +1078,27 @@ func (e BaseModelDetailsCheckpointFormat) Valid() bool {
 	}
 }
 
+// Defines values for BatchInferenceJobInferenceEndpoint.
+const (
+	BatchInferenceJobInferenceEndpointCHATCOMPLETIONS              BatchInferenceJobInferenceEndpoint = "CHAT_COMPLETIONS"
+	BatchInferenceJobInferenceEndpointEMBEDDINGS                   BatchInferenceJobInferenceEndpoint = "EMBEDDINGS"
+	BatchInferenceJobInferenceEndpointINFERENCEENDPOINTUNSPECIFIED BatchInferenceJobInferenceEndpoint = "INFERENCE_ENDPOINT_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the BatchInferenceJobInferenceEndpoint enum.
+func (e BatchInferenceJobInferenceEndpoint) Valid() bool {
+	switch e {
+	case BatchInferenceJobInferenceEndpointCHATCOMPLETIONS:
+		return true
+	case BatchInferenceJobInferenceEndpointEMBEDDINGS:
+		return true
+	case BatchInferenceJobInferenceEndpointINFERENCEENDPOINTUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ChatCompletionRequestContextLengthExceededBehavior.
 const (
 	ChatCompletionRequestContextLengthExceededBehaviorError    ChatCompletionRequestContextLengthExceededBehavior = "error"
@@ -1638,6 +1653,7 @@ func (e DeploymentShapePresetType) Valid() bool {
 
 // Defines values for DeploymentShapeVersionCapability.
 const (
+	DeploymentShapeVersionCapabilityBATCHINFERENCE        DeploymentShapeVersionCapability = "BATCH_INFERENCE"
 	DeploymentShapeVersionCapabilityCAPABILITYUNSPECIFIED DeploymentShapeVersionCapability = "CAPABILITY_UNSPECIFIED"
 	DeploymentShapeVersionCapabilityMULTILORA             DeploymentShapeVersionCapability = "MULTI_LORA"
 )
@@ -1645,6 +1661,8 @@ const (
 // Valid indicates whether the value is a known member of the DeploymentShapeVersionCapability enum.
 func (e DeploymentShapeVersionCapability) Valid() bool {
 	switch e {
+	case DeploymentShapeVersionCapabilityBATCHINFERENCE:
+		return true
 	case DeploymentShapeVersionCapabilityCAPABILITYUNSPECIFIED:
 		return true
 	case DeploymentShapeVersionCapabilityMULTILORA:
@@ -1714,51 +1732,6 @@ func (e FunctionSelectionType) Valid() bool {
 	}
 }
 
-// Defines values for ModelKind.
-const (
-	ModelKindCUSTOMMODEL      ModelKind = "CUSTOM_MODEL"
-	ModelKindDRAFTADDON       ModelKind = "DRAFT_ADDON"
-	ModelKindEMBEDDINGMODEL   ModelKind = "EMBEDDING_MODEL"
-	ModelKindFLUMINAADDON     ModelKind = "FLUMINA_ADDON"
-	ModelKindFLUMINABASEMODEL ModelKind = "FLUMINA_BASE_MODEL"
-	ModelKindHFBASEMODEL      ModelKind = "HF_BASE_MODEL"
-	ModelKindHFPEFTADDON      ModelKind = "HF_PEFT_ADDON"
-	ModelKindHFTEFTADDON      ModelKind = "HF_TEFT_ADDON"
-	ModelKindKINDUNSPECIFIED  ModelKind = "KIND_UNSPECIFIED"
-	ModelKindLIVEMERGE        ModelKind = "LIVE_MERGE"
-	ModelKindSNAPSHOTMODEL    ModelKind = "SNAPSHOT_MODEL"
-)
-
-// Valid indicates whether the value is a known member of the ModelKind enum.
-func (e ModelKind) Valid() bool {
-	switch e {
-	case ModelKindCUSTOMMODEL:
-		return true
-	case ModelKindDRAFTADDON:
-		return true
-	case ModelKindEMBEDDINGMODEL:
-		return true
-	case ModelKindFLUMINAADDON:
-		return true
-	case ModelKindFLUMINABASEMODEL:
-		return true
-	case ModelKindHFBASEMODEL:
-		return true
-	case ModelKindHFPEFTADDON:
-		return true
-	case ModelKindHFTEFTADDON:
-		return true
-	case ModelKindKINDUNSPECIFIED:
-		return true
-	case ModelKindLIVEMERGE:
-		return true
-	case ModelKindSNAPSHOTMODEL:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for ModelSnapshotType.
 const (
 	ModelSnapshotTypeFULLSNAPSHOT        ModelSnapshotType = "FULL_SNAPSHOT"
@@ -1813,30 +1786,18 @@ func (e PricingPlanBillingType) Valid() bool {
 	}
 }
 
-// Defines values for QueryUsageCostsRequestDimension.
+// Defines values for ProcessingScopeZone.
 const (
-	QueryUsageCostsRequestDimensionAPIKEY               QueryUsageCostsRequestDimension = "API_KEY"
-	QueryUsageCostsRequestDimensionDAY                  QueryUsageCostsRequestDimension = "DAY"
-	QueryUsageCostsRequestDimensionDIMENSIONUNSPECIFIED QueryUsageCostsRequestDimension = "DIMENSION_UNSPECIFIED"
-	QueryUsageCostsRequestDimensionHOUR                 QueryUsageCostsRequestDimension = "HOUR"
-	QueryUsageCostsRequestDimensionMODEL                QueryUsageCostsRequestDimension = "MODEL"
-	QueryUsageCostsRequestDimensionUSER                 QueryUsageCostsRequestDimension = "USER"
+	ProcessingScopeZoneUS              ProcessingScopeZone = "US"
+	ProcessingScopeZoneZONEUNSPECIFIED ProcessingScopeZone = "ZONE_UNSPECIFIED"
 )
 
-// Valid indicates whether the value is a known member of the QueryUsageCostsRequestDimension enum.
-func (e QueryUsageCostsRequestDimension) Valid() bool {
+// Valid indicates whether the value is a known member of the ProcessingScopeZone enum.
+func (e ProcessingScopeZone) Valid() bool {
 	switch e {
-	case QueryUsageCostsRequestDimensionAPIKEY:
+	case ProcessingScopeZoneUS:
 		return true
-	case QueryUsageCostsRequestDimensionDAY:
-		return true
-	case QueryUsageCostsRequestDimensionDIMENSIONUNSPECIFIED:
-		return true
-	case QueryUsageCostsRequestDimensionHOUR:
-		return true
-	case QueryUsageCostsRequestDimensionMODEL:
-		return true
-	case QueryUsageCostsRequestDimensionUSER:
+	case ProcessingScopeZoneZONEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -2032,6 +1993,99 @@ func (e ThinkingConfigEnabledType) Valid() bool {
 	}
 }
 
+// Defines values for ThroughputReservationRebalancePolicy.
+const (
+	ThroughputReservationRebalancePolicyREBALANCEPOLICYON          ThroughputReservationRebalancePolicy = "REBALANCE_POLICY_ON"
+	ThroughputReservationRebalancePolicyREBALANCEPOLICYSHADOW      ThroughputReservationRebalancePolicy = "REBALANCE_POLICY_SHADOW"
+	ThroughputReservationRebalancePolicyREBALANCEPOLICYUNSPECIFIED ThroughputReservationRebalancePolicy = "REBALANCE_POLICY_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the ThroughputReservationRebalancePolicy enum.
+func (e ThroughputReservationRebalancePolicy) Valid() bool {
+	switch e {
+	case ThroughputReservationRebalancePolicyREBALANCEPOLICYON:
+		return true
+	case ThroughputReservationRebalancePolicyREBALANCEPOLICYSHADOW:
+		return true
+	case ThroughputReservationRebalancePolicyREBALANCEPOLICYUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThroughputReservationRequestFulfillmentState.
+const (
+	ThroughputReservationRequestFulfillmentStateFULFILLED                   ThroughputReservationRequestFulfillmentState = "FULFILLED"
+	ThroughputReservationRequestFulfillmentStateFULFILLMENTSTATEUNSPECIFIED ThroughputReservationRequestFulfillmentState = "FULFILLMENT_STATE_UNSPECIFIED"
+	ThroughputReservationRequestFulfillmentStateNOTFULFILLED                ThroughputReservationRequestFulfillmentState = "NOT_FULFILLED"
+	ThroughputReservationRequestFulfillmentStatePROVISIONING                ThroughputReservationRequestFulfillmentState = "PROVISIONING"
+	ThroughputReservationRequestFulfillmentStateSCHEDULED                   ThroughputReservationRequestFulfillmentState = "SCHEDULED"
+)
+
+// Valid indicates whether the value is a known member of the ThroughputReservationRequestFulfillmentState enum.
+func (e ThroughputReservationRequestFulfillmentState) Valid() bool {
+	switch e {
+	case ThroughputReservationRequestFulfillmentStateFULFILLED:
+		return true
+	case ThroughputReservationRequestFulfillmentStateFULFILLMENTSTATEUNSPECIFIED:
+		return true
+	case ThroughputReservationRequestFulfillmentStateNOTFULFILLED:
+		return true
+	case ThroughputReservationRequestFulfillmentStatePROVISIONING:
+		return true
+	case ThroughputReservationRequestFulfillmentStateSCHEDULED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ThroughputReservationRequestRequestSource.
+const (
+	ThroughputReservationRequestRequestSourceREQUESTSOURCEAUTOREBALANCE ThroughputReservationRequestRequestSource = "REQUEST_SOURCE_AUTO_REBALANCE"
+	ThroughputReservationRequestRequestSourceREQUESTSOURCEUNSPECIFIED   ThroughputReservationRequestRequestSource = "REQUEST_SOURCE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the ThroughputReservationRequestRequestSource enum.
+func (e ThroughputReservationRequestRequestSource) Valid() bool {
+	switch e {
+	case ThroughputReservationRequestRequestSourceREQUESTSOURCEAUTOREBALANCE:
+		return true
+	case ThroughputReservationRequestRequestSourceREQUESTSOURCEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenUsageRowLane.
+const (
+	TokenUsageRowLaneDEDICATED       TokenUsageRowLane = "DEDICATED"
+	TokenUsageRowLaneELASTICBURST    TokenUsageRowLane = "ELASTIC_BURST"
+	TokenUsageRowLaneLANEUNSPECIFIED TokenUsageRowLane = "LANE_UNSPECIFIED"
+	TokenUsageRowLanePAYGO           TokenUsageRowLane = "PAYGO"
+	TokenUsageRowLaneRESERVED        TokenUsageRowLane = "RESERVED"
+)
+
+// Valid indicates whether the value is a known member of the TokenUsageRowLane enum.
+func (e TokenUsageRowLane) Valid() bool {
+	switch e {
+	case TokenUsageRowLaneDEDICATED:
+		return true
+	case TokenUsageRowLaneELASTICBURST:
+		return true
+	case TokenUsageRowLaneLANEUNSPECIFIED:
+		return true
+	case TokenUsageRowLanePAYGO:
+		return true
+	case TokenUsageRowLaneRESERVED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TrainingSessionReferenceState.
 const (
 	TrainingSessionReferenceStateADAPTER                                  TrainingSessionReferenceState = "ADAPTER"
@@ -2077,6 +2131,60 @@ func (e TrainingShapeTrainerMode) Valid() bool {
 	}
 }
 
+// Defines values for UsageReportSettingsBreakdown.
+const (
+	UsageReportSettingsBreakdownAPIKEY               UsageReportSettingsBreakdown = "API_KEY"
+	UsageReportSettingsBreakdownBREAKDOWNUNSPECIFIED UsageReportSettingsBreakdown = "BREAKDOWN_UNSPECIFIED"
+	UsageReportSettingsBreakdownMODEL                UsageReportSettingsBreakdown = "MODEL"
+	UsageReportSettingsBreakdownTOOL                 UsageReportSettingsBreakdown = "TOOL"
+	UsageReportSettingsBreakdownUSER                 UsageReportSettingsBreakdown = "USER"
+	UsageReportSettingsBreakdownUSERSUMMARY          UsageReportSettingsBreakdown = "USER_SUMMARY"
+)
+
+// Valid indicates whether the value is a known member of the UsageReportSettingsBreakdown enum.
+func (e UsageReportSettingsBreakdown) Valid() bool {
+	switch e {
+	case UsageReportSettingsBreakdownAPIKEY:
+		return true
+	case UsageReportSettingsBreakdownBREAKDOWNUNSPECIFIED:
+		return true
+	case UsageReportSettingsBreakdownMODEL:
+		return true
+	case UsageReportSettingsBreakdownTOOL:
+		return true
+	case UsageReportSettingsBreakdownUSER:
+		return true
+	case UsageReportSettingsBreakdownUSERSUMMARY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UsageReportSettingsFrequency.
+const (
+	UsageReportSettingsFrequencyDAILY                UsageReportSettingsFrequency = "DAILY"
+	UsageReportSettingsFrequencyFREQUENCYUNSPECIFIED UsageReportSettingsFrequency = "FREQUENCY_UNSPECIFIED"
+	UsageReportSettingsFrequencyMONTHLY              UsageReportSettingsFrequency = "MONTHLY"
+	UsageReportSettingsFrequencyWEEKLY               UsageReportSettingsFrequency = "WEEKLY"
+)
+
+// Valid indicates whether the value is a known member of the UsageReportSettingsFrequency enum.
+func (e UsageReportSettingsFrequency) Valid() bool {
+	switch e {
+	case UsageReportSettingsFrequencyDAILY:
+		return true
+	case UsageReportSettingsFrequencyFREQUENCYUNSPECIFIED:
+		return true
+	case UsageReportSettingsFrequencyMONTHLY:
+		return true
+	case UsageReportSettingsFrequencyWEEKLY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UserUsageLimitIncreaseRequestRequestState.
 const (
 	UserUsageLimitIncreaseRequestRequestStateAPPROVED                UserUsageLimitIncreaseRequestRequestState = "APPROVED"
@@ -2095,6 +2203,48 @@ func (e UserUsageLimitIncreaseRequestRequestState) Valid() bool {
 	case UserUsageLimitIncreaseRequestRequestStateREJECTED:
 		return true
 	case UserUsageLimitIncreaseRequestRequestStateREQUESTSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserUsageLimitsEffectiveLimitSource.
+const (
+	UserUsageLimitsEffectiveLimitSourceACCOUNTDEFAULT                  UserUsageLimitsEffectiveLimitSource = "ACCOUNT_DEFAULT"
+	UserUsageLimitsEffectiveLimitSourceEFFECTIVELIMITSOURCEUNSPECIFIED UserUsageLimitsEffectiveLimitSource = "EFFECTIVE_LIMIT_SOURCE_UNSPECIFIED"
+	UserUsageLimitsEffectiveLimitSourceGROUPASSIGNMENT                 UserUsageLimitsEffectiveLimitSource = "GROUP_ASSIGNMENT"
+	UserUsageLimitsEffectiveLimitSourceUSEROVERRIDE                    UserUsageLimitsEffectiveLimitSource = "USER_OVERRIDE"
+)
+
+// Valid indicates whether the value is a known member of the UserUsageLimitsEffectiveLimitSource enum.
+func (e UserUsageLimitsEffectiveLimitSource) Valid() bool {
+	switch e {
+	case UserUsageLimitsEffectiveLimitSourceACCOUNTDEFAULT:
+		return true
+	case UserUsageLimitsEffectiveLimitSourceEFFECTIVELIMITSOURCEUNSPECIFIED:
+		return true
+	case UserUsageLimitsEffectiveLimitSourceGROUPASSIGNMENT:
+		return true
+	case UserUsageLimitsEffectiveLimitSourceUSEROVERRIDE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VirtualTargetPricing.
+const (
+	VirtualTargetPricingPRICINGUNSPECIFIED VirtualTargetPricing = "PRICING_UNSPECIFIED"
+	VirtualTargetPricingSELECTEDMODEL      VirtualTargetPricing = "SELECTED_MODEL"
+)
+
+// Valid indicates whether the value is a known member of the VirtualTargetPricing enum.
+func (e VirtualTargetPricing) Valid() bool {
+	switch e {
+	case VirtualTargetPricingPRICINGUNSPECIFIED:
+		return true
+	case VirtualTargetPricingSELECTEDMODEL:
 		return true
 	default:
 		return false
@@ -2149,6 +2299,8 @@ const (
 	GatewayAcceleratorTypeAMDMI300X192GB             GatewayAcceleratorType = "AMD_MI300X_192GB"
 	GatewayAcceleratorTypeAMDMI325X256GB             GatewayAcceleratorType = "AMD_MI325X_256GB"
 	GatewayAcceleratorTypeAMDMI350X288GB             GatewayAcceleratorType = "AMD_MI350X_288GB"
+	GatewayAcceleratorTypeAMDMI355X                  GatewayAcceleratorType = "AMD_MI355X"
+	GatewayAcceleratorTypeAMDMI455X                  GatewayAcceleratorType = "AMD_MI455X"
 	GatewayAcceleratorTypeNVIDIAA10040GB             GatewayAcceleratorType = "NVIDIA_A100_40GB"
 	GatewayAcceleratorTypeNVIDIAA10080GB             GatewayAcceleratorType = "NVIDIA_A100_80GB"
 	GatewayAcceleratorTypeNVIDIAA10G24GB             GatewayAcceleratorType = "NVIDIA_A10G_24GB"
@@ -2159,6 +2311,7 @@ const (
 	GatewayAcceleratorTypeNVIDIAH10080GB             GatewayAcceleratorType = "NVIDIA_H100_80GB"
 	GatewayAcceleratorTypeNVIDIAH200141GB            GatewayAcceleratorType = "NVIDIA_H200_141GB"
 	GatewayAcceleratorTypeNVIDIAL424GB               GatewayAcceleratorType = "NVIDIA_L4_24GB"
+	GatewayAcceleratorTypeNVIDIAVR200                GatewayAcceleratorType = "NVIDIA_VR200"
 )
 
 // Valid indicates whether the value is a known member of the GatewayAcceleratorType enum.
@@ -2171,6 +2324,10 @@ func (e GatewayAcceleratorType) Valid() bool {
 	case GatewayAcceleratorTypeAMDMI325X256GB:
 		return true
 	case GatewayAcceleratorTypeAMDMI350X288GB:
+		return true
+	case GatewayAcceleratorTypeAMDMI355X:
+		return true
+	case GatewayAcceleratorTypeAMDMI455X:
 		return true
 	case GatewayAcceleratorTypeNVIDIAA10040GB:
 		return true
@@ -2191,6 +2348,62 @@ func (e GatewayAcceleratorType) Valid() bool {
 	case GatewayAcceleratorTypeNVIDIAH200141GB:
 		return true
 	case GatewayAcceleratorTypeNVIDIAL424GB:
+		return true
+	case GatewayAcceleratorTypeNVIDIAVR200:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayAccountRateLimitMetric.
+const (
+	GatewayAccountRateLimitMetricMETRICUNSPECIFIED         GatewayAccountRateLimitMetric = "METRIC_UNSPECIFIED"
+	GatewayAccountRateLimitMetricTOKENSCACHEADJUSTEDPROMPT GatewayAccountRateLimitMetric = "TOKENS_CACHE_ADJUSTED_PROMPT"
+	GatewayAccountRateLimitMetricTOKENSCACHEDPROMPT        GatewayAccountRateLimitMetric = "TOKENS_CACHED_PROMPT"
+	GatewayAccountRateLimitMetricTOKENSGENERATED           GatewayAccountRateLimitMetric = "TOKENS_GENERATED"
+	GatewayAccountRateLimitMetricTOKENSPROMPT              GatewayAccountRateLimitMetric = "TOKENS_PROMPT"
+	GatewayAccountRateLimitMetricTOKENSUNCACHEDPROMPT      GatewayAccountRateLimitMetric = "TOKENS_UNCACHED_PROMPT"
+)
+
+// Valid indicates whether the value is a known member of the GatewayAccountRateLimitMetric enum.
+func (e GatewayAccountRateLimitMetric) Valid() bool {
+	switch e {
+	case GatewayAccountRateLimitMetricMETRICUNSPECIFIED:
+		return true
+	case GatewayAccountRateLimitMetricTOKENSCACHEADJUSTEDPROMPT:
+		return true
+	case GatewayAccountRateLimitMetricTOKENSCACHEDPROMPT:
+		return true
+	case GatewayAccountRateLimitMetricTOKENSGENERATED:
+		return true
+	case GatewayAccountRateLimitMetricTOKENSPROMPT:
+		return true
+	case GatewayAccountRateLimitMetricTOKENSUNCACHEDPROMPT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayAccountServerlessMetricWindowStatus.
+const (
+	GatewayAccountServerlessMetricWindowStatusCOMPLETE          GatewayAccountServerlessMetricWindowStatus = "COMPLETE"
+	GatewayAccountServerlessMetricWindowStatusINCOMPLETE        GatewayAccountServerlessMetricWindowStatus = "INCOMPLETE"
+	GatewayAccountServerlessMetricWindowStatusSTATUSUNSPECIFIED GatewayAccountServerlessMetricWindowStatus = "STATUS_UNSPECIFIED"
+	GatewayAccountServerlessMetricWindowStatusUNAVAILABLE       GatewayAccountServerlessMetricWindowStatus = "UNAVAILABLE"
+)
+
+// Valid indicates whether the value is a known member of the GatewayAccountServerlessMetricWindowStatus enum.
+func (e GatewayAccountServerlessMetricWindowStatus) Valid() bool {
+	switch e {
+	case GatewayAccountServerlessMetricWindowStatusCOMPLETE:
+		return true
+	case GatewayAccountServerlessMetricWindowStatusINCOMPLETE:
+		return true
+	case GatewayAccountServerlessMetricWindowStatusSTATUSUNSPECIFIED:
+		return true
+	case GatewayAccountServerlessMetricWindowStatusUNAVAILABLE:
 		return true
 	default:
 		return false
@@ -2242,6 +2455,48 @@ func (e GatewayAccountUsageLimitsEnforcementMode) Valid() bool {
 	case GatewayAccountUsageLimitsEnforcementModeENFORCEMENTMODEUNSPECIFIED:
 		return true
 	case GatewayAccountUsageLimitsEnforcementModeWARN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayAzurePtuLimitState.
+const (
+	GatewayAzurePtuLimitStateACTIVE           GatewayAzurePtuLimitState = "ACTIVE"
+	GatewayAzurePtuLimitStatePENDING          GatewayAzurePtuLimitState = "PENDING"
+	GatewayAzurePtuLimitStateREJECTED         GatewayAzurePtuLimitState = "REJECTED"
+	GatewayAzurePtuLimitStateSTATEUNSPECIFIED GatewayAzurePtuLimitState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayAzurePtuLimitState enum.
+func (e GatewayAzurePtuLimitState) Valid() bool {
+	switch e {
+	case GatewayAzurePtuLimitStateACTIVE:
+		return true
+	case GatewayAzurePtuLimitStatePENDING:
+		return true
+	case GatewayAzurePtuLimitStateREJECTED:
+		return true
+	case GatewayAzurePtuLimitStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayAzureTpmLimitState.
+const (
+	GatewayAzureTpmLimitStateACTIVE           GatewayAzureTpmLimitState = "ACTIVE"
+	GatewayAzureTpmLimitStateSTATEUNSPECIFIED GatewayAzureTpmLimitState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayAzureTpmLimitState enum.
+func (e GatewayAzureTpmLimitState) Valid() bool {
+	switch e {
+	case GatewayAzureTpmLimitStateACTIVE:
+		return true
+	case GatewayAzureTpmLimitStateSTATEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -2368,6 +2623,30 @@ func (e GatewayCode) Valid() bool {
 	}
 }
 
+// Defines values for GatewayCredentialType.
+const (
+	GatewayCredentialTypeCREDENTIALTYPEAPIKEY      GatewayCredentialType = "CREDENTIAL_TYPE_API_KEY"
+	GatewayCredentialTypeCREDENTIALTYPEAWSIAMROLE  GatewayCredentialType = "CREDENTIAL_TYPE_AWS_IAM_ROLE"
+	GatewayCredentialTypeCREDENTIALTYPEAZUREWIF    GatewayCredentialType = "CREDENTIAL_TYPE_AZURE_WIF"
+	GatewayCredentialTypeCREDENTIALTYPEUNSPECIFIED GatewayCredentialType = "CREDENTIAL_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayCredentialType enum.
+func (e GatewayCredentialType) Valid() bool {
+	switch e {
+	case GatewayCredentialTypeCREDENTIALTYPEAPIKEY:
+		return true
+	case GatewayCredentialTypeCREDENTIALTYPEAWSIAMROLE:
+		return true
+	case GatewayCredentialTypeCREDENTIALTYPEAZUREWIF:
+		return true
+	case GatewayCredentialTypeCREDENTIALTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayCriterionType.
 const (
 	GatewayCriterionTypeCODESNIPPETS    GatewayCriterionType = "CODE_SNIPPETS"
@@ -2470,6 +2749,8 @@ const (
 	GatewayDeploymentStateDELETED          GatewayDeploymentState = "DELETED"
 	GatewayDeploymentStateDELETING         GatewayDeploymentState = "DELETING"
 	GatewayDeploymentStateFAILED           GatewayDeploymentState = "FAILED"
+	GatewayDeploymentStatePARTIALREADY     GatewayDeploymentState = "PARTIAL_READY"
+	GatewayDeploymentStatePREEMPTED        GatewayDeploymentState = "PREEMPTED"
 	GatewayDeploymentStateREADY            GatewayDeploymentState = "READY"
 	GatewayDeploymentStateSTATEUNSPECIFIED GatewayDeploymentState = "STATE_UNSPECIFIED"
 	GatewayDeploymentStateUPDATING         GatewayDeploymentState = "UPDATING"
@@ -2485,6 +2766,10 @@ func (e GatewayDeploymentState) Valid() bool {
 	case GatewayDeploymentStateDELETING:
 		return true
 	case GatewayDeploymentStateFAILED:
+		return true
+	case GatewayDeploymentStatePARTIALREADY:
+		return true
+	case GatewayDeploymentStatePREEMPTED:
 		return true
 	case GatewayDeploymentStateREADY:
 		return true
@@ -2560,17 +2845,47 @@ func (e GatewayDirectRouteType) Valid() bool {
 	}
 }
 
+// Defines values for GatewayDirectorySyncConfigurationState.
+const (
+	GatewayDirectorySyncConfigurationStateACTIVE            GatewayDirectorySyncConfigurationState = "ACTIVE"
+	GatewayDirectorySyncConfigurationStateINVITATIONPENDING GatewayDirectorySyncConfigurationState = "INVITATION_PENDING"
+	GatewayDirectorySyncConfigurationStateNEEDSATTENTION    GatewayDirectorySyncConfigurationState = "NEEDS_ATTENTION"
+	GatewayDirectorySyncConfigurationStateNOTCONFIGURED     GatewayDirectorySyncConfigurationState = "NOT_CONFIGURED"
+	GatewayDirectorySyncConfigurationStateSTATEUNSPECIFIED  GatewayDirectorySyncConfigurationState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayDirectorySyncConfigurationState enum.
+func (e GatewayDirectorySyncConfigurationState) Valid() bool {
+	switch e {
+	case GatewayDirectorySyncConfigurationStateACTIVE:
+		return true
+	case GatewayDirectorySyncConfigurationStateINVITATIONPENDING:
+		return true
+	case GatewayDirectorySyncConfigurationStateNEEDSATTENTION:
+		return true
+	case GatewayDirectorySyncConfigurationStateNOTCONFIGURED:
+		return true
+	case GatewayDirectorySyncConfigurationStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayEncryptionState.
 const (
-	GatewayEncryptionStateENCRYPTIONSTATECMEK        GatewayEncryptionState = "ENCRYPTION_STATE_CMEK"
-	GatewayEncryptionStateENCRYPTIONSTATEPLAINTEXT   GatewayEncryptionState = "ENCRYPTION_STATE_PLAINTEXT"
-	GatewayEncryptionStateENCRYPTIONSTATEUNSPECIFIED GatewayEncryptionState = "ENCRYPTION_STATE_UNSPECIFIED"
+	GatewayEncryptionStateENCRYPTIONSTATECMEK             GatewayEncryptionState = "ENCRYPTION_STATE_CMEK"
+	GatewayEncryptionStateENCRYPTIONSTATEFIREWORKSMANAGED GatewayEncryptionState = "ENCRYPTION_STATE_FIREWORKS_MANAGED"
+	GatewayEncryptionStateENCRYPTIONSTATEPLAINTEXT        GatewayEncryptionState = "ENCRYPTION_STATE_PLAINTEXT"
+	GatewayEncryptionStateENCRYPTIONSTATEUNSPECIFIED      GatewayEncryptionState = "ENCRYPTION_STATE_UNSPECIFIED"
 )
 
 // Valid indicates whether the value is a known member of the GatewayEncryptionState enum.
 func (e GatewayEncryptionState) Valid() bool {
 	switch e {
 	case GatewayEncryptionStateENCRYPTIONSTATECMEK:
+		return true
+	case GatewayEncryptionStateENCRYPTIONSTATEFIREWORKSMANAGED:
 		return true
 	case GatewayEncryptionStateENCRYPTIONSTATEPLAINTEXT:
 		return true
@@ -2755,21 +3070,93 @@ func (e GatewayJobState) Valid() bool {
 	}
 }
 
+// Defines values for GatewayModelKind.
+const (
+	GatewayModelKindCUSTOMMODEL      GatewayModelKind = "CUSTOM_MODEL"
+	GatewayModelKindDRAFTADDON       GatewayModelKind = "DRAFT_ADDON"
+	GatewayModelKindEMBEDDINGMODEL   GatewayModelKind = "EMBEDDING_MODEL"
+	GatewayModelKindFLUMINAADDON     GatewayModelKind = "FLUMINA_ADDON"
+	GatewayModelKindFLUMINABASEMODEL GatewayModelKind = "FLUMINA_BASE_MODEL"
+	GatewayModelKindHFBASEMODEL      GatewayModelKind = "HF_BASE_MODEL"
+	GatewayModelKindHFPEFTADDON      GatewayModelKind = "HF_PEFT_ADDON"
+	GatewayModelKindHFTEFTADDON      GatewayModelKind = "HF_TEFT_ADDON"
+	GatewayModelKindKINDUNSPECIFIED  GatewayModelKind = "KIND_UNSPECIFIED"
+	GatewayModelKindLIVEMERGE        GatewayModelKind = "LIVE_MERGE"
+	GatewayModelKindSNAPSHOTMODEL    GatewayModelKind = "SNAPSHOT_MODEL"
+)
+
+// Valid indicates whether the value is a known member of the GatewayModelKind enum.
+func (e GatewayModelKind) Valid() bool {
+	switch e {
+	case GatewayModelKindCUSTOMMODEL:
+		return true
+	case GatewayModelKindDRAFTADDON:
+		return true
+	case GatewayModelKindEMBEDDINGMODEL:
+		return true
+	case GatewayModelKindFLUMINAADDON:
+		return true
+	case GatewayModelKindFLUMINABASEMODEL:
+		return true
+	case GatewayModelKindHFBASEMODEL:
+		return true
+	case GatewayModelKindHFPEFTADDON:
+		return true
+	case GatewayModelKindHFTEFTADDON:
+		return true
+	case GatewayModelKindKINDUNSPECIFIED:
+		return true
+	case GatewayModelKindLIVEMERGE:
+		return true
+	case GatewayModelKindSNAPSHOTMODEL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayModelPriceScheduleSource.
+const (
+	GatewayModelPriceScheduleSourceACCOUNTCONTRACT   GatewayModelPriceScheduleSource = "ACCOUNT_CONTRACT"
+	GatewayModelPriceScheduleSourceDEFAULTPLAN       GatewayModelPriceScheduleSource = "DEFAULT_PLAN"
+	GatewayModelPriceScheduleSourceSOURCEUNSPECIFIED GatewayModelPriceScheduleSource = "SOURCE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayModelPriceScheduleSource enum.
+func (e GatewayModelPriceScheduleSource) Valid() bool {
+	switch e {
+	case GatewayModelPriceScheduleSourceACCOUNTCONTRACT:
+		return true
+	case GatewayModelPriceScheduleSourceDEFAULTPLAN:
+		return true
+	case GatewayModelPriceScheduleSourceSOURCEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayModelState.
 const (
+	GatewayModelStateFAILED           GatewayModelState = "FAILED"
 	GatewayModelStateREADY            GatewayModelState = "READY"
 	GatewayModelStateSTATEUNSPECIFIED GatewayModelState = "STATE_UNSPECIFIED"
 	GatewayModelStateUPLOADING        GatewayModelState = "UPLOADING"
+	GatewayModelStateVALIDATING       GatewayModelState = "VALIDATING"
 )
 
 // Valid indicates whether the value is a known member of the GatewayModelState enum.
 func (e GatewayModelState) Valid() bool {
 	switch e {
+	case GatewayModelStateFAILED:
+		return true
 	case GatewayModelStateREADY:
 		return true
 	case GatewayModelStateSTATEUNSPECIFIED:
 		return true
 	case GatewayModelStateUPLOADING:
+		return true
+	case GatewayModelStateVALIDATING:
 		return true
 	default:
 		return false
@@ -2783,6 +3170,8 @@ const (
 	GatewayMultiRegionEUROPE                 GatewayMultiRegion = "EUROPE"
 	GatewayMultiRegionGLOBAL                 GatewayMultiRegion = "GLOBAL"
 	GatewayMultiRegionMULTIREGIONUNSPECIFIED GatewayMultiRegion = "MULTI_REGION_UNSPECIFIED"
+	GatewayMultiRegionNA                     GatewayMultiRegion = "NA"
+	GatewayMultiRegionNOTUS                  GatewayMultiRegion = "NOT_US"
 	GatewayMultiRegionUS                     GatewayMultiRegion = "US"
 )
 
@@ -2798,6 +3187,10 @@ func (e GatewayMultiRegion) Valid() bool {
 	case GatewayMultiRegionGLOBAL:
 		return true
 	case GatewayMultiRegionMULTIREGIONUNSPECIFIED:
+		return true
+	case GatewayMultiRegionNA:
+		return true
+	case GatewayMultiRegionNOTUS:
 		return true
 	case GatewayMultiRegionUS:
 		return true
@@ -2827,6 +3220,84 @@ func (e GatewayPricingPlanState) Valid() bool {
 	}
 }
 
+// Defines values for GatewayProcessingScopeType.
+const (
+	GatewayProcessingScopeTypeDATAZONE        GatewayProcessingScopeType = "DATA_ZONE"
+	GatewayProcessingScopeTypeGLOBAL          GatewayProcessingScopeType = "GLOBAL"
+	GatewayProcessingScopeTypeTYPEUNSPECIFIED GatewayProcessingScopeType = "TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayProcessingScopeType enum.
+func (e GatewayProcessingScopeType) Valid() bool {
+	switch e {
+	case GatewayProcessingScopeTypeDATAZONE:
+		return true
+	case GatewayProcessingScopeTypeGLOBAL:
+		return true
+	case GatewayProcessingScopeTypeTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayProviderKeyBindingState.
+const (
+	GatewayProviderKeyBindingStateCONNECTED        GatewayProviderKeyBindingState = "CONNECTED"
+	GatewayProviderKeyBindingStateCONNECTING       GatewayProviderKeyBindingState = "CONNECTING"
+	GatewayProviderKeyBindingStateDISCONNECTED     GatewayProviderKeyBindingState = "DISCONNECTED"
+	GatewayProviderKeyBindingStateDISCONNECTING    GatewayProviderKeyBindingState = "DISCONNECTING"
+	GatewayProviderKeyBindingStateSTATEUNSPECIFIED GatewayProviderKeyBindingState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayProviderKeyBindingState enum.
+func (e GatewayProviderKeyBindingState) Valid() bool {
+	switch e {
+	case GatewayProviderKeyBindingStateCONNECTED:
+		return true
+	case GatewayProviderKeyBindingStateCONNECTING:
+		return true
+	case GatewayProviderKeyBindingStateDISCONNECTED:
+		return true
+	case GatewayProviderKeyBindingStateDISCONNECTING:
+		return true
+	case GatewayProviderKeyBindingStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayProviderType.
+const (
+	GatewayProviderTypePROVIDERTYPEANTHROPIC   GatewayProviderType = "PROVIDER_TYPE_ANTHROPIC"
+	GatewayProviderTypePROVIDERTYPEBEDROCK     GatewayProviderType = "PROVIDER_TYPE_BEDROCK"
+	GatewayProviderTypePROVIDERTYPEFOUNDRY     GatewayProviderType = "PROVIDER_TYPE_FOUNDRY"
+	GatewayProviderTypePROVIDERTYPEGROK        GatewayProviderType = "PROVIDER_TYPE_GROK"
+	GatewayProviderTypePROVIDERTYPEOPENAI      GatewayProviderType = "PROVIDER_TYPE_OPENAI"
+	GatewayProviderTypePROVIDERTYPEUNSPECIFIED GatewayProviderType = "PROVIDER_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayProviderType enum.
+func (e GatewayProviderType) Valid() bool {
+	switch e {
+	case GatewayProviderTypePROVIDERTYPEANTHROPIC:
+		return true
+	case GatewayProviderTypePROVIDERTYPEBEDROCK:
+		return true
+	case GatewayProviderTypePROVIDERTYPEFOUNDRY:
+		return true
+	case GatewayProviderTypePROVIDERTYPEGROK:
+		return true
+	case GatewayProviderTypePROVIDERTYPEOPENAI:
+		return true
+	case GatewayProviderTypePROVIDERTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayPurpose.
 const (
 	GatewayPurposePURPOSEPILOT       GatewayPurpose = "PURPOSE_PILOT"
@@ -2839,6 +3310,75 @@ func (e GatewayPurpose) Valid() bool {
 	case GatewayPurposePURPOSEPILOT:
 		return true
 	case GatewayPurposePURPOSEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayQueryUsageCostsRequestDimension.
+const (
+	GatewayQueryUsageCostsRequestDimensionAPIKEY               GatewayQueryUsageCostsRequestDimension = "API_KEY"
+	GatewayQueryUsageCostsRequestDimensionDAY                  GatewayQueryUsageCostsRequestDimension = "DAY"
+	GatewayQueryUsageCostsRequestDimensionDIMENSIONUNSPECIFIED GatewayQueryUsageCostsRequestDimension = "DIMENSION_UNSPECIFIED"
+	GatewayQueryUsageCostsRequestDimensionHOUR                 GatewayQueryUsageCostsRequestDimension = "HOUR"
+	GatewayQueryUsageCostsRequestDimensionJOBID                GatewayQueryUsageCostsRequestDimension = "JOB_ID"
+	GatewayQueryUsageCostsRequestDimensionJOBTYPE              GatewayQueryUsageCostsRequestDimension = "JOB_TYPE"
+	GatewayQueryUsageCostsRequestDimensionMODEL                GatewayQueryUsageCostsRequestDimension = "MODEL"
+	GatewayQueryUsageCostsRequestDimensionMODELTIER            GatewayQueryUsageCostsRequestDimension = "MODEL_TIER"
+	GatewayQueryUsageCostsRequestDimensionOFFERING             GatewayQueryUsageCostsRequestDimension = "OFFERING"
+	GatewayQueryUsageCostsRequestDimensionSERVICETIER          GatewayQueryUsageCostsRequestDimension = "SERVICE_TIER"
+	GatewayQueryUsageCostsRequestDimensionTRAININGSESSION      GatewayQueryUsageCostsRequestDimension = "TRAINING_SESSION"
+	GatewayQueryUsageCostsRequestDimensionUSER                 GatewayQueryUsageCostsRequestDimension = "USER"
+)
+
+// Valid indicates whether the value is a known member of the GatewayQueryUsageCostsRequestDimension enum.
+func (e GatewayQueryUsageCostsRequestDimension) Valid() bool {
+	switch e {
+	case GatewayQueryUsageCostsRequestDimensionAPIKEY:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionDAY:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionDIMENSIONUNSPECIFIED:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionHOUR:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionJOBID:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionJOBTYPE:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionMODEL:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionMODELTIER:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionOFFERING:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionSERVICETIER:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionTRAININGSESSION:
+		return true
+	case GatewayQueryUsageCostsRequestDimensionUSER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayQueryUsageCostsRequestProduct.
+const (
+	GatewayQueryUsageCostsRequestProductPRODUCTUNSPECIFIED  GatewayQueryUsageCostsRequestProduct = "PRODUCT_UNSPECIFIED"
+	GatewayQueryUsageCostsRequestProductSERVERLESSINFERENCE GatewayQueryUsageCostsRequestProduct = "SERVERLESS_INFERENCE"
+	GatewayQueryUsageCostsRequestProductTRAINING            GatewayQueryUsageCostsRequestProduct = "TRAINING"
+)
+
+// Valid indicates whether the value is a known member of the GatewayQueryUsageCostsRequestProduct enum.
+func (e GatewayQueryUsageCostsRequestProduct) Valid() bool {
+	switch e {
+	case GatewayQueryUsageCostsRequestProductPRODUCTUNSPECIFIED:
+		return true
+	case GatewayQueryUsageCostsRequestProductSERVERLESSINFERENCE:
+		return true
+	case GatewayQueryUsageCostsRequestProductTRAINING:
 		return true
 	default:
 		return false
@@ -2868,13 +3408,15 @@ func (e GatewayQueryUsageCostsRequestScope) Valid() bool {
 
 // Defines values for GatewayRegion.
 const (
+	GatewayRegionAPINDIA1           GatewayRegion = "AP_INDIA_1"
+	GatewayRegionAPINDIA3           GatewayRegion = "AP_INDIA_3"
 	GatewayRegionAPMALAYSIA2        GatewayRegion = "AP_MALAYSIA_2"
+	GatewayRegionAPMALAYSIA3        GatewayRegion = "AP_MALAYSIA_3"
 	GatewayRegionAPNEWSOUTHWALES1   GatewayRegion = "AP_NEWSOUTHWALES_1"
 	GatewayRegionAPTAIWAN1          GatewayRegion = "AP_TAIWAN_1"
 	GatewayRegionAPTOKYO1           GatewayRegion = "AP_TOKYO_1"
 	GatewayRegionAPTOKYO2           GatewayRegion = "AP_TOKYO_2"
 	GatewayRegionEUFRANKFURT1       GatewayRegion = "EU_FRANKFURT_1"
-	GatewayRegionEUICELAND1         GatewayRegion = "EU_ICELAND_1"
 	GatewayRegionEUICELAND2         GatewayRegion = "EU_ICELAND_2"
 	GatewayRegionEUNETHERLANDS1     GatewayRegion = "EU_NETHERLANDS_1"
 	GatewayRegionNABRITISHCOLUMBIA1 GatewayRegion = "NA_BRITISHCOLUMBIA_1"
@@ -2887,14 +3429,12 @@ const (
 	GatewayRegionUSCALIFORNIA2      GatewayRegion = "US_CALIFORNIA_2"
 	GatewayRegionUSGEORGIA1         GatewayRegion = "US_GEORGIA_1"
 	GatewayRegionUSGEORGIA2         GatewayRegion = "US_GEORGIA_2"
-	GatewayRegionUSGEORGIA3         GatewayRegion = "US_GEORGIA_3"
 	GatewayRegionUSGEORGIA4         GatewayRegion = "US_GEORGIA_4"
 	GatewayRegionUSILLINOIS1        GatewayRegion = "US_ILLINOIS_1"
 	GatewayRegionUSILLINOIS2        GatewayRegion = "US_ILLINOIS_2"
 	GatewayRegionUSIOWA1            GatewayRegion = "US_IOWA_1"
 	GatewayRegionUSMINNESOTA1       GatewayRegion = "US_MINNESOTA_1"
 	GatewayRegionUSNEWYORK1         GatewayRegion = "US_NEWYORK_1"
-	GatewayRegionUSOHIO1            GatewayRegion = "US_OHIO_1"
 	GatewayRegionUSOREGON1          GatewayRegion = "US_OREGON_1"
 	GatewayRegionUSTEXAS1           GatewayRegion = "US_TEXAS_1"
 	GatewayRegionUSTEXAS2           GatewayRegion = "US_TEXAS_2"
@@ -2911,7 +3451,13 @@ const (
 // Valid indicates whether the value is a known member of the GatewayRegion enum.
 func (e GatewayRegion) Valid() bool {
 	switch e {
+	case GatewayRegionAPINDIA1:
+		return true
+	case GatewayRegionAPINDIA3:
+		return true
 	case GatewayRegionAPMALAYSIA2:
+		return true
+	case GatewayRegionAPMALAYSIA3:
 		return true
 	case GatewayRegionAPNEWSOUTHWALES1:
 		return true
@@ -2922,8 +3468,6 @@ func (e GatewayRegion) Valid() bool {
 	case GatewayRegionAPTOKYO2:
 		return true
 	case GatewayRegionEUFRANKFURT1:
-		return true
-	case GatewayRegionEUICELAND1:
 		return true
 	case GatewayRegionEUICELAND2:
 		return true
@@ -2949,8 +3493,6 @@ func (e GatewayRegion) Valid() bool {
 		return true
 	case GatewayRegionUSGEORGIA2:
 		return true
-	case GatewayRegionUSGEORGIA3:
-		return true
 	case GatewayRegionUSGEORGIA4:
 		return true
 	case GatewayRegionUSILLINOIS1:
@@ -2962,8 +3504,6 @@ func (e GatewayRegion) Valid() bool {
 	case GatewayRegionUSMINNESOTA1:
 		return true
 	case GatewayRegionUSNEWYORK1:
-		return true
-	case GatewayRegionUSOHIO1:
 		return true
 	case GatewayRegionUSOREGON1:
 		return true
@@ -2986,6 +3526,39 @@ func (e GatewayRegion) Valid() bool {
 	case GatewayRegionUSWASHINGTON4:
 		return true
 	case GatewayRegionUSWASHINGTON5:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayReplicaGroupState.
+const (
+	GatewayReplicaGroupStateCREATING         GatewayReplicaGroupState = "CREATING"
+	GatewayReplicaGroupStateDELETING         GatewayReplicaGroupState = "DELETING"
+	GatewayReplicaGroupStateFAILED           GatewayReplicaGroupState = "FAILED"
+	GatewayReplicaGroupStatePARTIALREADY     GatewayReplicaGroupState = "PARTIAL_READY"
+	GatewayReplicaGroupStateREADY            GatewayReplicaGroupState = "READY"
+	GatewayReplicaGroupStateSTATEUNSPECIFIED GatewayReplicaGroupState = "STATE_UNSPECIFIED"
+	GatewayReplicaGroupStateUPDATING         GatewayReplicaGroupState = "UPDATING"
+)
+
+// Valid indicates whether the value is a known member of the GatewayReplicaGroupState enum.
+func (e GatewayReplicaGroupState) Valid() bool {
+	switch e {
+	case GatewayReplicaGroupStateCREATING:
+		return true
+	case GatewayReplicaGroupStateDELETING:
+		return true
+	case GatewayReplicaGroupStateFAILED:
+		return true
+	case GatewayReplicaGroupStatePARTIALREADY:
+		return true
+	case GatewayReplicaGroupStateREADY:
+		return true
+	case GatewayReplicaGroupStateSTATEUNSPECIFIED:
+		return true
+	case GatewayReplicaGroupStateUPDATING:
 		return true
 	default:
 		return false
@@ -3070,6 +3643,195 @@ func (e GatewayRouterState) Valid() bool {
 	}
 }
 
+// Defines values for GatewayThinkingTraceHistoryMode.
+const (
+	GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEINTERLEAVED GatewayThinkingTraceHistoryMode = "THINKING_TRACE_HISTORY_MODE_INTERLEAVED"
+	GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEPRESERVED   GatewayThinkingTraceHistoryMode = "THINKING_TRACE_HISTORY_MODE_PRESERVED"
+	GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEUNSPECIFIED GatewayThinkingTraceHistoryMode = "THINKING_TRACE_HISTORY_MODE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayThinkingTraceHistoryMode enum.
+func (e GatewayThinkingTraceHistoryMode) Valid() bool {
+	switch e {
+	case GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEINTERLEAVED:
+		return true
+	case GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEPRESERVED:
+		return true
+	case GatewayThinkingTraceHistoryModeTHINKINGTRACEHISTORYMODEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayThroughputReservationContractState.
+const (
+	GatewayThroughputReservationContractStateACTIVE           GatewayThroughputReservationContractState = "ACTIVE"
+	GatewayThroughputReservationContractStateCANCELLED        GatewayThroughputReservationContractState = "CANCELLED"
+	GatewayThroughputReservationContractStateDRAFT            GatewayThroughputReservationContractState = "DRAFT"
+	GatewayThroughputReservationContractStateEXPIRED          GatewayThroughputReservationContractState = "EXPIRED"
+	GatewayThroughputReservationContractStateSTATEUNSPECIFIED GatewayThroughputReservationContractState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayThroughputReservationContractState enum.
+func (e GatewayThroughputReservationContractState) Valid() bool {
+	switch e {
+	case GatewayThroughputReservationContractStateACTIVE:
+		return true
+	case GatewayThroughputReservationContractStateCANCELLED:
+		return true
+	case GatewayThroughputReservationContractStateDRAFT:
+		return true
+	case GatewayThroughputReservationContractStateEXPIRED:
+		return true
+	case GatewayThroughputReservationContractStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayThroughputReservationRequestState.
+const (
+	GatewayThroughputReservationRequestStateAPPROVED         GatewayThroughputReservationRequestState = "APPROVED"
+	GatewayThroughputReservationRequestStateCANCELLED        GatewayThroughputReservationRequestState = "CANCELLED"
+	GatewayThroughputReservationRequestStatePENDING          GatewayThroughputReservationRequestState = "PENDING"
+	GatewayThroughputReservationRequestStateREJECTED         GatewayThroughputReservationRequestState = "REJECTED"
+	GatewayThroughputReservationRequestStateSTATEUNSPECIFIED GatewayThroughputReservationRequestState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayThroughputReservationRequestState enum.
+func (e GatewayThroughputReservationRequestState) Valid() bool {
+	switch e {
+	case GatewayThroughputReservationRequestStateAPPROVED:
+		return true
+	case GatewayThroughputReservationRequestStateCANCELLED:
+		return true
+	case GatewayThroughputReservationRequestStatePENDING:
+		return true
+	case GatewayThroughputReservationRequestStateREJECTED:
+		return true
+	case GatewayThroughputReservationRequestStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayThroughputReservationState.
+const (
+	GatewayThroughputReservationStateACTIVE           GatewayThroughputReservationState = "ACTIVE"
+	GatewayThroughputReservationStateCANCELLED        GatewayThroughputReservationState = "CANCELLED"
+	GatewayThroughputReservationStateCREATING         GatewayThroughputReservationState = "CREATING"
+	GatewayThroughputReservationStateEXPIRED          GatewayThroughputReservationState = "EXPIRED"
+	GatewayThroughputReservationStateSTATEUNSPECIFIED GatewayThroughputReservationState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayThroughputReservationState enum.
+func (e GatewayThroughputReservationState) Valid() bool {
+	switch e {
+	case GatewayThroughputReservationStateACTIVE:
+		return true
+	case GatewayThroughputReservationStateCANCELLED:
+		return true
+	case GatewayThroughputReservationStateCREATING:
+		return true
+	case GatewayThroughputReservationStateEXPIRED:
+		return true
+	case GatewayThroughputReservationStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayThroughputReservationType.
+const (
+	GatewayThroughputReservationTypeRESERVEDDEPLOY          GatewayThroughputReservationType = "RESERVED_DEPLOY"
+	GatewayThroughputReservationTypeRESERVEDMODEL           GatewayThroughputReservationType = "RESERVED_MODEL"
+	GatewayThroughputReservationTypeRESERVEDMULTIPLEMODEL   GatewayThroughputReservationType = "RESERVED_MULTIPLE_MODEL"
+	GatewayThroughputReservationTypeRESERVEDUSAGEIDENTIFIER GatewayThroughputReservationType = "RESERVED_USAGE_IDENTIFIER"
+	GatewayThroughputReservationTypeTYPEUNSPECIFIED         GatewayThroughputReservationType = "TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayThroughputReservationType enum.
+func (e GatewayThroughputReservationType) Valid() bool {
+	switch e {
+	case GatewayThroughputReservationTypeRESERVEDDEPLOY:
+		return true
+	case GatewayThroughputReservationTypeRESERVEDMODEL:
+		return true
+	case GatewayThroughputReservationTypeRESERVEDMULTIPLEMODEL:
+		return true
+	case GatewayThroughputReservationTypeRESERVEDUSAGEIDENTIFIER:
+		return true
+	case GatewayThroughputReservationTypeTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayTrainingJobType.
+const (
+	GatewayTrainingJobTypeTRAININGJOBTYPEDPO          GatewayTrainingJobType = "TRAINING_JOB_TYPE_DPO"
+	GatewayTrainingJobTypeTRAININGJOBTYPEORPO         GatewayTrainingJobType = "TRAINING_JOB_TYPE_ORPO"
+	GatewayTrainingJobTypeTRAININGJOBTYPEOTHER        GatewayTrainingJobType = "TRAINING_JOB_TYPE_OTHER"
+	GatewayTrainingJobTypeTRAININGJOBTYPEREWARDGUIDED GatewayTrainingJobType = "TRAINING_JOB_TYPE_REWARD_GUIDED"
+	GatewayTrainingJobTypeTRAININGJOBTYPERFT          GatewayTrainingJobType = "TRAINING_JOB_TYPE_RFT"
+	GatewayTrainingJobTypeTRAININGJOBTYPESFT          GatewayTrainingJobType = "TRAINING_JOB_TYPE_SFT"
+	GatewayTrainingJobTypeTRAININGJOBTYPETRAINER      GatewayTrainingJobType = "TRAINING_JOB_TYPE_TRAINER"
+	GatewayTrainingJobTypeTRAININGJOBTYPEUNSPECIFIED  GatewayTrainingJobType = "TRAINING_JOB_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayTrainingJobType enum.
+func (e GatewayTrainingJobType) Valid() bool {
+	switch e {
+	case GatewayTrainingJobTypeTRAININGJOBTYPEDPO:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPEORPO:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPEOTHER:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPEREWARDGUIDED:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPERFT:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPESFT:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPETRAINER:
+		return true
+	case GatewayTrainingJobTypeTRAININGJOBTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayTrainingOffering.
+const (
+	GatewayTrainingOfferingDEDICATEDTRAINING           GatewayTrainingOffering = "DEDICATED_TRAINING"
+	GatewayTrainingOfferingMANAGEDTRAINING             GatewayTrainingOffering = "MANAGED_TRAINING"
+	GatewayTrainingOfferingSERVERLESSTRAINING          GatewayTrainingOffering = "SERVERLESS_TRAINING"
+	GatewayTrainingOfferingTRAININGOFFERINGUNSPECIFIED GatewayTrainingOffering = "TRAINING_OFFERING_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayTrainingOffering enum.
+func (e GatewayTrainingOffering) Valid() bool {
+	switch e {
+	case GatewayTrainingOfferingDEDICATEDTRAINING:
+		return true
+	case GatewayTrainingOfferingMANAGEDTRAINING:
+		return true
+	case GatewayTrainingOfferingSERVERLESSTRAINING:
+		return true
+	case GatewayTrainingOfferingTRAININGOFFERINGUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayTrainingRunState.
 const (
 	GatewayTrainingRunStateEXPIRED                GatewayTrainingRunState = "EXPIRED"
@@ -3124,6 +3886,78 @@ func (e GatewayTrainingSessionState) Valid() bool {
 	}
 }
 
+// Defines values for GatewayUsageReportSettingsMetric.
+const (
+	GatewayUsageReportSettingsMetricMETRICUNSPECIFIED GatewayUsageReportSettingsMetric = "METRIC_UNSPECIFIED"
+	GatewayUsageReportSettingsMetricSAVINGS           GatewayUsageReportSettingsMetric = "SAVINGS"
+	GatewayUsageReportSettingsMetricSPEND             GatewayUsageReportSettingsMetric = "SPEND"
+	GatewayUsageReportSettingsMetricTOKENS            GatewayUsageReportSettingsMetric = "TOKENS"
+)
+
+// Valid indicates whether the value is a known member of the GatewayUsageReportSettingsMetric enum.
+func (e GatewayUsageReportSettingsMetric) Valid() bool {
+	switch e {
+	case GatewayUsageReportSettingsMetricMETRICUNSPECIFIED:
+		return true
+	case GatewayUsageReportSettingsMetricSAVINGS:
+		return true
+	case GatewayUsageReportSettingsMetricSPEND:
+		return true
+	case GatewayUsageReportSettingsMetricTOKENS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayUsageReportSettingsScope.
+const (
+	GatewayUsageReportSettingsScopeACCOUNT          GatewayUsageReportSettingsScope = "ACCOUNT"
+	GatewayUsageReportSettingsScopeSCOPEUNSPECIFIED GatewayUsageReportSettingsScope = "SCOPE_UNSPECIFIED"
+	GatewayUsageReportSettingsScopeSELF             GatewayUsageReportSettingsScope = "SELF"
+)
+
+// Valid indicates whether the value is a known member of the GatewayUsageReportSettingsScope enum.
+func (e GatewayUsageReportSettingsScope) Valid() bool {
+	switch e {
+	case GatewayUsageReportSettingsScopeACCOUNT:
+		return true
+	case GatewayUsageReportSettingsScopeSCOPEUNSPECIFIED:
+		return true
+	case GatewayUsageReportSettingsScopeSELF:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayUserInvitationState.
+const (
+	GatewayUserInvitationStateACCEPTED         GatewayUserInvitationState = "ACCEPTED"
+	GatewayUserInvitationStateDECLINED         GatewayUserInvitationState = "DECLINED"
+	GatewayUserInvitationStatePENDING          GatewayUserInvitationState = "PENDING"
+	GatewayUserInvitationStateREVOKED          GatewayUserInvitationState = "REVOKED"
+	GatewayUserInvitationStateSTATEUNSPECIFIED GatewayUserInvitationState = "STATE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayUserInvitationState enum.
+func (e GatewayUserInvitationState) Valid() bool {
+	switch e {
+	case GatewayUserInvitationStateACCEPTED:
+		return true
+	case GatewayUserInvitationStateDECLINED:
+		return true
+	case GatewayUserInvitationStatePENDING:
+		return true
+	case GatewayUserInvitationStateREVOKED:
+		return true
+	case GatewayUserInvitationStateSTATEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayUserState.
 const (
 	GatewayUserStateCREATING         GatewayUserState = "CREATING"
@@ -3145,6 +3979,48 @@ func (e GatewayUserState) Valid() bool {
 	case GatewayUserStateSTATEUNSPECIFIED:
 		return true
 	case GatewayUserStateUPDATING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayVirtualTargetKind.
+const (
+	GatewayVirtualTargetKindKINDUNSPECIFIED GatewayVirtualTargetKind = "KIND_UNSPECIFIED"
+	GatewayVirtualTargetKindROUTER          GatewayVirtualTargetKind = "ROUTER"
+)
+
+// Valid indicates whether the value is a known member of the GatewayVirtualTargetKind enum.
+func (e GatewayVirtualTargetKind) Valid() bool {
+	switch e {
+	case GatewayVirtualTargetKindKINDUNSPECIFIED:
+		return true
+	case GatewayVirtualTargetKindROUTER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayWaitRoomSessionState.
+const (
+	GatewayWaitRoomSessionStateACTIVE           GatewayWaitRoomSessionState = "ACTIVE"
+	GatewayWaitRoomSessionStateINITIALIZING     GatewayWaitRoomSessionState = "INITIALIZING"
+	GatewayWaitRoomSessionStateSTATEUNSPECIFIED GatewayWaitRoomSessionState = "STATE_UNSPECIFIED"
+	GatewayWaitRoomSessionStateWAITING          GatewayWaitRoomSessionState = "WAITING"
+)
+
+// Valid indicates whether the value is a known member of the GatewayWaitRoomSessionState enum.
+func (e GatewayWaitRoomSessionState) Valid() bool {
+	switch e {
+	case GatewayWaitRoomSessionStateACTIVE:
+		return true
+	case GatewayWaitRoomSessionStateINITIALIZING:
+		return true
+	case GatewayWaitRoomSessionStateSTATEUNSPECIFIED:
+		return true
+	case GatewayWaitRoomSessionStateWAITING:
 		return true
 	default:
 		return false
@@ -3181,6 +4057,99 @@ func (e GatewayWeightPrecision) Valid() bool {
 	}
 }
 
+// Defines values for Meteringv1Provider.
+const (
+	Meteringv1ProviderPROVIDERANTHROPIC   Meteringv1Provider = "PROVIDER_ANTHROPIC"
+	Meteringv1ProviderPROVIDERBEDROCK     Meteringv1Provider = "PROVIDER_BEDROCK"
+	Meteringv1ProviderPROVIDERFIREWORKS   Meteringv1Provider = "PROVIDER_FIREWORKS"
+	Meteringv1ProviderPROVIDERFOUNDRY     Meteringv1Provider = "PROVIDER_FOUNDRY"
+	Meteringv1ProviderPROVIDEROPENAI      Meteringv1Provider = "PROVIDER_OPENAI"
+	Meteringv1ProviderPROVIDERUNSPECIFIED Meteringv1Provider = "PROVIDER_UNSPECIFIED"
+	Meteringv1ProviderPROVIDERXAI         Meteringv1Provider = "PROVIDER_XAI"
+)
+
+// Valid indicates whether the value is a known member of the Meteringv1Provider enum.
+func (e Meteringv1Provider) Valid() bool {
+	switch e {
+	case Meteringv1ProviderPROVIDERANTHROPIC:
+		return true
+	case Meteringv1ProviderPROVIDERBEDROCK:
+		return true
+	case Meteringv1ProviderPROVIDERFIREWORKS:
+		return true
+	case Meteringv1ProviderPROVIDERFOUNDRY:
+		return true
+	case Meteringv1ProviderPROVIDEROPENAI:
+		return true
+	case Meteringv1ProviderPROVIDERUNSPECIFIED:
+		return true
+	case Meteringv1ProviderPROVIDERXAI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for V1QueryUsageSavingsRequestDimension.
+const (
+	V1QueryUsageSavingsRequestDimensionDIMENSIONUNSPECIFIED V1QueryUsageSavingsRequestDimension = "DIMENSION_UNSPECIFIED"
+	V1QueryUsageSavingsRequestDimensionMODEL                V1QueryUsageSavingsRequestDimension = "MODEL"
+	V1QueryUsageSavingsRequestDimensionUSER                 V1QueryUsageSavingsRequestDimension = "USER"
+)
+
+// Valid indicates whether the value is a known member of the V1QueryUsageSavingsRequestDimension enum.
+func (e V1QueryUsageSavingsRequestDimension) Valid() bool {
+	switch e {
+	case V1QueryUsageSavingsRequestDimensionDIMENSIONUNSPECIFIED:
+		return true
+	case V1QueryUsageSavingsRequestDimensionMODEL:
+		return true
+	case V1QueryUsageSavingsRequestDimensionUSER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for V1QueryUsageSavingsRequestScope.
+const (
+	V1QueryUsageSavingsRequestScopeACCOUNT          V1QueryUsageSavingsRequestScope = "ACCOUNT"
+	V1QueryUsageSavingsRequestScopeSCOPEUNSPECIFIED V1QueryUsageSavingsRequestScope = "SCOPE_UNSPECIFIED"
+	V1QueryUsageSavingsRequestScopeSELF             V1QueryUsageSavingsRequestScope = "SELF"
+)
+
+// Valid indicates whether the value is a known member of the V1QueryUsageSavingsRequestScope enum.
+func (e V1QueryUsageSavingsRequestScope) Valid() bool {
+	switch e {
+	case V1QueryUsageSavingsRequestScopeACCOUNT:
+		return true
+	case V1QueryUsageSavingsRequestScopeSCOPEUNSPECIFIED:
+		return true
+	case V1QueryUsageSavingsRequestScopeSELF:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for V1QueryUsageSavingsRequestTimeDimension.
+const (
+	V1QueryUsageSavingsRequestTimeDimensionDAY                      V1QueryUsageSavingsRequestTimeDimension = "DAY"
+	V1QueryUsageSavingsRequestTimeDimensionTIMEDIMENSIONUNSPECIFIED V1QueryUsageSavingsRequestTimeDimension = "TIME_DIMENSION_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the V1QueryUsageSavingsRequestTimeDimension enum.
+func (e V1QueryUsageSavingsRequestTimeDimension) Valid() bool {
+	switch e {
+	case V1QueryUsageSavingsRequestTimeDimensionDAY:
+		return true
+	case V1QueryUsageSavingsRequestTimeDimensionTIMEDIMENSIONUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayGetAccountUsageFilterOptionsParamsUsageType.
 const (
 	GatewayGetAccountUsageFilterOptionsParamsUsageTypeDEDICATEDDEPLOYMENT  GatewayGetAccountUsageFilterOptionsParamsUsageType = "DEDICATED_DEPLOYMENT"
@@ -3199,6 +4168,27 @@ func (e GatewayGetAccountUsageFilterOptionsParamsUsageType) Valid() bool {
 	case GatewayGetAccountUsageFilterOptionsParamsUsageTypeTRAINING:
 		return true
 	case GatewayGetAccountUsageFilterOptionsParamsUsageTypeUSAGETYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListAuditLogsParamsVersion.
+const (
+	GatewayListAuditLogsParamsVersionV1                 GatewayListAuditLogsParamsVersion = "V1"
+	GatewayListAuditLogsParamsVersionV2                 GatewayListAuditLogsParamsVersion = "V2"
+	GatewayListAuditLogsParamsVersionVERSIONUNSPECIFIED GatewayListAuditLogsParamsVersion = "VERSION_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListAuditLogsParamsVersion enum.
+func (e GatewayListAuditLogsParamsVersion) Valid() bool {
+	switch e {
+	case GatewayListAuditLogsParamsVersionV1:
+		return true
+	case GatewayListAuditLogsParamsVersionV2:
+		return true
+	case GatewayListAuditLogsParamsVersionVERSIONUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -3247,11 +4237,376 @@ func (e GatewayGetAccountUsageParamsUsageType) Valid() bool {
 	}
 }
 
+// Defines values for GatewayListProviderKeyBindingsParamsProviderType.
+const (
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEANTHROPIC   GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_ANTHROPIC"
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEBEDROCK     GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_BEDROCK"
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEFOUNDRY     GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_FOUNDRY"
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEGROK        GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_GROK"
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEOPENAI      GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_OPENAI"
+	GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEUNSPECIFIED GatewayListProviderKeyBindingsParamsProviderType = "PROVIDER_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListProviderKeyBindingsParamsProviderType enum.
+func (e GatewayListProviderKeyBindingsParamsProviderType) Valid() bool {
+	switch e {
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEANTHROPIC:
+		return true
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEBEDROCK:
+		return true
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEFOUNDRY:
+		return true
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEGROK:
+		return true
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEOPENAI:
+		return true
+	case GatewayListProviderKeyBindingsParamsProviderTypePROVIDERTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListProviderKeysParamsProviderType.
+const (
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEANTHROPIC   GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_ANTHROPIC"
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEBEDROCK     GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_BEDROCK"
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEFOUNDRY     GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_FOUNDRY"
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEGROK        GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_GROK"
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEOPENAI      GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_OPENAI"
+	GatewayListProviderKeysParamsProviderTypePROVIDERTYPEUNSPECIFIED GatewayListProviderKeysParamsProviderType = "PROVIDER_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListProviderKeysParamsProviderType enum.
+func (e GatewayListProviderKeysParamsProviderType) Valid() bool {
+	switch e {
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEANTHROPIC:
+		return true
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEBEDROCK:
+		return true
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEFOUNDRY:
+		return true
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEGROK:
+		return true
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEOPENAI:
+		return true
+	case GatewayListProviderKeysParamsProviderTypePROVIDERTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListAccountReservedThroughputMetricsParamsMetric.
+const (
+	GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTOVERAGECOST              GatewayListAccountReservedThroughputMetricsParamsMetric = "CACHED_PROMPT_OVERAGE_COST"
+	GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTTOKENS                   GatewayListAccountReservedThroughputMetricsParamsMetric = "CACHED_PROMPT_TOKENS"
+	GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTTOKENSRESERVATIONLIMIT   GatewayListAccountReservedThroughputMetricsParamsMetric = "CACHED_PROMPT_TOKENS_RESERVATION_LIMIT"
+	GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDOVERAGECOST                 GatewayListAccountReservedThroughputMetricsParamsMetric = "GENERATED_OVERAGE_COST"
+	GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDTOKENS                      GatewayListAccountReservedThroughputMetricsParamsMetric = "GENERATED_TOKENS"
+	GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDTOKENSRESERVATIONLIMIT      GatewayListAccountReservedThroughputMetricsParamsMetric = "GENERATED_TOKENS_RESERVATION_LIMIT"
+	GatewayListAccountReservedThroughputMetricsParamsMetricMETRICUNSPECIFIED                    GatewayListAccountReservedThroughputMetricsParamsMetric = "METRIC_UNSPECIFIED"
+	GatewayListAccountReservedThroughputMetricsParamsMetricOVERAGECOST                          GatewayListAccountReservedThroughputMetricsParamsMetric = "OVERAGE_COST"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPEAKCACHEDPROMPTTOKENSPERMINUTE      GatewayListAccountReservedThroughputMetricsParamsMetric = "PEAK_CACHED_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPEAKGENERATEDTOKENSPERMINUTE         GatewayListAccountReservedThroughputMetricsParamsMetric = "PEAK_GENERATED_TOKENS_PER_MINUTE"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPEAKPROMPTTOKENSPERMINUTE            GatewayListAccountReservedThroughputMetricsParamsMetric = "PEAK_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPEAKUNCACHEDPROMPTTOKENSPERMINUTE    GatewayListAccountReservedThroughputMetricsParamsMetric = "PEAK_UNCACHED_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPROMPTTOKENS                         GatewayListAccountReservedThroughputMetricsParamsMetric = "PROMPT_TOKENS"
+	GatewayListAccountReservedThroughputMetricsParamsMetricPROMPTTOKENSRESERVATIONLIMIT         GatewayListAccountReservedThroughputMetricsParamsMetric = "PROMPT_TOKENS_RESERVATION_LIMIT"
+	GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTOVERAGECOST            GatewayListAccountReservedThroughputMetricsParamsMetric = "UNCACHED_PROMPT_OVERAGE_COST"
+	GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTTOKENS                 GatewayListAccountReservedThroughputMetricsParamsMetric = "UNCACHED_PROMPT_TOKENS"
+	GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTTOKENSRESERVATIONLIMIT GatewayListAccountReservedThroughputMetricsParamsMetric = "UNCACHED_PROMPT_TOKENS_RESERVATION_LIMIT"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListAccountReservedThroughputMetricsParamsMetric enum.
+func (e GatewayListAccountReservedThroughputMetricsParamsMetric) Valid() bool {
+	switch e {
+	case GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTOVERAGECOST:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTTOKENS:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricCACHEDPROMPTTOKENSRESERVATIONLIMIT:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDOVERAGECOST:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDTOKENS:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricGENERATEDTOKENSRESERVATIONLIMIT:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricMETRICUNSPECIFIED:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricOVERAGECOST:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPEAKCACHEDPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPEAKGENERATEDTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPEAKPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPEAKUNCACHEDPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPROMPTTOKENS:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricPROMPTTOKENSRESERVATIONLIMIT:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTOVERAGECOST:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTTOKENS:
+		return true
+	case GatewayListAccountReservedThroughputMetricsParamsMetricUNCACHEDPROMPTTOKENSRESERVATIONLIMIT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListAccountServerlessMetricsParamsMetric.
+const (
+	GatewayListAccountServerlessMetricsParamsMetricACTIVELORABASEMODELS                 GatewayListAccountServerlessMetricsParamsMetric = "ACTIVE_LORA_BASE_MODELS"
+	GatewayListAccountServerlessMetricsParamsMetricACTIVEUSAGEIDENTIFIERS               GatewayListAccountServerlessMetricsParamsMetric = "ACTIVE_USAGE_IDENTIFIERS"
+	GatewayListAccountServerlessMetricsParamsMetricAVERAGETOKENSPERMINUTE               GatewayListAccountServerlessMetricsParamsMetric = "AVERAGE_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricMETRICUNSPECIFIED                    GatewayListAccountServerlessMetricsParamsMetric = "METRIC_UNSPECIFIED"
+	GatewayListAccountServerlessMetricsParamsMetricOUTPUTTPS                            GatewayListAccountServerlessMetricsParamsMetric = "OUTPUT_TPS"
+	GatewayListAccountServerlessMetricsParamsMetricPEAKCACHEDPROMPTTOKENSPERMINUTE      GatewayListAccountServerlessMetricsParamsMetric = "PEAK_CACHED_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricPEAKGENERATEDTOKENSPERMINUTE         GatewayListAccountServerlessMetricsParamsMetric = "PEAK_GENERATED_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricPEAKPROMPTTOKENSPERMINUTE            GatewayListAccountServerlessMetricsParamsMetric = "PEAK_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricPEAKREJECTEDPROMPTTOKENSPERMINUTE    GatewayListAccountServerlessMetricsParamsMetric = "PEAK_REJECTED_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricPEAKUNCACHEDPROMPTTOKENSPERMINUTE    GatewayListAccountServerlessMetricsParamsMetric = "PEAK_UNCACHED_PROMPT_TOKENS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricPROMPTCACHEHITRATE                   GatewayListAccountServerlessMetricsParamsMetric = "PROMPT_CACHE_HIT_RATE"
+	GatewayListAccountServerlessMetricsParamsMetricREQUESTSPERMINUTE                    GatewayListAccountServerlessMetricsParamsMetric = "REQUESTS_PER_MINUTE"
+	GatewayListAccountServerlessMetricsParamsMetricREQUESTSRATELIMIT                    GatewayListAccountServerlessMetricsParamsMetric = "REQUESTS_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDRATELIMIT             GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_GENERATED_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDRATELIMITCEILING      GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_GENERATED_RATE_LIMIT_CEILING"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDSPOTRATELIMIT         GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_GENERATED_SPOT_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSPROMPTRATELIMIT                GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_PROMPT_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSPROMPTRATELIMITCEILING         GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_PROMPT_RATE_LIMIT_CEILING"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTRATELIMIT        GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_UNCACHED_PROMPT_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTRATELIMITCEILING GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_UNCACHED_PROMPT_RATE_LIMIT_CEILING"
+	GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTSPOTRATELIMIT    GatewayListAccountServerlessMetricsParamsMetric = "TOKENS_UNCACHED_PROMPT_SPOT_RATE_LIMIT"
+	GatewayListAccountServerlessMetricsParamsMetricTTFTMS                               GatewayListAccountServerlessMetricsParamsMetric = "TTFT_MS"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListAccountServerlessMetricsParamsMetric enum.
+func (e GatewayListAccountServerlessMetricsParamsMetric) Valid() bool {
+	switch e {
+	case GatewayListAccountServerlessMetricsParamsMetricACTIVELORABASEMODELS:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricACTIVEUSAGEIDENTIFIERS:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricAVERAGETOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricMETRICUNSPECIFIED:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricOUTPUTTPS:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPEAKCACHEDPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPEAKGENERATEDTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPEAKPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPEAKREJECTEDPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPEAKUNCACHEDPROMPTTOKENSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricPROMPTCACHEHITRATE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricREQUESTSPERMINUTE:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricREQUESTSRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDRATELIMITCEILING:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSGENERATEDSPOTRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSPROMPTRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSPROMPTRATELIMITCEILING:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTRATELIMITCEILING:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTOKENSUNCACHEDPROMPTSPOTRATELIMIT:
+		return true
+	case GatewayListAccountServerlessMetricsParamsMetricTTFTMS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListThirdPartyModelsParamsProviderTypes.
+const (
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEANTHROPIC   GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_ANTHROPIC"
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEBEDROCK     GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_BEDROCK"
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEFOUNDRY     GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_FOUNDRY"
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEGROK        GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_GROK"
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEOPENAI      GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_OPENAI"
+	GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEUNSPECIFIED GatewayListThirdPartyModelsParamsProviderTypes = "PROVIDER_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListThirdPartyModelsParamsProviderTypes enum.
+func (e GatewayListThirdPartyModelsParamsProviderTypes) Valid() bool {
+	switch e {
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEANTHROPIC:
+		return true
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEBEDROCK:
+		return true
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEFOUNDRY:
+		return true
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEGROK:
+		return true
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEOPENAI:
+		return true
+	case GatewayListThirdPartyModelsParamsProviderTypesPROVIDERTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric.
+const (
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricAVERAGEREPLICACOUNT                           GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "AVERAGE_REPLICA_COUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricCONCURRENTREQUESTS                            GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "CONCURRENT_REQUESTS"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricFIRSTTOKENLATENCY                             GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "FIRST_TOKEN_LATENCY"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricGENERATIONPERTOKENLATENCY                     GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "GENERATION_PER_TOKEN_LATENCY"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricGENERATIONQUEUELATENCY                        GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "GENERATION_QUEUE_LATENCY"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricLATENCY                                       GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "LATENCY"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricLOAD                                          GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "LOAD"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricMETRICSUNSPECIFIED                            GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "METRICS_UNSPECIFIED"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricPREFILLQUEUELATENCY                           GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "PREFILL_QUEUE_LATENCY"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricPROMPTCACHEHITRATE                            GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "PROMPT_CACHE_HIT_RATE"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREPLICACOUNT                                  GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "REPLICA_COUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSERRORRATE                             GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "REQUESTS_ERROR_RATE"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSPERSECOND                             GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "REQUESTS_PER_SECOND"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSTOTAL                                 GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "REQUESTS_TOTAL"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSCACHEDPROMPTTOKENS                  GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_CACHED_PROMPT_TOKENS"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSLIMITPERACCOUNT             GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_REQUESTS_LIMIT_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSRATEMIRRORPERACCOUNT        GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_REQUESTS_RATE_MIRROR_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSTOTAL                       GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_REQUESTS_TOTAL"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSGENERATEDLIMITPERACCOUNT      GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_TOKENS_GENERATED_LIMIT_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSGENERATEDRATEMIRRORPERACCOUNT GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_TOKENS_GENERATED_RATE_MIRROR_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSPROMPTLIMITPERACCOUNT         GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_TOKENS_PROMPT_LIMIT_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSPROMPTRATEMIRRORPERACCOUNT    GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_TOKENS_PROMPT_RATE_MIRROR_PER_ACCOUNT"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOTALPROMPTTOKENS                   GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SERVERLESS_TOTAL_PROMPT_TOKENS"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSPECULATIVEHITTOTAL                           GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SPECULATIVE_HIT_TOTAL"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSPECULATIVEHITUSER                            GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "SPECULATIVE_HIT_USER"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSGENERATEDPERREQUEST                     GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_GENERATED_PER_REQUEST"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSGENERATEDPERSECOND                      GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_GENERATED_PER_SECOND"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPERSECOND                               GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_PER_SECOND"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTCACHEDPERSECOND                   GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_PROMPT_CACHED_PER_SECOND"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTPERREQUEST                        GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_PROMPT_PER_REQUEST"
+	GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTPERSECOND                         GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric = "TOKENS_PROMPT_PER_SECOND"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric enum.
+func (e GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric) Valid() bool {
+	switch e {
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricAVERAGEREPLICACOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricCONCURRENTREQUESTS:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricFIRSTTOKENLATENCY:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricGENERATIONPERTOKENLATENCY:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricGENERATIONQUEUELATENCY:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricLATENCY:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricLOAD:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricMETRICSUNSPECIFIED:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricPREFILLQUEUELATENCY:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricPROMPTCACHEHITRATE:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREPLICACOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSERRORRATE:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSPERSECOND:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricREQUESTSTOTAL:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSCACHEDPROMPTTOKENS:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSLIMITPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSRATEMIRRORPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSREQUESTSTOTAL:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSGENERATEDLIMITPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSGENERATEDRATEMIRRORPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSPROMPTLIMITPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOKENSPROMPTRATEMIRRORPERACCOUNT:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSERVERLESSTOTALPROMPTTOKENS:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSPECULATIVEHITTOTAL:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricSPECULATIVEHITUSER:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSGENERATEDPERREQUEST:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSGENERATEDPERSECOND:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPERSECOND:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTCACHEDPERSECOND:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTPERREQUEST:
+		return true
+	case GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetricTOKENSPROMPTPERSECOND:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GatewayListAccountTokenUsageParamsLanes.
+const (
+	GatewayListAccountTokenUsageParamsLanesDEDICATED       GatewayListAccountTokenUsageParamsLanes = "DEDICATED"
+	GatewayListAccountTokenUsageParamsLanesELASTICBURST    GatewayListAccountTokenUsageParamsLanes = "ELASTIC_BURST"
+	GatewayListAccountTokenUsageParamsLanesLANEUNSPECIFIED GatewayListAccountTokenUsageParamsLanes = "LANE_UNSPECIFIED"
+	GatewayListAccountTokenUsageParamsLanesPAYGO           GatewayListAccountTokenUsageParamsLanes = "PAYGO"
+	GatewayListAccountTokenUsageParamsLanesRESERVED        GatewayListAccountTokenUsageParamsLanes = "RESERVED"
+)
+
+// Valid indicates whether the value is a known member of the GatewayListAccountTokenUsageParamsLanes enum.
+func (e GatewayListAccountTokenUsageParamsLanes) Valid() bool {
+	switch e {
+	case GatewayListAccountTokenUsageParamsLanesDEDICATED:
+		return true
+	case GatewayListAccountTokenUsageParamsLanesELASTICBURST:
+		return true
+	case GatewayListAccountTokenUsageParamsLanesLANEUNSPECIFIED:
+		return true
+	case GatewayListAccountTokenUsageParamsLanesPAYGO:
+		return true
+	case GatewayListAccountTokenUsageParamsLanesRESERVED:
+		return true
+	default:
+		return false
+	}
+}
+
 // AccountAccountType defines model for AccountAccountType.
 type AccountAccountType string
 
-// AccountRateLimitMetric Which rate-limit metric this row describes.
-type AccountRateLimitMetric string
+// AccountAccountVerification - NOT_VERIFIED: Not verified, or the verification was cleared by a newer risk signal.
+//   - CARD_3DS_VERIFIED: A card passed 3D Secure (three_d_secure.result = authenticated).
+//   - BANK_ACCOUNT_VERIFIED: A US bank account was linked through Stripe Financial Connections.
+type AccountAccountVerification string
 
 // AccountSuspendState defines model for AccountSuspendState.
 type AccountSuspendState string
@@ -4482,6 +5837,13 @@ type AssertionAssertionType string
 
 // BaseModelDetailsCheckpointFormat defines model for BaseModelDetailsCheckpointFormat.
 type BaseModelDetailsCheckpointFormat string
+
+// BatchInferenceJobInferenceEndpoint The inference API endpoint used for every row in this job. The control
+// plane constructs the gateway URL from this value; dataset row URLs are
+// validated but never used as transport destinations.
+//
+// Unspecified defaults to CHAT_COMPLETIONS for backwards compatibility.
+type BatchInferenceJobInferenceEndpoint string
 
 // BatchInferenceJobLifecycleTimestamps Observed execution milestone timestamps for the job, grouped into one
 // sub-message so the job's lifecycle reads as a single cohesive unit rather
@@ -5883,19 +7245,14 @@ type DeploymentPrecision string
 type DeploymentShapePresetType string
 
 // DeploymentShapeVersionCapability A capability that a deployment shape version supports.
+//
+//   - BATCH_INFERENCE: The shape supports batch inference with deployEnvoy=false and no
+//
+// Envoy-dependent features.
 type DeploymentShapeVersionCapability string
 
 // DeveloperPassVersion defines model for DeveloperPassVersion.
 type DeveloperPassVersion string
-
-// EvaluatorSource defines model for EvaluatorSource.
-type EvaluatorSource struct {
-	// GithubRepositoryName Normalized GitHub repository name (e.g. owner/repository) when the source is GitHub.
-	GithubRepositoryName *string `json:"githubRepositoryName,omitempty"`
-
-	// Type Identifies how the evaluator source code is provided.
-	Type *EvaluatorSourceType `json:"type,omitempty"`
-}
 
 // EvaluatorSourceType defines model for EvaluatorSourceType.
 type EvaluatorSourceType string
@@ -5935,6 +7292,84 @@ type FunctionSelection struct {
 // FunctionSelectionType defines model for FunctionSelection.Type.
 type FunctionSelectionType string
 
+// GatewayHeartbeatWaitRoomSessionBody WaitRoomRequest names which queue the call uses. The server decides which
+// router and limits that name maps to.
+type GatewayHeartbeatWaitRoomSessionBody struct {
+	// AccountId Account the caller is acting as. Required when the credential belongs to
+	// more than one account, such as an employee console login. The caller must
+	// be able to access that account, including standing superuser access. A
+	// credential already scoped to one account may omit it.
+	AccountId *string `json:"accountId,omitempty"`
+}
+
+// GatewayJoinWaitRoomBody WaitRoomRequest names which queue the call uses. The server decides which
+// router and limits that name maps to.
+type GatewayJoinWaitRoomBody struct {
+	// AccountId Account the caller is acting as. Required when the credential belongs to
+	// more than one account, such as an employee console login. The caller must
+	// be able to access that account, including standing superuser access. A
+	// credential already scoped to one account may omit it.
+	AccountId *string `json:"accountId,omitempty"`
+}
+
+// GatewayLeaveWaitRoomBody WaitRoomRequest names which queue the call uses. The server decides which
+// router and limits that name maps to.
+type GatewayLeaveWaitRoomBody struct {
+	// AccountId Account the caller is acting as. Required when the credential belongs to
+	// more than one account, such as an employee console login. The caller must
+	// be able to access that account, including standing superuser access. A
+	// credential already scoped to one account may omit it.
+	AccountId *string `json:"accountId,omitempty"`
+}
+
+// GatewayQueryUsageSavingsBody QueryUsageSavingsRequest selects one account's usage over a bounded window of
+// UTC days, and how to group it.
+type GatewayQueryUsageSavingsBody struct {
+	// Baseline Model to compare the usage against, such as Anthropic's claude-opus-5-5.
+	// Unset compares against claude-opus-5-5. Only models this service supports
+	// as a baseline are accepted; others return INVALID_ARGUMENT listing them.
+	Baseline *Meteringv1Model `json:"baseline,omitempty"`
+
+	// EndDate Exclusive last UTC day, so adjacent windows neither overlap nor skip. Must
+	// be after start_date and at most 92 days later.
+	EndDate TypeDate `json:"endDate"`
+
+	// FireworksOnly Restrict usage to models served by Fireworks (PROVIDER_FIREWORKS), excluding
+	// external providers such as OpenAI and Anthropic. Applies to actual cost,
+	// baseline cost, savings, and cache hit rates, for both rows and totals.
+	// The baseline model is unchanged. Unset defaults to true (Fireworks only);
+	// set false explicitly to include all providers.
+	FireworksOnly *bool `json:"fireworksOnly,omitempty"`
+
+	// GroupBy Non-time dimensions to group rows by, without repeats. Their order doesn't
+	// change the rows.
+	GroupBy *[]V1QueryUsageSavingsRequestDimension `json:"groupBy,omitempty"`
+
+	// OrderBy actual_total_cost, estimated_savings, or start_date, optionally followed by
+	// " desc"; start_date requires time_dimension. Defaults to "start_date desc"
+	// with time_dimension, otherwise "estimated_savings desc".
+	OrderBy *string `json:"orderBy,omitempty"`
+
+	// PageSize Maximum rows per page. Zero uses the default of 100; values above 1000 are
+	// clamped.
+	PageSize *int32 `json:"pageSize,omitempty"`
+
+	// PageToken A previous response's next_page_token, with every other field unchanged.
+	// Each page is computed when it's requested, so if usage is updated between
+	// calls, a page can repeat or skip an entry.
+	PageToken *string `json:"pageToken,omitempty"`
+
+	// Scope Defaults to ACCOUNT for compatibility with existing admin clients.
+	Scope *V1QueryUsageSavingsRequestScope `json:"scope,omitempty"`
+
+	// StartDate Inclusive first UTC day.
+	StartDate TypeDate `json:"startDate"`
+
+	// TimeDimension Splits the window into time buckets, one row per bucket. Unset groups the
+	// whole window together.
+	TimeDimension *V1QueryUsageSavingsRequestTimeDimension `json:"timeDimension,omitempty"`
+}
+
 // GetAccountAcceleratorUsageResponseAcceleratorUsageByType Accelerator capacity and usage counts for one accelerator type.
 type GetAccountAcceleratorUsageResponseAcceleratorUsageByType struct {
 	// AcceleratorType The accelerator type.
@@ -5971,6 +7406,11 @@ type GetAccountAcceleratorUsageResponseAcceleratorUsageByType struct {
 
 	// ReservedAllocatedAcceleratorCount Allocated accelerators that count toward the account's reservations.
 	ReservedAllocatedAcceleratorCount *string `json:"reservedAllocatedAcceleratorCount,omitempty"`
+}
+
+// GetAccountUsageRequestFilterValues Allowed values for one filter dimension; multiple values are OR'ed; different keys in `filter` are AND'ed.
+type GetAccountUsageRequestFilterValues struct {
+	Values *[]string `json:"values,omitempty"`
 }
 
 // HTTPValidationError defines model for HTTPValidationError.
@@ -6020,18 +7460,6 @@ type MessageContent struct {
 	// Type The type of the content part. Can be 'input_text', 'output_text', 'image', etc.
 	Type string `json:"type"`
 }
-
-// ModelKind - HF_BASE_MODEL: An LLM base model.
-//   - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon.
-//   - HF_TEFT_ADDON: A token-eficient fine-tuned addon.
-//   - FLUMINA_BASE_MODEL: A Flumina base model.
-//   - FLUMINA_ADDON: A Flumina addon.
-//   - DRAFT_ADDON: A draft model used for speculative decoding in a deployment.
-//   - LIVE_MERGE: A live-merge model.
-//   - CUSTOM_MODEL: A customized model
-//   - EMBEDDING_MODEL: An Embedding model.
-//   - SNAPSHOT_MODEL: A snapshot model.
-type ModelKind string
 
 // ModelSnapshotType defines model for ModelSnapshotType.
 type ModelSnapshotType string
@@ -6109,6 +7537,16 @@ type PolicySettingsModelPermissions struct {
 	AllowTraining       bool `json:"allowTraining"`
 }
 
+// PolicySettingsThirdPartyModelAccessRule One complete enablement override for a canonical third-party model.
+type PolicySettingsThirdPartyModelAccessRule struct {
+	// Enabled Overrides third_party_models_disabled_by_default for this model.
+	Enabled bool `json:"enabled"`
+
+	// ModelId Canonical `model_id` returned by `ListThirdPartyModels`. Matching is
+	// exact; aliases are not resolved.
+	ModelId string `json:"modelId"`
+}
+
 // PolicySettingsZeroDataRetentionPolicy Zero Data Retention (ZDR) blocks new work that would retain customer inputs
 // or outputs, such as stored responses, batch jobs, uploads, and training.
 // Compatible stateless requests continue. Enabling ZDR does not delete existing
@@ -6174,13 +7612,15 @@ type PricingPlanTokenBillingConfig struct {
 	UncachedInputTokenPricePerMillion *TypeMoney `json:"uncachedInputTokenPricePerMillion,omitempty"`
 }
 
+// ProcessingScopeZone A data zone.
+//
+//   - US: United States.
+type ProcessingScopeZone string
+
 // PromptTokensDetails defines model for PromptTokensDetails.
 type PromptTokensDetails struct {
 	CachedTokens *int `json:"cached_tokens,omitempty"`
 }
-
-// QueryUsageCostsRequestDimension defines model for QueryUsageCostsRequestDimension.
-type QueryUsageCostsRequestDimension string
 
 // QueryUsageCostsResponseAttributionCompleteness defines model for QueryUsageCostsResponseAttributionCompleteness.
 type QueryUsageCostsResponseAttributionCompleteness string
@@ -6452,6 +7892,99 @@ type ThinkingConfigEnabledKeep string
 // ThinkingConfigEnabledType defines model for ThinkingConfigEnabled.Type.
 type ThinkingConfigEnabledType string
 
+// ThroughputReservationRebalancePolicy Whether the daily auto-balance job may re-split this reservation's floors
+// across its token buckets at the same $/min. A change applies as a successor
+// reservation that starts at the next 00:00 UTC, and the successor inherits
+// this policy.
+//
+//   - REBALANCE_POLICY_UNSPECIFIED: Off: auto-balance never evaluates the reservation.
+//   - REBALANCE_POLICY_SHADOW: Evaluated and recorded daily, but never changed.
+//   - REBALANCE_POLICY_ON: Evaluated daily; a rebalance is filed as an auto-approved request.
+type ThroughputReservationRebalancePolicy string
+
+// ThroughputReservationRequestFulfillmentState How far an approved request's reservations have progressed toward taking
+// effect. Derived on read from those reservations.
+//
+//   - SCHEDULED: Approved; a reservation's start_time is still in the future.
+//   - PROVISIONING: Approved and started; a dedicated replacement is waiting for its backing
+//
+// capacity to serve it. The reservation it replaces keeps its guarantee
+// until then.
+//   - FULFILLED: Every reservation the request created has taken effect.
+//   - NOT_FULFILLED: The request's reservations were cancelled before taking effect.
+type ThroughputReservationRequestFulfillmentState string
+
+// ThroughputReservationRequestModelAllocation Requested throughput for one model or router usage identifier.
+//
+// The price fields are a server-recorded snapshot. Create and submit remove
+// any price on the request, then the server records the catalog quote for
+// the request's start time. Approval replaces that quote with the prices
+// actually applied, including any operator override. Allocation history must
+// price the request from these fields. An empty price means none was
+// recorded; it does not mean today's catalog price applies.
+type ThroughputReservationRequestModelAllocation struct {
+	// BurstCachedInputTokenPricePerMillion Represents an amount of money with its currency type.
+	BurstCachedInputTokenPricePerMillion *TypeMoney `json:"burstCachedInputTokenPricePerMillion,omitempty"`
+
+	// BurstOutputTokenPricePerMillion Represents an amount of money with its currency type.
+	BurstOutputTokenPricePerMillion *TypeMoney `json:"burstOutputTokenPricePerMillion,omitempty"`
+
+	// BurstUncachedInputTokenPricePerMillion Represents an amount of money with its currency type.
+	BurstUncachedInputTokenPricePerMillion *TypeMoney `json:"burstUncachedInputTokenPricePerMillion,omitempty"`
+
+	// CachedInputTokenPricePerMillion Represents an amount of money with its currency type.
+	CachedInputTokenPricePerMillion *TypeMoney `json:"cachedInputTokenPricePerMillion,omitempty"`
+
+	// Dedicated The resource has a live dedicated (DRT) reservation; priced from its
+	// contracted prices.
+	Dedicated                     *bool   `json:"dedicated,omitempty"`
+	LimitGeneratedTokensPerMinute *string `json:"limitGeneratedTokensPerMinute,omitempty"`
+
+	// LimitPromptTokensPerMinute Optional per-metric ceiling (tokens/min). Unset means only the reserved floor is enforced.
+	LimitPromptTokensPerMinute         *string `json:"limitPromptTokensPerMinute,omitempty"`
+	LimitUncachedPromptTokensPerMinute *string `json:"limitUncachedPromptTokensPerMinute,omitempty"`
+
+	// Model Base model the resource serves.
+	Model *string `json:"model,omitempty"`
+
+	// OutputTokenPricePerMillion Represents an amount of money with its currency type.
+	OutputTokenPricePerMillion *TypeMoney `json:"outputTokenPricePerMillion,omitempty"`
+
+	// RebalancePolicy Auto-balance setting for the reservation approval creates: ON, or
+	// UNSPECIFIED for off. Unset keeps the policy of the reservation it
+	// replaces (off for a new model). Off leaves an operator's SHADOW in place,
+	// since the account reads SHADOW as off. Customers cannot send SHADOW.
+	// Ignored for a reservation auto-balance does not support (dedicated, or
+	// billed per token), which keeps its policy.
+	RebalancePolicy                       *ThroughputReservationRebalancePolicy `json:"rebalancePolicy,omitempty"`
+	ReservedGeneratedTokensPerMinute      string                                `json:"reservedGeneratedTokensPerMinute"`
+	ReservedPromptTokensPerMinute         string                                `json:"reservedPromptTokensPerMinute"`
+	ReservedUncachedPromptTokensPerMinute string                                `json:"reservedUncachedPromptTokensPerMinute"`
+	Resource                              string                                `json:"resource"`
+
+	// UncachedInputTokenPricePerMillion Represents an amount of money with its currency type.
+	UncachedInputTokenPricePerMillion *TypeMoney `json:"uncachedInputTokenPricePerMillion,omitempty"`
+}
+
+// ThroughputReservationRequestRequestSource Who asked for the change.
+//
+//   - REQUEST_SOURCE_UNSPECIFIED: A customer or an operator filed the request.
+//   - REQUEST_SOURCE_AUTO_REBALANCE: The daily auto-balance job filed it, re-splitting an opted-in
+//
+// reservation's floors across its token buckets at the same $/min.
+type ThroughputReservationRequestRequestSource string
+
+// TokenUsageRowLane Lanes partition an account's token usage: every token is counted in
+// exactly one lane, and the lanes sum to total usage. Nested (not
+// top-level) so the bare value names stay scoped to this message and the
+// JSON strings remain "RESERVED", "PAYGO", "ELASTIC_BURST", "DEDICATED".
+//
+//   - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
+//   - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
+//   - ELASTIC_BURST: Serverless tokens above the standard ceiling, served from spare capacity.
+//   - DEDICATED: Tokens served by the account's own deployments.
+type TokenUsageRowLane string
+
 // ToolCall Represents a tool call made by the model.
 type ToolCall struct {
 	// Arguments The arguments for the function call as a JSON string (for function_call type).
@@ -6502,6 +8035,14 @@ type TrainingSessionReferenceState string
 // TrainingShapeTrainerMode Trainer execution mode used for validated launch-profile matching.
 type TrainingShapeTrainerMode string
 
+// UploadProviderKeyRequestAwsIamRole AWS IAM Role credentials for Amazon Bedrock.
+type UploadProviderKeyRequestAwsIamRole struct {
+	// RoleArn Commercial AWS IAM Role ARN. Must match `arn:aws:iam::*:role/FireworksBedrock*`,
+	// e.g. `arn:aws:iam::123456789012:role/FireworksBedrockExample`.
+	// After trimming, must be 20-2048 characters with no embedded whitespace/control characters.
+	RoleArn string `json:"roleArn"`
+}
+
 // UsageInfo Usage statistics.
 type UsageInfo struct {
 	// CompletionTokens The number of tokens in the generated completion
@@ -6523,8 +8064,24 @@ type UsageInfo struct {
 	TotalTokens int `json:"total_tokens"`
 }
 
+// UsageReportSettingsBreakdown - TOOL: Not supported yet: usage is not attributed to tools.
+//   - USER: Each account member's usage, split by model. ACCOUNT scope only.
+//   - USER_SUMMARY: One row per account member: spend, tokens, savings and top model.
+//
+// ACCOUNT scope only.
+type UsageReportSettingsBreakdown string
+
+// UsageReportSettingsFrequency defines model for UsageReportSettingsFrequency.
+type UsageReportSettingsFrequency string
+
 // UserUsageLimitIncreaseRequestRequestState Lifecycle state of the request.
 type UserUsageLimitIncreaseRequestRequestState string
+
+// UserUsageLimitsEffectiveLimitSource - ACCOUNT_DEFAULT: The effective limit is the account default, which means the user has
+// neither an override nor a group cap.
+//   - USER_OVERRIDE: The effective limit is a user override.
+//   - GROUP_ASSIGNMENT: The effective limit is a group assignment.
+type UserUsageLimitsEffectiveLimitSource string
 
 // ValidateAssertionsResponseValidateAssertionError defines model for ValidateAssertionsResponseValidateAssertionError.
 type ValidateAssertionsResponseValidateAssertionError struct {
@@ -6550,6 +8107,24 @@ type ValidationErrorLoc1 = int
 type ValidationError_Loc_Item struct {
 	union json.RawMessage
 }
+
+// VerifyFoundryWorkloadIdentityResponseCheckResult Result of one verification step.
+type VerifyFoundryWorkloadIdentityResponseCheckResult struct {
+	// Details Failure details, or the customer's fix when `ok` is false.
+	Details *string `json:"details,omitempty"`
+
+	// Name Check name, e.g. `issuer_mint`, `entra_exchange`, `arm_read`, `foundry_access`.
+	Name *string `json:"name,omitempty"`
+
+	// Ok Whether the step passed.
+	Ok *bool `json:"ok,omitempty"`
+}
+
+// VirtualTargetPricing Pricing describes how usage on the target is billed. Virtual targets
+// never carry a fixed catalog price.
+//
+//   - SELECTED_MODEL: Billed at the price of the model/provider selected for each request.
+type VirtualTargetPricing string
 
 // ZeroDataRetentionPolicyInferencePolicy Enforcement for Inference, including chat and completion requests, stored
 // or background responses, and batch inference.
@@ -6588,6 +8163,12 @@ type GatewayAccount struct {
 	// AccountType The type of the account.
 	AccountType *AccountAccountType `json:"accountType,omitempty"`
 
+	// AccountVerification - NOT_VERIFIED: Not verified, or the verification was cleared by a newer risk signal.
+	//  - CARD_3DS_VERIFIED: A card passed 3D Secure (three_d_secure.result = authenticated).
+	//  - BANK_ACCOUNT_VERIFIED: A US bank account was linked through Stripe Financial Connections.
+	AccountVerification *AccountAccountVerification `json:"accountVerification,omitempty"`
+	AccountVerifyTime   *time.Time                  `json:"accountVerifyTime,omitempty"`
+
 	// CreateTime The creation time of the account.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
@@ -6604,7 +8185,12 @@ type GatewayAccount struct {
 	NotificationSettings *GatewayNotificationSettings `json:"notificationSettings,omitempty"`
 
 	// ProductivityOnly Marks this account as productivity/coding-only. Set once at account creation.
-	ProductivityOnly *bool `json:"productivityOnly,omitempty"`
+	ProductivityOnly *bool  `json:"productivityOnly,omitempty"`
+	RatelimitTier    *int32 `json:"ratelimitTier,omitempty"`
+
+	// ScimEnabled Deprecated: whether a WorkOS organization ID is configured.
+	// This is a legacy compatibility signal and does not indicate directory readiness.
+	ScimEnabled *bool `json:"scimEnabled,omitempty"`
 
 	// State The state of the account.
 	State *GatewayAccountState `json:"state,omitempty"`
@@ -6625,8 +8211,57 @@ type GatewayAccountRateLimit struct {
 	EffectiveLimit float64 `json:"effectiveLimit"`
 
 	// Metric Which rate-limit metric this row describes.
-	Metric AccountRateLimitMetric `json:"metric"`
+	Metric GatewayAccountRateLimitMetric `json:"metric"`
 }
+
+// GatewayAccountRateLimitMetric Which rate-limit metric this row describes.
+type GatewayAccountRateLimitMetric string
+
+// GatewayAccountServerlessMetricWindow The window behind TTFT_MS and OUTPUT_TPS series. These metrics are read from
+// per-minute rollups, so bounds are whole minutes.
+//
+// The window keeps the requested duration but ends no later than data_through:
+// a request ending after the newest finalized minute is moved earlier, never
+// shortened. Buckets start at start_time and each covers one interval; a
+// point's timestamp is its bucket start, and the value describes
+// [timestamp, timestamp + interval). Minutes after the last whole bucket are
+// excluded, so end_time can be earlier than start_time plus the requested
+// duration.
+//
+// A point is omitted, never reported as zero, when its bucket has a minute
+// that was not ingested, has fewer than 20 qualifying samples, or has the
+// percentile in the open top bucket (above 500 seconds for TTFT_MS, above
+// 1000 tokens per second for OUTPUT_TPS). Percentile points must not be
+// averaged or otherwise combined.
+type GatewayAccountServerlessMetricWindow struct {
+	// DataThrough End of the newest minute whose ingestion is final. Unset when no minute
+	// has been ingested.
+	DataThrough *time.Time `json:"dataThrough,omitempty"`
+
+	// EndTime End of the last whole bucket.
+	EndTime *time.Time `json:"endTime,omitempty"`
+
+	// Interval Bucket length.
+	Interval *string `json:"interval,omitempty"`
+
+	// StartTime Start of the first bucket.
+	StartTime *time.Time `json:"startTime,omitempty"`
+
+	// Status Ingestion coverage of [start_time, end_time).
+	Status *GatewayAccountServerlessMetricWindowStatus `json:"status,omitempty"`
+
+	// UncoveredMinutes Minutes in [start_time, end_time) that were not ingested.
+	UncoveredMinutes *string `json:"uncoveredMinutes,omitempty"`
+}
+
+// GatewayAccountServerlessMetricWindowStatus Whether every minute in the window was ingested.
+//
+//   - COMPLETE: Every minute in [start_time, end_time) was ingested.
+//   - INCOMPLETE: Some minutes were not ingested. Points for buckets containing them are
+//
+// omitted.
+//   - UNAVAILABLE: No ingested data is available for the window.
+type GatewayAccountServerlessMetricWindowStatus string
 
 // GatewayAccountState defines model for gatewayAccountState.
 type GatewayAccountState string
@@ -6648,8 +8283,8 @@ type GatewayAccountUsage struct {
 // account. The default cap and enforcement mode are stored; the usage rollup is
 // computed at read time.
 type GatewayAccountUsageLimits struct {
-	// DefaultUserLimit The default per-user cap applied to every user without an override. Unset
-	// means no default cap (users are unlimited unless individually capped).
+	// DefaultUserLimit The fallback per-user cap, applied to users with neither an override nor a
+	// group cap. Unset means no default cap (those users are unlimited).
 	DefaultUserLimit *TypeMoney `json:"defaultUserLimit,omitempty"`
 
 	// EnforcementMode Enforcement mode applied to the per-user caps in this account.
@@ -6677,6 +8312,7 @@ type GatewayAccountUsageLimitsEnforcementMode string
 // GatewayApiKey defines model for gatewayApiKey.
 type GatewayApiKey struct {
 	// Annotations Optional key-value annotations for this API key.
+	// Max 8 KiB; developer_pass_id is reserved.
 	Annotations *map[string]string `json:"annotations,omitempty"`
 
 	// CreateTime Timestamp indicating when the API key was created.
@@ -6688,7 +8324,9 @@ type GatewayApiKey struct {
 	// Email Email of the user who owns this API key.
 	Email *string `json:"email,omitempty"`
 
-	// ExpireTime Timestamp indicating when the API key will expire. API keys have a maximum expiration of 1 year (365 days); a value later than that is rejected. If not set on create, the key expires 1 year after creation.
+	// ExpireTime Timestamp indicating when the API key will expire.
+	// On create, an omitted value defaults to 1 year. An explicit value must be
+	// in the future and at most 1 year out.
 	ExpireTime *time.Time `json:"expireTime,omitempty"`
 
 	// IsFirepass True when this key is a FirePass inference key.
@@ -6795,6 +8433,12 @@ type GatewayAwsS3ModelSource struct {
 	AccessSecret *string `json:"accessSecret,omitempty"`
 	RoleArn      *string `json:"roleArn,omitempty"`
 
+	// RoleArnSecret Account-owned Fireworks secret whose value is the AWS role ARN used by
+	// encrypted imports. The role trust policy must restrict the workload token
+	// audience to this Fireworks account. No AWS access key is stored in the
+	// import operation. Format: accounts/{account}/secrets/{secret_id}.
+	RoleArnSecret *string `json:"roleArnSecret,omitempty"`
+
 	// S3Bucket The S3 bucket name.
 	S3Bucket string `json:"s3Bucket"`
 
@@ -6814,9 +8458,9 @@ type GatewayAzureBlobModelSource struct {
 	// Path The path prefix within the container.
 	Path *string `json:"path,omitempty"`
 
-	// SasTokenSecret Reference to a Fireworks secret containing the Azure SAS token.
+	// SasTokenSecret Reference to a Fireworks secret containing the full HTTPS container SAS URL.
 	// Format: accounts/{account}/secrets/{secret_id}
-	// The secret's value should contain the SAS token.
+	// The URL storage account and container must match this request.
 	// Create a secret first using the Secrets API, then reference it here.
 	SasTokenSecret *string `json:"sasTokenSecret,omitempty"`
 
@@ -6842,6 +8486,98 @@ type GatewayAzureBlobStorageConfig struct {
 	// Mutually exclusive with credentials_secret.
 	ManagedIdentityClientId *string `json:"managedIdentityClientId,omitempty"`
 	TenantId                *string `json:"tenantId,omitempty"`
+}
+
+// GatewayAzurePtuLimit A multi-tenant PTU allocation for one tenant + model pair. Not a resource;
+// identified by tenant_id and model.
+type GatewayAzurePtuLimit struct {
+	// ActivePtuCount The PTU count currently enforced. Differs from ptu_count while a request
+	// is PENDING or was REJECTED, and is zero when no allocation is active yet.
+	ActivePtuCount *int32 `json:"activePtuCount,omitempty"`
+
+	// ActiveSpilloverTenantId The spillover target currently in effect, or empty when none. Differs from
+	// spillover_tenant_id until the first allocation for this tenant + model is
+	// enforced.
+	ActiveSpilloverTenantId *string    `json:"activeSpilloverTenantId,omitempty"`
+	CreateTime              *time.Time `json:"createTime,omitempty"`
+
+	// Model The model name this PTU limit applies to, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `json:"model"`
+
+	// ProcessingScope Where the deployment's traffic is processed. Must be GLOBAL; unset means
+	// GLOBAL.
+	ProcessingScope *GatewayProcessingScope `json:"processingScope,omitempty"`
+
+	// PtuCount Provisioned throughput units. On a request this is the requested count; on a
+	// response it is the most recently requested count.
+	PtuCount int32 `json:"ptuCount"`
+
+	// SpilloverTenantId Tenant id of the PayGo limit (AzureTpmLimit) that serves requests above
+	// this allocation's PTU limit. The PayGo limit must exist on the same model
+	// with the same processing scope. Unset or empty means no spillover. On a
+	// response, the most recently requested target.
+	SpilloverTenantId *string `json:"spilloverTenantId,omitempty"`
+
+	// State Status of the most recent request for this tenant + model.
+	State *GatewayAzurePtuLimitState `json:"state,omitempty"`
+
+	// TenantId Opaque Microsoft Foundry tenant id, prefixed as msft-foundry-prod-{id}.
+	// The suffix must match ^[a-z]([a-z0-9-]{0,43}[a-z0-9])?$.
+	TenantId   string     `json:"tenantId"`
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayAzurePtuLimitState Status of the allocation's most recent request:
+//
+//	ACTIVE   - an approved allocation is enforced (see active_ptu_count).
+//	PENDING  - a manual-approval request is awaiting review; the previously
+//	           active allocation (if any) still applies until it is approved.
+//	REJECTED - the most recent request was rejected; the active allocation is
+//	           left unchanged.
+type GatewayAzurePtuLimitState string
+
+// GatewayAzureTpmLimit A serverless TPM (tokens-per-minute) limit for one Microsoft Foundry
+// pay-as-you-go (PayGo) tenant + model pair. Not a resource; identified by
+// tenant_id and model.
+type GatewayAzureTpmLimit struct {
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// InputTpm Total input tokens per minute.
+	InputTpm string `json:"inputTpm"`
+
+	// Model The model name this TPM limit applies to, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `json:"model"`
+
+	// ProcessingScope Where the deployment's traffic is processed. Unset on the first Set means
+	// GLOBAL. A later Set with a different scope re-records it and moves the limit
+	// to the new serving deployment group; unset on a later Set keeps the current
+	// value. The one exception: a GLOBAL limit that multi-tenant PTU allocations
+	// spill into cannot move out of GLOBAL.
+	ProcessingScope *GatewayProcessingScope `json:"processingScope,omitempty"`
+
+	// State Lifecycle state of the limit.
+	State *GatewayAzureTpmLimitState `json:"state,omitempty"`
+
+	// TenantId Opaque Microsoft Foundry tenant id.
+	// The part after the prefix must match ^[a-z]([a-z0-9-]{0,43}[a-z0-9])?$.
+	TenantId   string     `json:"tenantId"`
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayAzureTpmLimitState Lifecycle state of the limit.
+type GatewayAzureTpmLimitState string
+
+// GatewayAzureWorkloadIdentity Microsoft Foundry workload identity federation upload fields; no secret is
+// uploaded, the customer's federated credential trusts the Fireworks issuer.
+type GatewayAzureWorkloadIdentity struct {
+	// ClientId Entra application (client) ID (GUID) with the federated credential.
+	ClientId string `json:"clientId"`
+
+	// Endpoint Foundry resource endpoint, e.g. `https://myacct.services.ai.azure.com`.
+	Endpoint string `json:"endpoint"`
+
+	// TenantId Microsoft Entra tenant ID (GUID).
+	TenantId string `json:"tenantId"`
 }
 
 // GatewayBaseModelDetails defines model for gatewayBaseModelDetails.
@@ -6886,11 +8622,16 @@ type GatewayBaseTrainingConfig struct {
 	// Only one of 'base_model' or 'warm_start_from' should be specified.
 	BaseModel *string `json:"baseModel,omitempty"`
 
-	// BatchSize Deprecated: legacy V1 token budget. Training V2 batches by samples via
+	// BatchSize Legacy V1 token-packing budget. V1 SFT, DPO, RFT, and RLOR training paths
+	// use this together with the optional batch_size_samples control. Training V2
+	// SFT and DPO reject nonzero values and batch by samples via
 	// batch_size_samples.
 	BatchSize *int32 `json:"batchSize,omitempty"`
 
-	// BatchSizeSamples The number of samples per gradient batch.
+	// BatchSizeSamples Sample-count batching control. On V1 training paths this works alongside
+	// batch_size: batch_size limits packed tokens per microbatch while this field
+	// limits samples per gradient batch. On Training V2 SFT and DPO, this maps to
+	// examples or preference pairs per optimizer step.
 	BatchSizeSamples *int32 `json:"batchSizeSamples,omitempty"`
 
 	// Epochs The number of epochs to train for.
@@ -6929,11 +8670,38 @@ type GatewayBaseTrainingConfig struct {
 	// MaxContextLength The maximum context length to use with the model.
 	MaxContextLength *int32 `json:"maxContextLength,omitempty"`
 
+	// Optimizer Optimizer family for a trainable service-mode trainer: "adamw" or "dimuon".
+	// Supported only for dedicated trainers; managed jobs reject an explicit value.
+	// Fixed at trainer creation, independently of the training shape. When
+	// omitted, uses AdamW. DiMuon requires LoRA and no projection head.
+	// Model creation and optimizer steps must use the same family.
+	Optimizer *string `json:"optimizer,omitempty"`
+
 	// OptimizerWeightDecay Weight decay (L2 regularization) for optimizer.
 	OptimizerWeightDecay *float32 `json:"optimizerWeightDecay,omitempty"`
 
 	// OutputModel The model ID to be assigned to the resulting fine-tuned model. If not specified, the job ID will be used.
 	OutputModel *string `json:"outputModel,omitempty"`
+
+	// ProjectionHeadDim Adds a trainable linear projection over each token's final hidden state,
+	// separate from the language-model logits. The value specifies the number of
+	// outputs per token: use 1 for scalar value prediction, such as a critic, or
+	// a larger value for vector or categorical predictions. Projection outputs
+	// have shape [tokens, projection_head_dim] and are available through the
+	// projection forward and custom-loss training APIs.
+	//
+	// Supported only for service-mode trainers. The dimension is fixed for the
+	// trainer's lifetime and must match when restoring its checkpoints. Any
+	// compatible validated training shape may be used. Set a positive value to
+	// enable the head. When unset or 0, this field does not request a head and
+	// does not remove one supplied through legacy trainer arguments.
+	ProjectionHeadDim *int32 `json:"projectionHeadDim,omitempty"`
+
+	// SamplerCheckpointSaveIntervalSteps Step interval for promotable sampler checkpoints in managed SFT/DPO/ORPO
+	// jobs. A positive value enables periodic sampler checkpoints at this
+	// cadence. When unset or set to 0, no intermediate sampler checkpoints are
+	// saved. Resumable DCP checkpoints use a separate server-managed cadence.
+	SamplerCheckpointSaveIntervalSteps *int32 `json:"samplerCheckpointSaveIntervalSteps,omitempty"`
 
 	// TrainerShardingScheme Structured trainer sharding/parallelism configuration.
 	TrainerShardingScheme *GatewayTrainerShardingScheme `json:"trainerShardingScheme,omitempty"`
@@ -6968,6 +8736,13 @@ type GatewayBatchInferenceJob struct {
 	// public input (duration) + one public derived deadline (this timestamp)).
 	ExpireTime *time.Time `json:"expireTime,omitempty"`
 
+	// InferenceEndpoint The inference API endpoint used for every row in this job. The control
+	// plane constructs the gateway URL from this value; dataset row URLs are
+	// validated but never used as transport destinations.
+	//
+	// Unspecified defaults to CHAT_COMPLETIONS for backwards compatibility.
+	InferenceEndpoint *BatchInferenceJobInferenceEndpoint `json:"inferenceEndpoint,omitempty"`
+
 	// InferenceParameters Parameters controlling the inference process.
 	InferenceParameters *GatewayBatchInferenceJobInferenceParameters `json:"inferenceParameters,omitempty"`
 
@@ -6998,8 +8773,8 @@ type GatewayBatchInferenceJob struct {
 	OutputDatasetId *string `json:"outputDatasetId,omitempty"`
 
 	// Placement The desired geographic region where the batch inference job runs.
-	// Set `multi_region` to limit the job to a region group (US, CANADA,
-	// EUROPE, APAC, or GLOBAL). If unspecified, the job runs in any supported region.
+	// Set `multi_region` to limit the job to a region group (US, NOT_US,
+	// EUROPE, APAC, CANADA, or GLOBAL). If unspecified, the job runs in any supported region.
 	Placement *GatewayPlacement `json:"placement,omitempty"`
 
 	// Precision The precision with which the model should be served.
@@ -7021,19 +8796,12 @@ type GatewayBatchInferenceJob struct {
 	// UpdateTime The update time for the batch inference job.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
 
-	// WaitingOnCapacity True only while a job that has ALREADY started running is briefly
-	// re-acquiring capacity after a mid-run preemption/stockout (i.e. it
-	// regressed from RUNNING back to an internal PENDING/CREATING phase and is
-	// waiting to resume). This is intentionally a transient sub-status annotation
-	// on a job whose customer-facing `state` stays RUNNING — NOT a distinct
-	// `state` value: the job is still running (progress is saved, it auto-resumes)
-	// so introducing a new terminal-or-not enum value would force every state
-	// consumer (SDK/CLI/internal maps/billing) to special-case "still running."
-	// It drives the customer-facing "Briefly paused — waiting on capacity" card.
-	// It must NOT be set during first-time provisioning before the job has ever
-	// run, and is cleared once the job returns to RUNNING or reaches a terminal
-	// state. So "state=RUNNING, waiting_on_capacity=true" means: running, momentarily
-	// paused while it re-acquires capacity.
+	// WaitingOnCapacity True while the job is waiting for compute capacity. Set when a job that
+	// had started is interrupted by preemption or a stockout, and when a job
+	// that has not started is still waiting for its deployment to be scheduled.
+	// A job that is downloading or initializing its model is not waiting on
+	// capacity. Output only. Cleared once the job is running again or reaches a
+	// terminal state.
 	WaitingOnCapacity *bool `json:"waitingOnCapacity,omitempty"`
 }
 
@@ -7059,6 +8827,35 @@ type GatewayBatchInferenceJobInferenceParameters struct {
 	TopP *float32 `json:"topP,omitempty"`
 }
 
+// GatewayBedrockTarget defines model for gatewayBedrockTarget.
+type GatewayBedrockTarget struct {
+	// AwsRegion AWS source region from the allowlist, e.g. `us-east-1`.
+	AwsRegion string `json:"awsRegion"`
+
+	// ModelId Foundation-model id, geo-prefixed profile id, or ARN.
+	ModelId string `json:"modelId"`
+}
+
+// GatewayBillableCheckpoint One billable checkpoint in an account's billable checkpoint listing.
+type GatewayBillableCheckpoint struct {
+	// CheckpointId The checkpoint's name, unique under its owner.
+	CheckpointId *string `json:"checkpointId,omitempty"`
+
+	// CreateTime When the checkpoint was created.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// Name The checkpoint's resource name:
+	// accounts/{account}/rlorTrainerJobs/{job}/checkpoints/{checkpoint} or
+	// accounts/{account}/trainingRuns/{run}/checkpoints/{checkpoint}.
+	Name *string `json:"name,omitempty"`
+
+	// Owner The owning trainer job or training run resource name.
+	Owner *string `json:"owner,omitempty"`
+
+	// SizeBytes Total bytes stored under the checkpoint.
+	SizeBytes *string `json:"sizeBytes,omitempty"`
+}
+
 // GatewayBillingSettings defines model for gatewayBillingSettings.
 type GatewayBillingSettings struct {
 	// CreditAutoReloadAmount The amount to auto-reload the account's credit balance.
@@ -7066,7 +8863,8 @@ type GatewayBillingSettings struct {
 	CreditAutoReloadAmount *TypeMoney `json:"creditAutoReloadAmount,omitempty"`
 
 	// CreditAutoReloadThreshold The threshold at which to auto-reload the account's credit balance.
-	// Must be less than $100,000.
+	// Must be less than $100,000. When credit_auto_reload_amount is under $100,
+	// this must be at most $100.
 	CreditAutoReloadThreshold *TypeMoney `json:"creditAutoReloadThreshold,omitempty"`
 
 	// EnableCreditAutoReload If true, the account will auto-reload its credit balance.
@@ -7075,6 +8873,12 @@ type GatewayBillingSettings struct {
 
 	// UpdateTime The time the billing settings were last updated.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayCheckPTUDeploymentCapacityResponse defines model for gatewayCheckPTUDeploymentCapacityResponse.
+type GatewayCheckPTUDeploymentCapacityResponse struct {
+	// CanDeploy Whether the scheduler currently has enough GPU headroom to place the PTU order.
+	CanDeploy *bool `json:"canDeploy,omitempty"`
 }
 
 // GatewayCheckpointAvailability defines model for gatewayCheckpointAvailability.
@@ -7089,6 +8893,24 @@ type GatewayCheckpointAvailability struct {
 	// leave this unset when the backing storage is not tied to one runtime region.
 	Region     *GatewayRegion `json:"region,omitempty"`
 	UpdateTime *time.Time     `json:"updateTime,omitempty"`
+}
+
+// GatewayCheckpointStorageSummary An account's stored checkpoint bytes, from the current scrape snapshot.
+type GatewayCheckpointStorageSummary struct {
+	// BillableBytes Bytes that will be charged.
+	BillableBytes *string `json:"billableBytes,omitempty"`
+
+	// MeteredThrough Watermark: hours ending at or before this have frozen billable values —
+	// final, not delivered; Orb delivery is asynchronous. MAX(HoursSetThrough)
+	// over the root's COMPLETE generations, absent when no hour is set yet.
+	MeteredThrough *time.Time `json:"meteredThrough,omitempty"`
+	Name           *string    `json:"name,omitempty"`
+
+	// SnapshotTime When the snapshot behind these numbers was taken.
+	SnapshotTime *time.Time `json:"snapshotTime,omitempty"`
+
+	// TotalBytes Total bytes of the account's billable checkpoints.
+	TotalBytes *string `json:"totalBytes,omitempty"`
 }
 
 // GatewayCheckpointType - CHECKPOINT_TYPE_INFERENCE_BASE: Inference-ready checkpoint (full-parameter, HuggingFace format).
@@ -7106,6 +8928,37 @@ type GatewayCheckpointAvailability struct {
 //
 // Not promotable; used for training resume.
 type GatewayCheckpointType string
+
+// GatewayClientFacingDeploymentEvent A deployment lifecycle event, in its customer-facing (filtered/transformed)
+// form. The on-disk event in the deployment_events DynamoDB table may carry
+// more or different fields than this; the deployment_server maps each on-disk
+// event type to this customer-facing shape and omits events that are not
+// surfaced to customers (e.g. internal-only event types). The mapping is
+// defined per event type in the deployment_events package, so adding a new
+// customer-facing event type does not change this proto.
+type GatewayClientFacingDeploymentEvent struct {
+	// CreatedAt The time the event was recorded, as epoch seconds. Deprecated: use
+	// created_at_time, which carries a proper google.protobuf.Timestamp. Kept for
+	// backwards compatibility with existing clients until they migrate.
+	CreatedAt *string `json:"createdAt,omitempty"`
+
+	// CreatedAtTime The time the event was recorded. Preferred over the deprecated created_at
+	// (epoch-seconds int64); clients should read this field and fall back to
+	// created_at only when unset.
+	CreatedAtTime *time.Time `json:"createdAtTime,omitempty"`
+
+	// Details Per-event-type structured details (e.g. base_model, region, replica
+	// bounds). Values are stringified; the UI renders them generically. This
+	// keeps the proto stable as new event types are added.
+	Details *map[string]string `json:"details,omitempty"`
+
+	// EventType The event type, e.g. "deployment.created". Stable on-disk identifier.
+	EventType *string `json:"eventType,omitempty"`
+
+	// Summary A short, human-readable summary of the event, e.g.
+	// "Deployment created by alice@fireworks.ai".
+	Summary *string `json:"summary,omitempty"`
+}
 
 // GatewayCluster defines model for gatewayCluster.
 type GatewayCluster struct {
@@ -7302,6 +9155,40 @@ type GatewayCodeSnippets struct {
 // GatewayConstantLRSchedule Constant learning rate held flat after warmup (legacy default). No decay knobs.
 type GatewayConstantLRSchedule = map[string]interface{}
 
+// GatewayContinualLearningDatasetSelection Selects whole, possibly ongoing sessions; conditions combine with AND.
+// Sessions need an associated Signal and resolved identity at the job's cutoff.
+// Reuses the Signal layer's stable account/session split: ~80% TRAIN / 20% HOLDOUT.
+type GatewayContinualLearningDatasetSelection struct {
+	// Filter ListTraces filter over model_requested, model_used, outcome or started_at.
+	// Any matching trace selects the whole session snapshot; empty adds no filter.
+	// Quote enum values, for example outcome = "TRACE_OUTCOME_SUCCEEDED".
+	Filter *string `json:"filter,omitempty"`
+
+	// FirstTraceTimeRange Range for the earliest trace started_at in the full snapshot before filtering.
+	FirstTraceTimeRange *GatewayContinualLearningTimeRange `json:"firstTraceTimeRange,omitempty"`
+
+	// LastTraceTimeRange Range for the latest trace started_at in the full snapshot before filtering.
+	// This is not session completion; absent means no restriction on the last trace.
+	LastTraceTimeRange *GatewayContinualLearningTimeRange `json:"lastTraceTimeRange,omitempty"`
+}
+
+// GatewayContinualLearningJobProgress Training progress, separate from lifecycle state and failure status.
+type GatewayContinualLearningJobProgress struct {
+	// Percent Training completion across all epochs, from 0 to 100; omit if unknown.
+	// Absence differs from explicit zero. Saving results may remain at 100;
+	// the job's state determines lifecycle completion.
+	Percent *int32 `json:"percent,omitempty"`
+}
+
+// GatewayContinualLearningTimeRange A half-open timestamp range with at least one bound; omitted bounds are unbounded.
+type GatewayContinualLearningTimeRange struct {
+	// EndTime Exclusive upper bound; absent means no upper bound.
+	EndTime *time.Time `json:"endTime,omitempty"`
+
+	// StartTime Inclusive lower bound; absent means no lower bound.
+	StartTime *time.Time `json:"startTime,omitempty"`
+}
+
 // GatewayConversationConfig defines model for gatewayConversationConfig.
 type GatewayConversationConfig struct {
 	// Style The chat template to use.
@@ -7337,6 +9224,48 @@ type GatewayCosineLRSchedule struct {
 	MinLrRatio *float32 `json:"minLrRatio,omitempty"`
 }
 
+// GatewayCreateDeploymentRequest defines model for gatewayCreateDeploymentRequest.
+type GatewayCreateDeploymentRequest struct {
+	// AcceptShapelessRisk Explicit opt-out of deployment shapes, allowing a custom config directly.
+	// Mutually exclusive with setting deployment.deployment_shape. Warning:
+	// shapeless deployments skip pre-validated configurations and are much more
+	// likely to fail at creation. Currently accepted but not enforced.
+	AcceptShapelessRisk *bool `json:"acceptShapelessRisk,omitempty"`
+
+	// Deployment The properties of the deployment being created.
+	Deployment GatewayDeployment `json:"deployment"`
+
+	// DeploymentId The ID of the deployment. If not specified, a random ID will be generated.
+	DeploymentId *string `json:"deploymentId,omitempty"`
+
+	// DisableAutoDeploy By default, a deployment created with a currently undeployed base model
+	// will be deployed to this deployment. If true, this auto-deploy function
+	// is disabled.
+	DisableAutoDeploy *bool `json:"disableAutoDeploy,omitempty"`
+
+	// DisableSpeculativeDecoding Omission inherits the deployment shape's speculation default, then model defaults.
+	// True disables drafting. False allows shape/model defaults to apply.
+	DisableSpeculativeDecoding *bool `json:"disableSpeculativeDecoding,omitempty"`
+
+	// Parent The resource name of the parent account.
+	Parent string `json:"parent"`
+
+	// SkipImageTagValidation If true, skip the image tag policy validation that blocks certain image tags.
+	// This allows creating deployments with image tags that would otherwise be blocked.
+	SkipImageTagValidation *bool `json:"skipImageTagValidation,omitempty"`
+
+	// SkipShapeValidation By default, a deployment will ensure the deployment shape provided is validated.
+	// If true, we will not require the deployment shape to be validated.
+	SkipShapeValidation *bool `json:"skipShapeValidation,omitempty"`
+
+	// ValidateOnly If true, this will not create the deployment, but will return the deployment
+	// that would be created.
+	ValidateOnly *bool `json:"validateOnly,omitempty"`
+}
+
+// GatewayCredentialType Type of authentication material stored for a provider.
+type GatewayCredentialType string
+
 // GatewayCreditRedemption defines model for gatewayCreditRedemption.
 type GatewayCreditRedemption struct {
 	// CreateTime The creation time of the credit redemption (i.e. when the credit code was redeemed).
@@ -7349,6 +9278,7 @@ type GatewayCreditRedemption struct {
 
 // GatewayCriterion defines model for gatewayCriterion.
 type GatewayCriterion struct {
+	// CodeSnippets Backlog: APICriteria api_criteria;
 	CodeSnippets *GatewayCodeSnippets  `json:"codeSnippets,omitempty"`
 	Description  *string               `json:"description,omitempty"`
 	Name         *string               `json:"name,omitempty"`
@@ -7408,6 +9338,9 @@ type GatewayDebugReinforcementFineTuningJobResponse struct {
 type GatewayDeployedModel struct {
 	// CreateTime The creation time of the resource.
 	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy The email address of the user who created this deployed model.
+	CreatedBy *string `json:"createdBy,omitempty"`
 
 	// Default If true, this is the default target when querying this model without
 	// the `#<deployment>` suffix.
@@ -7472,12 +9405,12 @@ type GatewayDeployment struct {
 	// AcceleratorType The type of accelerator to use.
 	AcceleratorType *GatewayAcceleratorType `json:"acceleratorType,omitempty"`
 
-	// ActiveModelVersion The model version that is currently active and applied to running replicas of a deployment.
+	// ActiveModelVersion Deprecated: the model-version rollout path has no production usage.
+	// The model version that is currently active and applied to running replicas of a deployment.
 	ActiveModelVersion *string `json:"activeModelVersion,omitempty"`
 
 	// Annotations Annotations to identify deployment properties.
 	// Key/value pairs may be used by external tools or other services.
-	// Customer-managed keys supplied during deployment creation must begin with "custom/"; bare keys return HTTP 403 (PERMISSION_DENIED). See [Deployment Tags](/deployments/deployment-tags) for tag management and migration guidance.
 	// Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix.
 	Annotations *map[string]string `json:"annotations,omitempty"`
 
@@ -7492,11 +9425,20 @@ type GatewayDeployment struct {
 	// CreateTime The creation time of the deployment.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// CreatedBy The email address of the user who created this deployment.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
 	// DeleteTime The time at which the resource will be soft deleted.
 	DeleteTime *time.Time `json:"deleteTime,omitempty"`
 
 	// DeploymentShape The name of the deployment shape that this deployment is using.
 	// On the server side, this will be replaced with the deployment shape version name.
+	//
+	// On create, may also be "default": the server picks a default validated
+	// shape version for the base model.
+	//
+	// Prefer this over manual accelerator_type/accelerator_count sizing; use
+	// MatchDeploymentShapeVersions to find a compatible shape for a model.
 	DeploymentShape *string `json:"deploymentShape,omitempty"`
 
 	// DeploymentTemplate The name of the deployment template to use for this deployment. Only
@@ -7530,18 +9472,20 @@ type GatewayDeployment struct {
 	// Must be fewer than 64 characters long.
 	DisplayName *string `json:"displayName,omitempty"`
 
-	// DraftModel The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model
-	// If empty, speculative decoding using a draft model is disabled.
-	// Default is the base model's default_draft_model. Set
-	// CreateDeploymentRequest.disable_speculative_decoding to false to disable
-	// this behavior.
+	// DraftModel The draft model name for speculative decoding. e.g.
+	// accounts/fireworks/models/my-draft-model, or the in-checkpoint literals
+	// "mtp" or "dspark".
+	// If empty, defaults from the base model or auto-selects a compatible
+	// in-checkpoint drafter. Set
+	// CreateDeploymentRequest.disable_speculative_decoding to true to disable
+	// this defaulting behavior.
 	DraftModel *string `json:"draftModel,omitempty"`
 
 	// DraftTokenCount The number of candidate tokens to generate per step for speculative
 	// decoding.
-	// Default is the base model's draft_token_count. Set
-	// CreateDeploymentRequest.disable_speculative_decoding to false to disable
-	// this behavior.
+	// Defaults from the base model or its compatible in-checkpoint drafter. Set
+	// CreateDeploymentRequest.disable_speculative_decoding to true to disable
+	// this defaulting behavior.
 	DraftTokenCount *int32 `json:"draftTokenCount,omitempty"`
 
 	// EnableAddons If true, PEFT addons are enabled for this deployment.
@@ -7557,9 +9501,15 @@ type GatewayDeployment struct {
 	// Serverless will be set to true when creating deployment.
 	EnableSessionAffinity *bool `json:"enableSessionAffinity,omitempty"`
 
-	// ExpireTime Deprecated: This field is deprecated and no longer causes auto-deletion.
-	// The time at which this deployment will automatically be deleted.
-	ExpireTime        *time.Time                   `json:"expireTime,omitempty"`
+	// HideAcceleratorCount Whether to hide the accelerator count and type for deployment.
+	// Output-only signal used by the console to hide infra details; setting it
+	// is restricted to superusers.
+	HideAcceleratorCount *bool `json:"hideAcceleratorCount,omitempty"`
+
+	// HideReplicaCount Whether to hide the replica count and related stats for the deployment.
+	// Output-only signal used by the console to hide infra details; setting it
+	// is restricted to superusers.
+	HideReplicaCount  *bool                        `json:"hideReplicaCount,omitempty"`
 	HotLoadBucketType *DeploymentHotLoadBucketType `json:"hotLoadBucketType,omitempty"`
 	HotLoadBucketUrl  *string                      `json:"hotLoadBucketUrl,omitempty"`
 	HotLoadTrainerJob *string                      `json:"hotLoadTrainerJob,omitempty"`
@@ -7574,6 +9524,9 @@ type GatewayDeployment struct {
 	// will accept before shedding load. Requests that arrive while a replica is
 	// already at this limit are rejected early with HTTP 429 instead of
 	// queueing — a per-replica admission gate for controlling tail latency.
+	// Availability depends on the deployment configuration. Use
+	// validateOnly=true to validate support without creating a deployment.
+	// Unsupported configurations reject non-zero values.
 	// When unset (0), the platform default is used.
 	MaxConcurrencyPerReplica *int32 `json:"maxConcurrencyPerReplica,omitempty"`
 
@@ -7586,8 +9539,8 @@ type GatewayDeployment struct {
 	// May be set to 0 to downscale the deployment to 0.
 	MaxReplicaCount *int32 `json:"maxReplicaCount,omitempty"`
 
-	// MaxWithRevocableReplicaCount max_with_revocable_replica_count is max replica count including revocable capacity.
-	// The max revocable capacity will be max_with_revocable_replica_count - max_replica_count.
+	// MaxWithRevocableReplicaCount Deprecated: revocable deployment capacity is no longer supported.
+	// Existing deployments may clear this field by setting it to 0.
 	MaxWithRevocableReplicaCount *int32 `json:"maxWithRevocableReplicaCount,omitempty"`
 
 	// MinReplicaCount The minimum number of replicas.
@@ -7617,6 +9570,12 @@ type GatewayDeployment struct {
 	// PurgeTime The time at which the resource will be hard deleted.
 	PurgeTime *time.Time `json:"purgeTime,omitempty"`
 
+	// RateLimitLoadTargets Map of load metric names to the thresholds used for dedicated-deployment
+	// rate limiting. Keys and values use the same units as
+	// autoscaling_policy.load_targets so the two thresholds can be compared.
+	// An empty map disables dedicated-deployment rate limiting.
+	RateLimitLoadTargets *map[string]float32 `json:"rateLimitLoadTargets,omitempty"`
+
 	// Region The geographic region where the deployment is presently located. This region may change
 	// over time, but within the `placement` constraint.
 	Region       *GatewayRegion `json:"region,omitempty"`
@@ -7626,15 +9585,31 @@ type GatewayDeployment struct {
 	// by tracking replicas in different stages of the deployment lifecycle.
 	ReplicaStats *GatewayReplicaStats `json:"replicaStats,omitempty"`
 
+	// ReservationTarget If specified, this deployment will consume from the specified reservation.
+	// If not specified, the deployment consume non-targeted reservations or use the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
 	// State The state of the deployment.
 	State *GatewayDeploymentState `json:"state,omitempty"`
 
 	// Status Detailed status information regarding the most recent operation.
 	Status *GatewayStatus `json:"status,omitempty"`
 
-	// TargetModelVersion The target model version that is being rolled out to the deployment.
+	// SupportsAutoscaling Whether the deployment's engine is autoscaling-eligible (not whether an
+	// autoscaling policy is set). Derived from `engine`, which is superuser-only.
+	SupportsAutoscaling *bool `json:"supportsAutoscaling,omitempty"`
+
+	// TargetModelVersion Deprecated: the model-version rollout path has no production usage.
+	// The target model version that is being rolled out to the deployment.
 	// In a ready steady state, the target model version is the same as the active model version.
 	TargetModelVersion *string `json:"targetModelVersion,omitempty"`
+
+	// TenantId Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU
+	// deployment. May be set only for deployments in accounts/msft-foundry-prod
+	// and is immutable after creation. When omitted for that account, it defaults
+	// to `msft-foundry-prod`. Customer-specific values must start with the
+	// `msft-foundry-prod-` prefix.
+	TenantId *string `json:"tenantId,omitempty"`
 
 	// UpdateTime The update time for the deployment.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
@@ -7659,13 +9634,18 @@ type GatewayDeploymentShape struct {
 	// CreateTime The creation time of the deployment shape.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// CreatedBy The email address of the user who created this deployment shape.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
 	// Description The description of the deployment shape. Must be fewer than 1000 characters long.
 	Description *string `json:"description,omitempty"`
 
 	// DisableDeploymentSizeValidation If true, the deployment size validation is disabled.
 	DisableDeploymentSizeValidation *bool `json:"disableDeploymentSizeValidation,omitempty"`
 
-	// DisableSpeculativeDecoding DEPRECATED: This field is a no-op. Speculative decoding is configured on deployment.
+	// DisableSpeculativeDecoding Creation default used when the request omits its speculation switch and draft settings.
+	// A true request switch disables drafting; false or omission inherits this default.
+	// Explicit deployment draft fields override shape defaults.
 	DisableSpeculativeDecoding *bool `json:"disableSpeculativeDecoding,omitempty"`
 
 	// DisplayName Human-readable display name of the deployment shape. e.g. "My Deployment Shape"
@@ -7673,14 +9653,12 @@ type GatewayDeploymentShape struct {
 	DisplayName *string `json:"displayName,omitempty"`
 
 	// DraftModel The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model
-	// If empty, speculative decoding using a draft model is disabled.
-	// Default is the base model's default_draft_model.
-	// Deprecated: set default_draft_model on the base model instead.
+	// Optional creation default, applied before model defaults. Empty leaves model selection unchanged.
 	DraftModel *string `json:"draftModel,omitempty"`
 
 	// DraftTokenCount The number of candidate tokens to generate per step for speculative
 	// decoding.
-	// Default is the base model's draft_token_count.
+	// Optional creation default, applied before model defaults. Explicit deployment values win.
 	DraftTokenCount *int32 `json:"draftTokenCount,omitempty"`
 
 	// EnableAddons If true, LORA addons are enabled for deployments created from this shape.
@@ -7710,6 +9688,10 @@ type GatewayDeploymentShape struct {
 
 	// PresetType Type of deployment shape for different deployment configurations.
 	PresetType *DeploymentShapePresetType `json:"presetType,omitempty"`
+
+	// SupportsAutoscaling Whether deployments created from this shape are autoscaling-eligible.
+	// Derived from `engine`, which is superuser-only.
+	SupportsAutoscaling *bool `json:"supportsAutoscaling,omitempty"`
 
 	// UpdateTime The update time for the deployment shape.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
@@ -7775,6 +9757,12 @@ type GatewayDeploymentShardState string
 // additional details on why it failed.
 //   - UPDATING: There are in-progress updates happening with the deployment.
 //   - DELETED: The deployment is soft-deleted.
+//   - PARTIAL_READY: At least one replica is Ready and GPU billing has started. READY means
+//
+// the full release is ready.
+//   - PREEMPTED: A preemptible deployment lost all Ready replicas to preemption. It
+//
+// returns to READY once a replica is Ready again.
 type GatewayDeploymentState string
 
 // GatewayDeveloperPass defines model for gatewayDeveloperPass.
@@ -7819,6 +9807,41 @@ type GatewayDeveloperPassState string
 
 // GatewayDirectRouteType defines model for gatewayDirectRouteType.
 type GatewayDirectRouteType string
+
+// GatewayDirectorySyncConfiguration defines model for gatewayDirectorySyncConfiguration.
+type GatewayDirectorySyncConfiguration struct {
+	// GroupsEnabled Whether the existing directory group capability is enabled.
+	GroupsEnabled *bool `json:"groupsEnabled,omitempty"`
+
+	// InvitationSentTime Time at which the current setup invitation was sent.
+	InvitationSentTime *time.Time `json:"invitationSentTime,omitempty"`
+
+	// ItContactEmail Email address receiving the setup invitation. This field is mutable only
+	// while setup is pending.
+	ItContactEmail *string `json:"itContactEmail,omitempty"`
+
+	// JitLocked Whether pending setup or an active directory prevents JIT enablement.
+	JitLocked *bool   `json:"jitLocked,omitempty"`
+	Name      *string `json:"name,omitempty"`
+
+	// Provider Connected directory provider.
+	Provider *string `json:"provider,omitempty"`
+
+	// State Current setup or connection state.
+	State *GatewayDirectorySyncConfigurationState `json:"state,omitempty"`
+
+	// StateRefreshTime Time at which the persisted directory state was last refreshed.
+	StateRefreshTime *time.Time `json:"stateRefreshTime,omitempty"`
+
+	// StateStale Whether the persisted state could not be refreshed recently.
+	StateStale *bool `json:"stateStale,omitempty"`
+
+	// Status Sanitized details for the current setup or connection state.
+	Status *GatewayStatus `json:"status,omitempty"`
+}
+
+// GatewayDirectorySyncConfigurationState defines model for gatewayDirectorySyncConfigurationState.
+type GatewayDirectorySyncConfigurationState string
 
 // GatewayDistributionBucket DistributionBucket holds a per-metric histogram + summary stats over a
 // single chunk's worth of samples.
@@ -7876,6 +9899,13 @@ type GatewayDpoJob struct {
 	Dataset     string  `json:"dataset"`
 	DisplayName *string `json:"displayName,omitempty"`
 
+	// EvalAutoCarveout Whether to auto-carve the dataset for eval. Supported for DPO only, not ORPO.
+	EvalAutoCarveout *bool `json:"evalAutoCarveout,omitempty"`
+
+	// EvaluationDataset The name of a separate preference dataset to use for held-out evaluation.
+	// Supported for DPO only, not ORPO.
+	EvaluationDataset *string `json:"evaluationDataset,omitempty"`
+
 	// LossConfig Loss configuration for the training job.
 	// If not specified, defaults to DPO loss.
 	// Set method to ORPO for ORPO training.
@@ -7885,6 +9915,17 @@ type GatewayDpoJob struct {
 	// Purpose Scheduling purpose for this job.
 	Purpose *GatewayPurpose `json:"purpose,omitempty"`
 
+	// RendererHuggingFaceRepoId Curated renderer Hugging Face repo ID used by Training V2 to select the
+	// concrete chat renderer for this job. This is selected from Fireworks'
+	// supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct".
+	// It is only used for renderer selection; tokenizer loading still uses the
+	// managed model artifacts.
+	RendererHuggingFaceRepoId *string `json:"rendererHuggingFaceRepoId,omitempty"`
+
+	// ReservationTarget If specified, this job will consume from the specified reservation.
+	// If not specified, the job consumes non-targeted reservations or uses the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
 	// State JobState represents the state an asynchronous job can be in.
 	//
 	//  - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention.
@@ -7893,8 +9934,20 @@ type GatewayDpoJob struct {
 	// trainers within the checkpoint retention window). The internal row is
 	// still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on
 	// public responses.
-	State  *GatewayJobState `json:"state,omitempty"`
-	Status *GatewayStatus   `json:"status,omitempty"`
+	State *GatewayJobState `json:"state,omitempty"`
+
+	// StateTimestamps When the job entered each state, oldest first. A new entry is appended
+	// only when the state changes. Jobs created before this field existed have
+	// an empty list; missing entries mean the time is unknown.
+	StateTimestamps *[]GatewayJobStateTimestamp `json:"stateTimestamps,omitempty"`
+	Status          *GatewayStatus              `json:"status,omitempty"`
+
+	// ThinkingTraceHistoryMode Controls whether assistant thinking traces from earlier turns remain in
+	// later preference-training contexts. This does not enable or disable
+	// thinking generation. When unspecified, the registered model's default
+	// renderer (or the existing renderer fallback for an unregistered model) is
+	// used.
+	ThinkingTraceHistoryMode *GatewayThinkingTraceHistoryMode `json:"thinkingTraceHistoryMode,omitempty"`
 
 	// TrainerLogsSignedUrl The signed URL for the trainer logs file (stdout/stderr).
 	// Only populated if the account has trainer log reading enabled.
@@ -7903,7 +9956,7 @@ type GatewayDpoJob struct {
 	// TrainingConfig Common training configurations.
 	TrainingConfig *GatewayBaseTrainingConfig `json:"trainingConfig,omitempty"`
 
-	// UseReservation Whether to try the account's reservation capacity before falling back to shared trainer capacity.
+	// UseReservation Whether to require the account's reservation capacity. Shared trainer capacity is not used.
 	UseReservation *bool `json:"useReservation,omitempty"`
 
 	// WandbConfig The Weights & Biases team/user account for logging job progress.
@@ -7942,23 +9995,40 @@ type GatewayEksCluster struct {
 	WorkloadIdentityPoolProviderId *string `json:"workloadIdentityPoolProviderId,omitempty"`
 }
 
-// GatewayEncryptionState EncryptionState is the authoritative, per-resource CMEK marker: the single
-// source of truth for whether a resource's customer-data artifacts are
-// encrypted. It is stamped at resource creation from the owning account's CMEK
-// config and is immutable for the resource's life, so a resource always reads
-// back with the state it was created under regardless of the account's current
-// flag. The encrypt-on-write / decrypt-on-read decision for the resource's
-// data keys off this field.
+// GatewayEncryptionState EncryptionState records how a resource's customer-data artifacts are stored.
+// Readers use the recorded state rather than the account's current key
+// configuration, so legacy and encrypted resources can coexist. A plaintext
+// resource may move to an encrypted state only after its ciphertext is complete.
 //
-//   - ENCRYPTION_STATE_UNSPECIFIED: Unstamped/legacy rows that predate CMEK. Treated as PLAINTEXT.
-//   - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext (Fireworks-owned, no CMEK).
-//   - ENCRYPTION_STATE_CMEK: Customer-data artifacts are CMEK-encrypted; reads MUST decrypt (fail-closed).
+//   - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled.
+//   - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext.
+//   - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key.
+//   - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key.
 type GatewayEncryptionState string
+
+// GatewayEstimateDpoJobCostResponse defines model for gatewayEstimateDpoJobCostResponse.
+type GatewayEstimateDpoJobCostResponse struct {
+	// DatasetEstimatedTokenCount Estimated dataset tokens before epochs and training-token multipliers.
+	DatasetEstimatedTokenCount *string `json:"datasetEstimatedTokenCount,omitempty"`
+
+	// EstimatedCost Estimated USD charge. Eligible shared Muse LoRA DPO is zero; dedicated,
+	// full-parameter and ORPO jobs retain preference-training pricing.
+	EstimatedCost *TypeMoney `json:"estimatedCost,omitempty"`
+
+	// TrainingTokenCount Estimated billable training tokens, including epochs and model multipliers.
+	TrainingTokenCount *string `json:"trainingTokenCount,omitempty"`
+}
 
 // GatewayEstimateSupervisedFineTuningJobCostResponse defines model for gatewayEstimateSupervisedFineTuningJobCostResponse.
 type GatewayEstimateSupervisedFineTuningJobCostResponse struct {
+	// DatasetEstimatedTokenCount Estimated tokens in the dataset (from DTS stats), before epoch/turn multipliers.
+	DatasetEstimatedTokenCount *string `json:"datasetEstimatedTokenCount,omitempty"`
+
 	// EstimatedCost Represents an amount of money with its currency type.
 	EstimatedCost *TypeMoney `json:"estimatedCost,omitempty"`
+
+	// TrainingTokenCount Billable training tokens for this job shape (dataset tokens × epoch/turn/model multipliers).
+	TrainingTokenCount *string `json:"trainingTokenCount,omitempty"`
 }
 
 // GatewayEvalProtocol defines model for gatewayEvalProtocol.
@@ -8051,10 +10121,19 @@ type GatewayEvaluator struct {
 	Requirements    *string                 `json:"requirements,omitempty"`
 
 	// Source Source information for the evaluator codebase.
-	Source     *EvaluatorSource       `json:"source,omitempty"`
-	State      *GatewayEvaluatorState `json:"state,omitempty"`
-	Status     *GatewayStatus         `json:"status,omitempty"`
-	UpdateTime *time.Time             `json:"updateTime,omitempty"`
+	Source     *GatewayEvaluatorSource `json:"source,omitempty"`
+	State      *GatewayEvaluatorState  `json:"state,omitempty"`
+	Status     *GatewayStatus          `json:"status,omitempty"`
+	UpdateTime *time.Time              `json:"updateTime,omitempty"`
+}
+
+// GatewayEvaluatorSource defines model for gatewayEvaluatorSource.
+type GatewayEvaluatorSource struct {
+	// GithubRepositoryName Normalized GitHub repository name (e.g. owner/repository) when the source is GitHub.
+	GithubRepositoryName *string `json:"githubRepositoryName,omitempty"`
+
+	// Type Identifies how the evaluator source code is provided.
+	Type *EvaluatorSourceType `json:"type,omitempty"`
 }
 
 // GatewayEvaluatorState defines model for gatewayEvaluatorState.
@@ -8079,18 +10158,11 @@ type GatewayEvaluatorVersion struct {
 // the deployments as much as possible.
 type GatewayEvenLoadStrategy = map[string]interface{}
 
-// GatewayExternalKey ExternalKey is an account-level, customer-managed KMS key registration for
-// CMEK envelope encryption. It is a collection — an account may
-// hold several keys at once — with exactly one marked primary. The primary
-// wraps newly minted DEKs; older keys stay active so data wrapped under them
-// still decrypts (the rotation/migration story is inherently multi-key). The
-// whole resource is Fireworks-operator (superuser) managed.
-//
-// Fireworks reaches the customer KMS as a single shared Google OIDC identity
-// (a global per-env subject), scoped per account by minting tokens with
-// aud = account_id, pinned in the customer's own KMS trust. So these configs
-// carry identity *references* only — never long-lived secrets — and Fireworks
-// provisions nothing per account.
+// GatewayExternalKey ExternalKey registers a customer-managed KMS key for CMEK envelope
+// encryption. An account may hold several, with exactly one marked primary: the
+// primary wraps newly minted DEKs, and older keys stay active so data already
+// wrapped under them still decrypts. Configs name identities Fireworks
+// authenticates as, never secrets. Fireworks-operator (superuser) managed.
 type GatewayExternalKey struct {
 	// CreateTime Creation timestamp.
 	CreateTime *time.Time `json:"createTime,omitempty"`
@@ -8119,12 +10191,41 @@ type GatewayFakeCluster struct {
 	ProjectId   *string `json:"projectId,omitempty"`
 }
 
+// GatewayFoundryTarget defines model for gatewayFoundryTarget.
+type GatewayFoundryTarget struct {
+	// Deployment Foundry deployment name to route to, e.g. `claude-opus-5-dep`.
+	Deployment string `json:"deployment"`
+
+	// Region Azure region of the deployment, e.g. `eastus`. Discovered server-side
+	// when the binding is saved; any client-supplied value is ignored.
+	Region *string `json:"region,omitempty"`
+
+	// Sku Azure deployment SKU, e.g. `GlobalStandard`. Discovered server-side when
+	// the binding is saved; any client-supplied value is ignored.
+	Sku *string `json:"sku,omitempty"`
+}
+
+// GatewayFoundryWorkloadIdentity Microsoft Foundry WIF settings of a provider key.
+type GatewayFoundryWorkloadIdentity struct {
+	// ClientId Entra application (client) ID (GUID).
+	ClientId *string `json:"clientId,omitempty"`
+
+	// Endpoint Foundry resource endpoint, e.g. `https://myacct.services.ai.azure.com`.
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// TenantId Microsoft Entra tenant ID (GUID).
+	TenantId *string `json:"tenantId,omitempty"`
+}
+
 // GatewayGatewayAbortTrainingRunMaterializationBody defines model for gatewayGatewayAbortTrainingRunMaterializationBody.
 type GatewayGatewayAbortTrainingRunMaterializationBody struct {
 	// Status Failure reason to persist on the run. If omitted, the server uses
 	// UNAVAILABLE with a generic materialization failure message.
 	Status *GatewayStatus `json:"status,omitempty"`
 }
+
+// GatewayGatewayAcceptUserInvitationBody defines model for gatewayGatewayAcceptUserInvitationBody.
+type GatewayGatewayAcceptUserInvitationBody = map[string]interface{}
 
 // GatewayGatewayAliasEvaluatorVersionBody Assigns or updates a user-specified alias for a given revision.
 type GatewayGatewayAliasEvaluatorVersionBody struct {
@@ -8135,17 +10236,93 @@ type GatewayGatewayAliasEvaluatorVersionBody struct {
 // GatewayGatewayApproveUserUsageLimitIncreaseRequestBody defines model for gatewayGatewayApproveUserUsageLimitIncreaseRequestBody.
 type GatewayGatewayApproveUserUsageLimitIncreaseRequestBody = map[string]interface{}
 
+// GatewayGatewayBeginDirectorySyncSetupBody defines model for gatewayGatewayBeginDirectorySyncSetupBody.
+type GatewayGatewayBeginDirectorySyncSetupBody struct {
+	// AcknowledgeJitDisable Explicit acknowledgement that beginning setup disables JIT provisioning.
+	// The handler rejects false.
+	AcknowledgeJitDisable bool `json:"acknowledgeJitDisable"`
+
+	// ItContactEmail Email address of the identity-provider administrator.
+	ItContactEmail string `json:"itContactEmail"`
+}
+
+// GatewayGatewayBindProviderKeyBody defines model for gatewayGatewayBindProviderKeyBody.
+type GatewayGatewayBindProviderKeyBody struct {
+	// ProviderKey Format: accounts/{account}/providerKeys/{key_id}
+	// Same account as name; provider_type must match the binding.
+	ProviderKey string `json:"providerKey"`
+
+	// Routes Full replacement of the binding's route set. At most 50 entries.
+	// The canonical Nexus model ID must be unique. Encoded set must not exceed 4096 bytes.
+	Routes *[]GatewayModelRoute `json:"routes,omitempty"`
+}
+
+// GatewayGatewayCancelDirectorySyncSetupBody defines model for gatewayGatewayCancelDirectorySyncSetupBody.
+type GatewayGatewayCancelDirectorySyncSetupBody = map[string]interface{}
+
 // GatewayGatewayCancelDpoJobBody defines model for gatewayGatewayCancelDpoJobBody.
 type GatewayGatewayCancelDpoJobBody = map[string]interface{}
 
 // GatewayGatewayCancelReinforcementFineTuningJobBody defines model for gatewayGatewayCancelReinforcementFineTuningJobBody.
 type GatewayGatewayCancelReinforcementFineTuningJobBody = map[string]interface{}
 
+// GatewayGatewayCancelRewardGuidedFineTuningJobBody Requests cancellation. Unclaimed PENDING jobs become CANCELLED; active jobs
+// remain CANCELLING until stopped. Repeated cancellation of CANCELLING or
+// CANCELLED succeeds. COMPLETED training can still have active evaluation;
+// cancelling it preserves the published model and COMPLETED training state.
+// Fully terminal jobs return FAILED_PRECONDITION without changing the result.
+type GatewayGatewayCancelRewardGuidedFineTuningJobBody = map[string]interface{}
+
+// GatewayGatewayCancelRewardModelTrainingJobBody Requests cancellation. Unclaimed PENDING jobs become CANCELLED; active jobs
+// remain CANCELLING until stopped. Repeated cancellation of CANCELLING or
+// CANCELLED succeeds. COMPLETED training can still have active evaluation;
+// cancelling it preserves the published model and COMPLETED training state.
+// Fully terminal jobs return FAILED_PRECONDITION without changing the result.
+type GatewayGatewayCancelRewardModelTrainingJobBody = map[string]interface{}
+
 // GatewayGatewayCancelRlorTrainerJobBody defines model for gatewayGatewayCancelRlorTrainerJobBody.
 type GatewayGatewayCancelRlorTrainerJobBody = map[string]interface{}
 
 // GatewayGatewayCancelSupervisedFineTuningJobBody defines model for gatewayGatewayCancelSupervisedFineTuningJobBody.
 type GatewayGatewayCancelSupervisedFineTuningJobBody = map[string]interface{}
+
+// GatewayGatewayCancelThroughputReservationRequestBody defines model for gatewayGatewayCancelThroughputReservationRequestBody.
+type GatewayGatewayCancelThroughputReservationRequestBody = map[string]interface{}
+
+// GatewayGatewayCheckPTUDeploymentCapacityBody CheckPTUDeploymentCapacityRequest asks whether a Microsoft Foundry PTU order
+// can be placed right now.
+type GatewayGatewayCheckPTUDeploymentCapacityBody struct {
+	// BaseModel Base model resource name, e.g. accounts/fireworks/models/{model_id}.
+	BaseModel string `json:"baseModel"`
+
+	// DeploymentShape Deployment shape resource name, e.g.
+	// accounts/fireworks/deploymentShapes/{shape_id}. Supplies the accelerator
+	// type and per-replica GPU count the check sizes against.
+	DeploymentShape string `json:"deploymentShape"`
+
+	// FoundryTenantId Deprecated alias for tenant_id. Kept for backwards compatibility.
+	FoundryTenantId *string `json:"foundryTenantId,omitempty"`
+
+	// MaxReplicaCount Autoscaling ceiling for the deployment. Capacity is checked against this
+	// count, so the answer covers the deployment fully scaled out.
+	MaxReplicaCount int32 `json:"maxReplicaCount"`
+
+	// MinReplicaCount Autoscaling floor for the deployment. May be 0 for scale-to-zero, and must
+	// not exceed max_replica_count.
+	MinReplicaCount *int32 `json:"minReplicaCount,omitempty"`
+
+	// MultiRegion Geo scope for the capacity probe: GLOBAL, US, EUROPE, or APAC.
+	// Defaults to GLOBAL when omitted.
+	MultiRegion *GatewayMultiRegion `json:"multiRegion,omitempty"`
+
+	// TenantId Opaque Microsoft Foundry tenant id used to correlate this check with a
+	// customer offering. Customer-specific values must start with
+	// msft-foundry-prod- and their suffix must match
+	// ^[a-z]([a-z0-9-]{0,43}[a-z0-9])?$. The shared-pool default
+	// msft-foundry-prod is also accepted, and omitted requests default to it.
+	// Canonical field for new clients.
+	TenantId *string `json:"tenantId,omitempty"`
+}
 
 // GatewayGatewayCreateApiKeyBody defines model for gatewayGatewayCreateApiKeyBody.
 type GatewayGatewayCreateApiKeyBody struct {
@@ -8162,10 +10339,11 @@ type GatewayGatewayCreateClusterBody struct {
 
 // GatewayGatewayCreateDatasetBody defines model for gatewayGatewayCreateDatasetBody.
 type GatewayGatewayCreateDatasetBody struct {
-	Dataset         GatewayDataset `json:"dataset"`
-	DatasetId       string         `json:"datasetId"`
-	Filter          *string        `json:"filter,omitempty"`
-	SourceDatasetId *string        `json:"sourceDatasetId,omitempty"`
+	Dataset   GatewayDataset `json:"dataset"`
+	DatasetId string         `json:"datasetId"`
+
+	// SourceDatasetId If set, indicates we are creating a new dataset by transforming this existing dataset ID.
+	SourceDatasetId *string `json:"sourceDatasetId,omitempty"`
 }
 
 // GatewayGatewayCreateEvaluationBody defines model for gatewayGatewayCreateEvaluationBody.
@@ -8192,6 +10370,20 @@ type GatewayGatewayCreateEvaluatorV2Body struct {
 	EvaluatorId *string          `json:"evaluatorId,omitempty"`
 }
 
+// GatewayGatewayCreateGroupMemberBody defines model for gatewayGatewayCreateGroupMemberBody.
+type GatewayGatewayCreateGroupMemberBody struct {
+	// GroupMember The properties of the membership being created. Every field on GroupMember
+	// is output only, so this may be omitted; user_id alone identifies the
+	// membership.
+	GroupMember *GatewayGroupMember `json:"groupMember,omitempty"`
+
+	// UserId The ID of the user to add to the group. e.g. alice
+	// This is a bare user ID within the same account as the group, not a fully
+	// qualified user resource name, and must name an existing user. It becomes the
+	// final segment of the membership's resource name.
+	UserId string `json:"userId"`
+}
+
 // GatewayGatewayCreateModelBody defines model for gatewayGatewayCreateModelBody.
 type GatewayGatewayCreateModelBody struct {
 	// Cluster The resource name of the BYOC cluster to which this model belongs.
@@ -8209,10 +10401,20 @@ type GatewayGatewayCreateModelBody struct {
 // GatewayGatewayDebugReinforcementFineTuningJobBody defines model for gatewayGatewayDebugReinforcementFineTuningJobBody.
 type GatewayGatewayDebugReinforcementFineTuningJobBody = map[string]interface{}
 
+// GatewayGatewayDeclineUserInvitationBody defines model for gatewayGatewayDeclineUserInvitationBody.
+type GatewayGatewayDeclineUserInvitationBody = map[string]interface{}
+
 // GatewayGatewayDeleteApiKeyBody defines model for gatewayGatewayDeleteApiKeyBody.
 type GatewayGatewayDeleteApiKeyBody struct {
 	// KeyId The key ID for the API key.
 	KeyId string `json:"keyId"`
+}
+
+// GatewayGatewayDeleteDeploymentTagsBody defines model for gatewayGatewayDeleteDeploymentTagsBody.
+type GatewayGatewayDeleteDeploymentTagsBody struct {
+	// Keys Non-empty list of `custom/*` keys to delete; missing keys are ignored.
+	// Keys are ASCII with at most 128 characters.
+	Keys []string `json:"keys"`
 }
 
 // GatewayGatewayDeployModelVersionBody defines model for gatewayGatewayDeployModelVersionBody.
@@ -8232,6 +10434,51 @@ type GatewayGatewayFinalizeTrainingRunMaterializationBody struct {
 	ModelId string `json:"modelId"`
 }
 
+// GatewayGatewayGetAccountUsageBody defines model for gatewayGatewayGetAccountUsageBody.
+type GatewayGatewayGetAccountUsageBody struct {
+	// EndTime Costs returned are exclusive of `end_time`.
+	// end_time must not be more than 31 days after start_time.
+	EndTime time.Time `json:"endTime"`
+
+	// Filter Filter usage by dimension. Serverless: "model_name", "api_key_id", "api_key_name", "user_id", "session_id",
+	// "annotations.team", "annotations.project", "annotations.environment". Dedicated:
+	// "deployment_name" plus the same annotation keys. Training: "job_id",
+	// "training_session_id", "job_type", "usage_type", "accelerator_type", "base_model"
+	// plus the same annotation keys.
+	// "session_id" is the opaque client session stamped onto TEXT_COMPLETION_INFERENCE_USAGE
+	// properties; filtering by it restricts to that single session.
+	// When usage_type is unspecified, keys that apply only to one stream are ignored on the others
+	// (e.g. "deployment_name" is ignored for serverless and training; "model_name" / "api_key_id" /
+	// "api_key_name" / "user_id" / "session_id" are ignored for dedicated and training; "job_id" / "training_session_id" / "job_type" are ignored for
+	// serverless and dedicated).
+	// Example: {"annotations.team": {values: ["search"]}} or
+	// {"model_name": {values: ["accounts/acct/models/a", "accounts/acct/models/b"]}}.
+	Filter *map[string]GetAccountUsageRequestFilterValues `json:"filter,omitempty"`
+
+	// GroupBy Dimensions to group usage by (multiple values allowed; each is a separate GROUP BY column).
+	// Serverless: "model_name", "api_key_id", "api_key_name", "user_id", "session_id", "annotations.team", "annotations.project", "annotations.environment".
+	// Dedicated: "deployment_name", "accelerator_type", and the same annotation keys.
+	// Training: "job_id", "training_session_id", "job_type", "usage_type", "accelerator_type", "base_model", and the same annotation keys.
+	// When usage_type is unspecified, dimensions that apply only to one stream are ignored on the others
+	// (e.g. "deployment_name" is ignored for serverless and training; "model_name" / "api_key_id" / "api_key_name" / "user_id" / "session_id"
+	// are ignored for dedicated and training; "job_id" / "training_session_id" / "job_type" are ignored for serverless and dedicated).
+	// "session_id" is the opaque client session from billing properties (serverless-only, high cardinality):
+	// prefer filtering by a single session; grouping by it can fan out to one row per session.
+	// Example: ["annotations.team", "model_name"] or ["user_id", "model_name"] or ["api_key_id", "api_key_name"].
+	// If empty: serverless aggregates by model name; dedicated defaults to deployment and accelerator type;
+	// training aggregates by job_id, training_session_id, job_type, usage_type, accelerator_type and base_model.
+	GroupBy *[]string `json:"groupBy,omitempty"`
+
+	// StartTime Costs returned are inclusive of `start_time`.
+	// start_time must be before end_time.
+	StartTime time.Time `json:"startTime"`
+	Timezone  *string   `json:"timezone,omitempty"`
+
+	// UsageType Usage type to query usage for
+	// If not specified, returns all usage types (serverless, dedicated deployments, and training).
+	UsageType *GatewayGetAccountUsageRequestUsageType `json:"usageType,omitempty"`
+}
+
 // GatewayGatewayGetDatasetUploadEndpointBody defines model for gatewayGatewayGetDatasetUploadEndpointBody.
 type GatewayGatewayGetDatasetUploadEndpointBody struct {
 	// FilenameToSize A mapping from the file name to its size in bytes.
@@ -8249,6 +10496,11 @@ type GatewayGatewayGetEvaluatorUploadEndpointBody struct {
 
 // GatewayGatewayGetModelUploadEndpointBody defines model for gatewayGatewayGetModelUploadEndpointBody.
 type GatewayGatewayGetModelUploadEndpointBody struct {
+	// AcceptServerSideEncryption Required for FIREWORKS_MANAGED models. The caller sends plaintext bytes
+	// to the storage proxy, which encrypts before writing the object. Older
+	// clients that encrypt locally must fail closed rather than double-encrypt.
+	AcceptServerSideEncryption *bool `json:"acceptServerSideEncryption,omitempty"`
+
 	// EnableResumableUpload If true, enable resumable upload instead of PUT.
 	EnableResumableUpload *bool `json:"enableResumableUpload,omitempty"`
 
@@ -8270,6 +10522,12 @@ type GatewayGatewayImportModelBody struct {
 	AzureBlobSource *GatewayAzureBlobModelSource `json:"azureBlobSource,omitempty"`
 }
 
+// GatewayGatewayLoadThroughputReservationLoraBody defines model for gatewayGatewayLoadThroughputReservationLoraBody.
+type GatewayGatewayLoadThroughputReservationLoraBody struct {
+	// Model Model owned by the reservation's customer account.
+	Model *string `json:"model,omitempty"`
+}
+
 // GatewayGatewayLoadTrainingSessionStateBody LoadTrainingSessionState loads/switches the LoRA adapter on a
 // session. The `Execute*` prefix is the Fireworks-internal convention for
 // side-effecting state transitions on an existing resource (vs. AIP-136's
@@ -8277,6 +10535,12 @@ type GatewayGatewayImportModelBody struct {
 type GatewayGatewayLoadTrainingSessionStateBody struct {
 	// Path Adapter checkpoint path to load into the training session.
 	Path string `json:"path"`
+}
+
+// GatewayGatewayLogRlorTrainerJobMetricsBody defines model for gatewayGatewayLogRlorTrainerJobMetricsBody.
+type GatewayGatewayLogRlorTrainerJobMetricsBody struct {
+	// Records Metric observations to append. At most 100 records per request.
+	Records []GatewayRlorTrainerJobMetricRecord `json:"records"`
 }
 
 // GatewayGatewayLogTrainingSessionMetricsBody defines model for gatewayGatewayLogTrainingSessionMetricsBody.
@@ -8288,17 +10552,8 @@ type GatewayGatewayLogTrainingSessionMetricsBody struct {
 
 // GatewayGatewayMatchDeploymentShapeVersionsBody defines model for gatewayGatewayMatchDeploymentShapeVersionsBody.
 type GatewayGatewayMatchDeploymentShapeVersionsBody struct {
-	// CreateDeploymentRequest The deployment create request to match deployment shape versions for. The full CreateDeploymentRequest schema is accepted here — including fields like `deployment.enableAddons` that affect shape compatibility — only the most common fields are listed below. See the Create Deployment reference page for the complete request schema.
-	CreateDeploymentRequest struct {
-		// Deployment The properties of the deployment being created.
-		Deployment *struct {
-			// BaseModel The base model the deployment will serve.
-			BaseModel *string `json:"baseModel,omitempty"`
-
-			// EnableAddons If true, the deployment can serve LoRA addons. When set, only shapes with the MULTI_LORA capability are returned.
-			EnableAddons *bool `json:"enableAddons,omitempty"`
-		} `json:"deployment,omitempty"`
-	} `json:"createDeploymentRequest"`
+	// CreateDeploymentRequest The deployment create request to match deployment shape versions for.
+	CreateDeploymentRequest GatewayCreateDeploymentRequest `json:"createDeploymentRequest"`
 }
 
 // GatewayGatewayPrepareModelBody defines model for gatewayGatewayPrepareModelBody.
@@ -8345,6 +10600,14 @@ type GatewayGatewayPromoteCheckpointBody struct {
 	TrainerJobId        *string `json:"trainerJobId,omitempty"`
 }
 
+// GatewayGatewayPromoteTrainingJobCheckpointBody defines model for gatewayGatewayPromoteTrainingJobCheckpointBody.
+type GatewayGatewayPromoteTrainingJobCheckpointBody struct {
+	// AsyncPromotion Optional request-level opt-in for long-running checkpoint promotion.
+	AsyncPromotion *bool  `json:"asyncPromotion,omitempty"`
+	BaseModel      string `json:"baseModel"`
+	OutputModel    string `json:"outputModel"`
+}
+
 // GatewayGatewayPromoteTrainingSessionCheckpointBody defines model for gatewayGatewayPromoteTrainingSessionCheckpointBody.
 type GatewayGatewayPromoteTrainingSessionCheckpointBody struct {
 	// BaseModel Base Model resource name the training run started from.
@@ -8355,18 +10618,50 @@ type GatewayGatewayPromoteTrainingSessionCheckpointBody struct {
 	OutputModel string `json:"outputModel"`
 }
 
+// GatewayGatewayQueryUsageCostReportBody Request for daily serverless token usage and cost by model, user and API key.
+type GatewayGatewayQueryUsageCostReportBody struct {
+	// EndTime Exclusive upper bound. Must be midnight UTC and at most 31 days after
+	// start_time.
+	EndTime time.Time `json:"endTime"`
+
+	// Filter Optional exact-match filters. All populated fields are ANDed.
+	Filter *GatewayUsageCostReportFilter `json:"filter,omitempty"`
+
+	// PageSize Maximum number of rows to return. Zero uses the default of 1,000; values
+	// above 10,000 are clamped.
+	PageSize *int32 `json:"pageSize,omitempty"`
+
+	// PageToken Opaque token from a previous response. Set this to retrieve the next page
+	// while keeping every other request field but page_size unchanged.
+	PageToken *string `json:"pageToken,omitempty"`
+
+	// Scope ACCOUNT requires account administrator access. SELF derives the user from
+	// the authenticated principal and returns only that user's usage.
+	Scope GatewayQueryUsageCostsRequestScope `json:"scope"`
+
+	// StartTime Inclusive lower bound. Must be midnight UTC.
+	StartTime time.Time `json:"startTime"`
+}
+
 // GatewayGatewayQueryUsageCostsBody Request for grouped usage cost subtotals over a time range.
 type GatewayGatewayQueryUsageCostsBody struct {
 	// EndTime Exclusive upper bound for usage event timestamps.
-	EndTime *time.Time `json:"endTime,omitempty"`
+	EndTime time.Time `json:"endTime"`
 
 	// Filter Optional exact-match filters. All populated fields are ANDed.
 	Filter *GatewayUsageCostFilter `json:"filter,omitempty"`
 
-	// GroupBy Dimensions to group by. At most two dimensions may be combined. HOUR and
-	// DAY are mutually exclusive. SESSION is intentionally filter-only to
-	// prevent high-cardinality enumeration.
-	GroupBy *[]QueryUsageCostsRequestDimension `json:"groupBy,omitempty"`
+	// GroupBy Dimensions to group by. At most three dimensions may be combined, of which
+	// at most two may be non-time. A three-dimension breakdown is served only for
+	// an unfiltered ACCOUNT query over at most 32 days. HOUR and DAY are mutually
+	// exclusive. SESSION is intentionally filter-only to prevent high-cardinality
+	// enumeration.
+	//
+	// SERVERLESS_INFERENCE queries group by HOUR, DAY, MODEL, MODEL_TIER, USER,
+	// API_KEY and SERVICE_TIER. TRAINING queries group by DAY, JOB_ID, JOB_TYPE, OFFERING and
+	// TRAINING_SESSION, at most two of them besides OFFERING, over up to 100 days.
+	// TRAINING results are not paginated and hold at most 10,100 rows.
+	GroupBy []GatewayQueryUsageCostsRequestDimension `json:"groupBy"`
 
 	// PageSize For paginated queries, the maximum number of grouped values to return. A
 	// page can contain more rows when each value spans multiple time buckets.
@@ -8377,16 +10672,38 @@ type GatewayGatewayQueryUsageCostsBody struct {
 	// while keeping all other request fields unchanged.
 	PageToken *string `json:"pageToken,omitempty"`
 
+	// Product Product whose usage is priced. Unset means SERVERLESS_INFERENCE.
+	Product *GatewayQueryUsageCostsRequestProduct `json:"product,omitempty"`
+
 	// Scope ACCOUNT requires account administrator access. SELF derives the user ID
 	// from the authenticated principal.
-	Scope *GatewayQueryUsageCostsRequestScope `json:"scope,omitempty"`
+	Scope GatewayQueryUsageCostsRequestScope `json:"scope"`
 
 	// StartTime Inclusive lower bound for usage event timestamps.
-	StartTime *time.Time `json:"startTime,omitempty"`
+	StartTime time.Time `json:"startTime"`
 }
 
 // GatewayGatewayRejectUserUsageLimitIncreaseRequestBody defines model for gatewayGatewayRejectUserUsageLimitIncreaseRequestBody.
 type GatewayGatewayRejectUserUsageLimitIncreaseRequestBody = map[string]interface{}
+
+// GatewayGatewayRenderDatasetPreviewBody defines model for gatewayGatewayRenderDatasetPreviewBody.
+type GatewayGatewayRenderDatasetPreviewBody struct {
+	// BaseModel The base model whose training chat template should render the preview.
+	BaseModel string `json:"baseModel"`
+
+	// ContextLength Rendered datums longer than this token count are omitted.
+	// If omitted or zero, the preview uses a context length of 32768.
+	ContextLength *int32 `json:"contextLength,omitempty"`
+
+	// PageSize The maximum number of source JSONL rows to render.
+	PageSize *int32 `json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous RenderDatasetPreview call.
+	PageToken *string `json:"pageToken,omitempty"`
+}
+
+// GatewayGatewayResendDirectorySyncInvitationBody defines model for gatewayGatewayResendDirectorySyncInvitationBody.
+type GatewayGatewayResendDirectorySyncInvitationBody = map[string]interface{}
 
 // GatewayGatewayResumeDpoJobBody defines model for gatewayGatewayResumeDpoJobBody.
 type GatewayGatewayResumeDpoJobBody = map[string]interface{}
@@ -8407,6 +10724,20 @@ type GatewayGatewayRollbackEvaluatorBody = map[string]interface{}
 type GatewayGatewayScaleDeploymentBody struct {
 	// ReplicaCount The desired number of replicas.
 	ReplicaCount *int32 `json:"replicaCount,omitempty"`
+}
+
+// GatewayGatewaySendTestUsageReportBody defines model for gatewayGatewaySendTestUsageReportBody.
+type GatewayGatewaySendTestUsageReportBody struct {
+	// UsageReport The report settings to preview. They are not saved.
+	UsageReport GatewayUsageReportSettings `json:"usageReport"`
+}
+
+// GatewayGatewaySetDeploymentTagsBody defines model for gatewayGatewaySetDeploymentTagsBody.
+type GatewayGatewaySetDeploymentTagsBody struct {
+	// Tags Non-empty `custom/*` tag patch; only supplied keys change, and adding keys
+	// cannot exceed 64 tags. Keys are ASCII with at most 128 characters; values
+	// are UTF-8 with at most 128 Unicode code points.
+	Tags map[string]string `json:"tags"`
 }
 
 // GatewayGatewaySplitDatasetBody defines model for gatewayGatewaySplitDatasetBody.
@@ -8446,8 +10777,34 @@ type GatewayGatewayTestEvaluationBody struct {
 	SampleData string            `json:"sampleData"`
 }
 
+// GatewayGatewayUnbindProviderKeyBody defines model for gatewayGatewayUnbindProviderKeyBody.
+type GatewayGatewayUnbindProviderKeyBody = map[string]interface{}
+
 // GatewayGatewayUndeleteDeploymentBody defines model for gatewayGatewayUndeleteDeploymentBody.
 type GatewayGatewayUndeleteDeploymentBody = map[string]interface{}
+
+// GatewayGatewayUnloadThroughputReservationLoraBody defines model for gatewayGatewayUnloadThroughputReservationLoraBody.
+type GatewayGatewayUnloadThroughputReservationLoraBody struct {
+	Model *string `json:"model,omitempty"`
+}
+
+// GatewayGatewayUploadProviderKeyBody Uploads exactly one credential: `api_key`, `aws_iam_role` or
+// `foundry_workload_identity`.
+type GatewayGatewayUploadProviderKeyBody struct {
+	// ApiKey Provider API key.
+	ApiKey *string `json:"apiKey,omitempty"`
+
+	// AwsIamRole AWS IAM Role credential for Amazon Bedrock.
+	AwsIamRole  *UploadProviderKeyRequestAwsIamRole `json:"awsIamRole,omitempty"`
+	DisplayName *string                             `json:"displayName,omitempty"`
+
+	// FoundryWorkloadIdentity Microsoft Foundry workload identity federation instead of a Foundry API
+	// key. Only `tenant_id`, `client_id` and `endpoint` are read.
+	FoundryWorkloadIdentity *GatewayAzureWorkloadIdentity `json:"foundryWorkloadIdentity,omitempty"`
+
+	// ProviderType Provider authenticated with a customer-supplied credential.
+	ProviderType GatewayProviderType `json:"providerType"`
+}
 
 // GatewayGatewayValidateAssertionsBody Validate the code assertions. Recommended before creating the evaluation.
 type GatewayGatewayValidateAssertionsBody struct {
@@ -8459,6 +10816,13 @@ type GatewayGatewayValidateDatasetUploadBody = map[string]interface{}
 
 // GatewayGatewayValidateEvaluatorUploadBody defines model for gatewayGatewayValidateEvaluatorUploadBody.
 type GatewayGatewayValidateEvaluatorUploadBody = map[string]interface{}
+
+// GatewayGatewayVerifyFoundryWorkloadIdentityBody Verifies a Microsoft Foundry workload identity before upload (issuer mint,
+// Entra exchange, deployment listing). Writes nothing.
+type GatewayGatewayVerifyFoundryWorkloadIdentityBody struct {
+	// Identity The credential Upload accepts, so the UI sends the same object to both.
+	Identity GatewayAzureWorkloadIdentity `json:"identity"`
+}
 
 // GatewayGetAccountAcceleratorUsageResponse Response with the account's reserved accelerator capacity, allocated
 // accelerators, and pending accelerator demand across deployments and training
@@ -8581,6 +10945,13 @@ type GatewayGetModelUploadEndpointResponse struct {
 	// FilenameToUnsignedUris Unsigned URIs (e.g. s3://bucket/key, gs://bucket/key) for uploading model files.
 	// Returned when the caller has permission to upload to the URIs.
 	FilenameToUnsignedUris *map[string]string `json:"filenameToUnsignedUris,omitempty"`
+
+	// SkippedFiles Requested files the server refused to accept: artifacts that can carry
+	// executable code (trust_remote_code is banned platform-wide). No upload
+	// URL/URI was issued for them, so the upload proceeds without them. The
+	// files are never executed or used by Fireworks serving; models that
+	// require custom code must go through Fireworks support.
+	SkippedFiles *[]string `json:"skippedFiles,omitempty"`
 }
 
 // GatewayGetModelVersionCountResponse defines model for gatewayGetModelVersionCountResponse.
@@ -8591,6 +10962,13 @@ type GatewayGetModelVersionCountResponse struct {
 // GatewayGetReinforcementFineTuningJobMetricsFileResponse defines model for gatewayGetReinforcementFineTuningJobMetricsFileResponse.
 type GatewayGetReinforcementFineTuningJobMetricsFileResponse struct {
 	// SignedUrl The signed URL for the metrics file.
+	SignedUrl *string `json:"signedUrl,omitempty"`
+}
+
+// GatewayGetRlorTrainerJobMetricsFileEndpointResponse defines model for gatewayGetRlorTrainerJobMetricsFileEndpointResponse.
+type GatewayGetRlorTrainerJobMetricsFileEndpointResponse struct {
+	// SignedUrl Signed URL for the client-reported metrics JSONL file.
+	// The URL expires after 24 hours.
 	SignedUrl *string `json:"signedUrl,omitempty"`
 }
 
@@ -8605,6 +10983,79 @@ type GatewayGetRlorTrainerJobPublicLogsResponse struct {
 type GatewayGetTerminationMessageResponse struct {
 	// Message The termination message.
 	Message *string `json:"message,omitempty"`
+}
+
+// GatewayGroup defines model for gatewayGroup.
+type GatewayGroup struct {
+	// CreateTime The creation time of the group.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// Description Free-form description of the group's purpose.
+	// Must be fewer than 101 characters long.
+	Description *string `json:"description,omitempty"`
+
+	// DisplayName Human-readable display name of the group. e.g. "Platform Team"
+	// Must be fewer than 64 characters long.
+	DisplayName *string `json:"displayName,omitempty"`
+	Name        *string `json:"name,omitempty"`
+
+	// UpdateTime The last update time of the group.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayGroupMember GroupMember records that one user belongs to one group. A membership is keyed
+// by the user it names, so the resource name accounts/a/groups/g/members/alice
+// means "user alice is in group g of account a". Because account, group, and
+// user IDs together form the primary key, a user cannot be added to the same
+// group twice.
+type GatewayGroupMember struct {
+	// CreateTime The time the user was added to the group.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+	Name       *string    `json:"name,omitempty"`
+
+	// UpdateTime The last update time of the membership.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayGroupUsageLimitTier defines model for gatewayGroupUsageLimitTier.
+type GatewayGroupUsageLimitTier struct {
+	// CreateTime The creation time of the tier.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// DisplayName Human-readable name of the tier. e.g. "Contractors"
+	// Must be fewer than 64 characters long.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Limit The cap every group assigned to this tier is held to. USD and non-negative;
+	// a $0 cap is a real cap. Must be a distinct amount within the account: a
+	// duplicate of another tier or of the account default is rejected.
+	Limit TypeMoney `json:"limit"`
+	Name  *string   `json:"name,omitempty"`
+
+	// UpdateTime The last update time of the tier.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayGroupUsageLimits GroupUsageLimits is a group's usage-limits singleton: which tier the group is
+// assigned to. Every group has one, assigned or not; an unassigned group reads
+// back with an empty group_usage_limit_tier. Clearing an assignment is an update
+// with that field empty, so there is no Delete RPC.
+type GatewayGroupUsageLimits struct {
+	// CreateTime When this group was first assigned a tier. Switching the group to another
+	// tier leaves this alone; clearing the assignment and assigning again resets
+	// it. Unset when the group has no assignment.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// GroupUsageLimitTier The tier this group is assigned to. Must name a tier in the same account.
+	// Format: accounts/{account}/groupUsageLimitTiers/{tier}
+	// Empty means this group contributes no cap; its members may still be capped by
+	// another of their groups, or by the account default.
+	GroupUsageLimitTier *string `json:"groupUsageLimitTier,omitempty"`
+	Name                *string `json:"name,omitempty"`
+
+	// UpdateTime The time this group's tier assignment was last set or changed. Unset when
+	// the group has no assignment.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
 }
 
 // GatewayIdentityProvider defines model for gatewayIdentityProvider.
@@ -8635,9 +11086,8 @@ type GatewayIdentityProvider struct {
 
 	// JitDefaultRole Default role assigned to JIT-provisioned users.
 	// Valid values: "admin", "user", "contributor", "inference-user".
-	// Only applies when enable_jit_user_provisioning is true and RBAC V2 is enabled.
+	// Only applies when enable_jit_user_provisioning is true.
 	// If empty or unset, defaults to "inference-user" (least privilege).
-	// If RBAC V2 is not enabled for the account, JIT users always get "user" role.
 	JitDefaultRole *string            `json:"jitDefaultRole,omitempty"`
 	Name           *string            `json:"name,omitempty"`
 	OidcConfig     *GatewayOidcConfig `json:"oidcConfig,omitempty"`
@@ -8671,6 +11121,12 @@ type GatewayJobProgress struct {
 	// InputTokens Total number of input tokens processed.
 	InputTokens *int32 `json:"inputTokens,omitempty"`
 
+	// LengthCappedRequests Number of processed requests whose completion finish_reason was "length".
+	// These rows stay in successfully_processed_requests and in the output
+	// dataset. Callers use this count to know a retry is needed and how many
+	// rows it covers.
+	LengthCappedRequests *int32 `json:"lengthCappedRequests,omitempty"`
+
 	// OutputRows Number of output rows generated.
 	OutputRows *int32 `json:"outputRows,omitempty"`
 
@@ -8701,12 +11157,45 @@ type GatewayJobProgress struct {
 // public responses.
 type GatewayJobState string
 
+// GatewayJobStateTimestamp JobStateTimestamp records one entry into a job state. A job keeps these in
+// the order they happened, appending a row only when the state changes.
+// Clients use consecutive entries to show how long each stage lasted.
+type GatewayJobStateTimestamp struct {
+	// State The state the job entered.
+	State *GatewayJobState `json:"state,omitempty"`
+
+	// TransitionTime When the job entered `state`.
+	TransitionTime *time.Time `json:"transitionTime,omitempty"`
+}
+
 // GatewayLLMAssertion defines model for gatewayLLMAssertion.
 type GatewayLLMAssertion struct {
 	EvaluateOptions    *GatewayEvaluateOptions `json:"evaluateOptions,omitempty"`
 	LlmEvaluatorPrompt *string                 `json:"llmEvaluatorPrompt,omitempty"`
 	Prompts            []string                `json:"prompts"`
 	Providers          []GatewayProvider       `json:"providers"`
+}
+
+// GatewayLaneFreshness defines model for gatewayLaneFreshness.
+type GatewayLaneFreshness struct {
+	// DataThrough Newest minute that is final for this lane. Later minutes may still change.
+	DataThrough *time.Time `json:"dataThrough,omitempty"`
+
+	// Lane Lanes partition an account's token usage: every token is counted in
+	// exactly one lane, and the lanes sum to total usage. Nested (not
+	// top-level) so the bare value names stay scoped to this message and the
+	// JSON strings remain "RESERVED", "PAYGO", "ELASTIC_BURST", "DEDICATED".
+	//
+	//  - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
+	//  - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
+	//  - ELASTIC_BURST: Serverless tokens above the standard ceiling, served from spare capacity.
+	//  - DEDICATED: Tokens served by the account's own deployments.
+	Lane *TokenUsageRowLane `json:"lane,omitempty"`
+
+	// UncoveredMinutes Minutes in the requested window this lane can't answer (after
+	// data_through, or outside the lane's lookback). A covered minute
+	// with no row means zero usage.
+	UncoveredMinutes *string `json:"uncoveredMinutes,omitempty"`
 }
 
 // GatewayLearningRateScheduler Learning-rate scheduler applied on top of the base learning rate (after the
@@ -8767,6 +11256,32 @@ type GatewayLinearLRSchedule struct {
 	MinLrRatio *float32 `json:"minLrRatio,omitempty"`
 }
 
+// GatewayListAccountReservedThroughputMetricsResponse defines model for gatewayListAccountReservedThroughputMetricsResponse.
+type GatewayListAccountReservedThroughputMetricsResponse struct {
+	// Series component        on token-total and peak tokens-per-minute metrics,
+	//                    "reserved" for the portion the reservation covered and
+	//                    "overage" for the burst above it. Both are always
+	//                    returned, since that split is the point of asking a
+	//                    reservation about usage; the combined value is their
+	//                    sum. Absent on reservation limits and overage charges,
+	//                    which have no such split.
+	//   usage_identifier the reserved model, router, or deployment. Present only
+	//                    when the request did not name one, since a filtered
+	//                    request already knows what it asked for.
+	//   currency         on overage-cost metrics only, the currency of the charge.
+	Series *[]GatewayTimeSeries `json:"series,omitempty"`
+}
+
+// GatewayListAccountServerlessMetricsResponse defines model for gatewayListAccountServerlessMetricsResponse.
+type GatewayListAccountServerlessMetricsResponse struct {
+	Series *[]GatewayTimeSeries `json:"series,omitempty"`
+
+	// Window The window the series describe. Set for TTFT_MS and OUTPUT_TPS when the
+	// usage identifier or base model has serving deployments, and for
+	// per-adapter base_model requests.
+	Window *GatewayAccountServerlessMetricWindow `json:"window,omitempty"`
+}
+
 // GatewayListAccountServerlessRateLimitsResponse defines model for gatewayListAccountServerlessRateLimitsResponse.
 type GatewayListAccountServerlessRateLimitsResponse struct {
 	// RateLimits Snapshot of effective limits at the end of the requested range (or at the current time if
@@ -8775,6 +11290,16 @@ type GatewayListAccountServerlessRateLimitsResponse struct {
 
 	// Series Time series of peak effective limits per interval, one series per deployment and metric.
 	Series *[]GatewayTimeSeries `json:"series,omitempty"`
+}
+
+// GatewayListAccountTokenUsageResponse defines model for gatewayListAccountTokenUsageResponse.
+type GatewayListAccountTokenUsageResponse struct {
+	// Freshness One entry per lane that answered this request; a lane absent here
+	// has unknown usage for the window (its source failed or is not
+	// registered), which is not the same as zero.
+	Freshness     *[]GatewayLaneFreshness `json:"freshness,omitempty"`
+	NextPageToken *string                 `json:"nextPageToken,omitempty"`
+	Rows          *[]GatewayTokenUsageRow `json:"rows,omitempty"`
 }
 
 // GatewayListAccountsResponse defines model for gatewayListAccountsResponse.
@@ -8801,13 +11326,13 @@ type GatewayListApiKeysResponse struct {
 
 // GatewayListAuditLogsResponse defines model for gatewayListAuditLogsResponse.
 type GatewayListAuditLogsResponse struct {
-	// AuditLogs Matching audit log entries. May be empty while `nextPageToken` is still set, which means the scan has not reached matching entries yet rather than that there are no results. This list may also be shorter than `page_size`.
 	AuditLogs *[]GatewayAuditLogEntry `json:"auditLogs,omitempty"`
 
-	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. This is the only signal that results are exhausted: an empty `auditLogs` list or a short page does not mean the scan is finished.
+	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
 	NextPageToken *string `json:"nextPageToken,omitempty"`
 
-	// TotalSize Always 0 for audit logs. The number of matching entries is not known until the scan completes, so this field cannot be used to size a loop or compute a page count.
+	// TotalSize The total number of request logs matching the request.
 	TotalSize *int32 `json:"totalSize,omitempty"`
 }
 
@@ -8821,6 +11346,18 @@ type GatewayListBatchInferenceJobsResponse struct {
 
 	// TotalSize The total number of batch inference jobs.
 	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListBillableCheckpointsResponse defines model for gatewayListBillableCheckpointsResponse.
+type GatewayListBillableCheckpointsResponse struct {
+	// BillableCheckpoints The account's billable checkpoints.
+	BillableCheckpoints *[]GatewayBillableCheckpoint `json:"billableCheckpoints,omitempty"`
+
+	// NextPageToken A token for the next page; empty on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// SnapshotTime When the snapshot behind these entries was taken.
+	SnapshotTime *time.Time `json:"snapshotTime,omitempty"`
 }
 
 // GatewayListClustersResponse defines model for gatewayListClustersResponse.
@@ -8858,6 +11395,13 @@ type GatewayListDatasetsResponse struct {
 	TotalSize     *int32  `json:"totalSize,omitempty"`
 }
 
+// GatewayListDedicatedThroughputReservationPerformanceMetricsResponse defines model for gatewayListDedicatedThroughputReservationPerformanceMetricsResponse.
+type GatewayListDedicatedThroughputReservationPerformanceMetricsResponse struct {
+	// Series Aggregated series. Labels are empty except for `http_code` on request-error
+	// series and `percentile` on latency series.
+	Series *[]GatewayTimeSeries `json:"series,omitempty"`
+}
+
 // GatewayListDeployedModelsResponse defines model for gatewayListDeployedModelsResponse.
 type GatewayListDeployedModelsResponse struct {
 	DeployedModels *[]GatewayDeployedModel `json:"deployedModels,omitempty"`
@@ -8866,6 +11410,13 @@ type GatewayListDeployedModelsResponse struct {
 	// If this field is omitted, there are no subsequent pages.
 	NextPageToken *string `json:"nextPageToken,omitempty"`
 	TotalSize     *int32  `json:"totalSize,omitempty"`
+}
+
+// GatewayListDeploymentEventsResponse defines model for gatewayListDeploymentEventsResponse.
+type GatewayListDeploymentEventsResponse struct {
+	// DeploymentEvents The customer-facing events, newest first. Internal-only event types are
+	// filtered out; only surfaced event types appear here.
+	DeploymentEvents *[]GatewayClientFacingDeploymentEvent `json:"deploymentEvents,omitempty"`
 }
 
 // GatewayListDeploymentShapeVersionsResponse defines model for gatewayListDeploymentShapeVersionsResponse.
@@ -8983,11 +11534,73 @@ type GatewayListExternalKeysResponse struct {
 	TotalSize *int32 `json:"totalSize,omitempty"`
 }
 
+// GatewayListGroupMembersResponse defines model for gatewayListGroupMembersResponse.
+type GatewayListGroupMembersResponse struct {
+	// GroupMembers The members of the group.
+	GroupMembers *[]GatewayGroupMember `json:"groupMembers,omitempty"`
+
+	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// TotalSize The total number of group members.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListGroupUsageLimitTiersResponse defines model for gatewayListGroupUsageLimitTiersResponse.
+type GatewayListGroupUsageLimitTiersResponse struct {
+	// GroupUsageLimitTiers The tiers defined in the account.
+	GroupUsageLimitTiers *[]GatewayGroupUsageLimitTier `json:"groupUsageLimitTiers,omitempty"`
+
+	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// TotalSize The total number of tiers.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListGroupUsageLimitsResponse defines model for gatewayListGroupUsageLimitsResponse.
+type GatewayListGroupUsageLimitsResponse struct {
+	// GroupUsageLimits One entry per group under the parent, unassigned groups included, ordered by
+	// group id.
+	GroupUsageLimits *[]GatewayGroupUsageLimits `json:"groupUsageLimits,omitempty"`
+
+	// NextPageToken A token to pass as page_token to retrieve the next page. Empty when there
+	// are no further pages.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// TotalSize The total number of groups under the parent.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListGroupsResponse defines model for gatewayListGroupsResponse.
+type GatewayListGroupsResponse struct {
+	// Groups The groups in the account.
+	Groups *[]GatewayGroup `json:"groups,omitempty"`
+
+	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// TotalSize The total number of groups.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
 // GatewayListIdentityProvidersResponse defines model for gatewayListIdentityProvidersResponse.
 type GatewayListIdentityProvidersResponse struct {
 	IdentityProviders *[]GatewayIdentityProvider `json:"identityProviders,omitempty"`
 	NextPageToken     *string                    `json:"nextPageToken,omitempty"`
 	TotalSize         *int32                     `json:"totalSize,omitempty"`
+}
+
+// GatewayListModelPricesResponse defines model for gatewayListModelPricesResponse.
+type GatewayListModelPricesResponse struct {
+	// ModelPrices Entries in ascending (usage_identifier, model_tier) order.
+	ModelPrices *[]GatewayModelPrice `json:"modelPrices,omitempty"`
+
+	// NextPageToken Opaque token for the next page. Empty when no additional page is available.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 // GatewayListModelsResponse defines model for gatewayListModelsResponse.
@@ -9004,6 +11617,20 @@ type GatewayListModelsResponse struct {
 type GatewayListPricingPlansResponse struct {
 	NextPageToken *string               `json:"nextPageToken,omitempty"`
 	PricingPlans  *[]GatewayPricingPlan `json:"pricingPlans,omitempty"`
+	TotalSize     *int32                `json:"totalSize,omitempty"`
+}
+
+// GatewayListProviderKeyBindingsResponse defines model for gatewayListProviderKeyBindingsResponse.
+type GatewayListProviderKeyBindingsResponse struct {
+	NextPageToken       *string                      `json:"nextPageToken,omitempty"`
+	ProviderKeyBindings *[]GatewayProviderKeyBinding `json:"providerKeyBindings,omitempty"`
+	TotalSize           *int32                       `json:"totalSize,omitempty"`
+}
+
+// GatewayListProviderKeysResponse defines model for gatewayListProviderKeysResponse.
+type GatewayListProviderKeysResponse struct {
+	NextPageToken *string               `json:"nextPageToken,omitempty"`
+	ProviderKeys  *[]GatewayProviderKey `json:"providerKeys,omitempty"`
 	TotalSize     *int32                `json:"totalSize,omitempty"`
 }
 
@@ -9025,6 +11652,16 @@ type GatewayListReinforcementFineTuningJobsResponse struct {
 	TotalSize                   *int32                               `json:"totalSize,omitempty"`
 }
 
+// GatewayListReplicaGroupsResponse defines model for gatewayListReplicaGroupsResponse.
+type GatewayListReplicaGroupsResponse struct {
+	// NextPageToken A token that can be sent as page_token to retrieve the next page.
+	NextPageToken *string                `json:"nextPageToken,omitempty"`
+	ReplicaGroups *[]GatewayReplicaGroup `json:"replicaGroups,omitempty"`
+
+	// TotalSize The total number of replica groups.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
 // GatewayListReservationsResponse defines model for gatewayListReservationsResponse.
 type GatewayListReservationsResponse struct {
 	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
@@ -9033,6 +11670,54 @@ type GatewayListReservationsResponse struct {
 	Reservations  *[]GatewayReservation `json:"reservations,omitempty"`
 
 	// TotalSize The total number of reservations.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListReservedThroughputListPricesResponse ListReservedThroughputListPricesResponse contains resolved allocation quotes.
+type GatewayListReservedThroughputListPricesResponse struct {
+	// ActiveAt Effective instant used for every returned quote.
+	ActiveAt *time.Time `json:"activeAt,omitempty"`
+
+	// NextPageToken Continuation token; empty when there are no subsequent results.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// Prices Quotes ordered by usage identifier. No per-field pricing source is exposed.
+	Prices *[]GatewayReservedThroughputListPrice `json:"prices,omitempty"`
+}
+
+// GatewayListRewardGuidedFineTuningJobsResponse One page of matching resources.
+type GatewayListRewardGuidedFineTuningJobsResponse struct {
+	// NextPageToken Empty when no more resources remain.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// RewardGuidedFineTuningJobs Resources in the requested order.
+	RewardGuidedFineTuningJobs *[]GatewayRewardGuidedFineTuningJob `json:"rewardGuidedFineTuningJobs,omitempty"`
+
+	// TotalSize Total resources matching the filter, independent of page size.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListRewardModelTrainingJobsResponse One page of matching resources.
+type GatewayListRewardModelTrainingJobsResponse struct {
+	// NextPageToken Empty when no more resources remain.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// RewardModelTrainingJobs Resources in the requested order.
+	RewardModelTrainingJobs *[]GatewayRewardModelTrainingJob `json:"rewardModelTrainingJobs,omitempty"`
+
+	// TotalSize Total resources matching the filter, independent of page size.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListRewardsResponse One page of matching Rewards.
+type GatewayListRewardsResponse struct {
+	// NextPageToken Empty when no more Rewards remain.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// Rewards Rewards in the requested order.
+	Rewards *[]GatewayReward `json:"rewards,omitempty"`
+
+	// TotalSize Total Rewards matching the filter, independent of page size.
 	TotalSize *int32 `json:"totalSize,omitempty"`
 }
 
@@ -9082,6 +11767,11 @@ type GatewayListServerlessModelsResponse struct {
 
 	// TotalSize The total number of models.
 	TotalSize *int32 `json:"totalSize,omitempty"`
+
+	// VirtualTargets Invocable targets that are not Models (e.g. FireRouter Auto). Returned
+	// once, on the first page only, and only when no `filter` is set. They do
+	// not count toward `total_size` and do not affect `next_page_token`.
+	VirtualTargets *[]GatewayVirtualTarget `json:"virtualTargets,omitempty"`
 }
 
 // GatewayListSupervisedFineTuningJobsResponse defines model for gatewayListSupervisedFineTuningJobsResponse.
@@ -9093,13 +11783,46 @@ type GatewayListSupervisedFineTuningJobsResponse struct {
 	TotalSize                *int32                            `json:"totalSize,omitempty"`
 }
 
-// GatewayListTrailsResponse defines model for gatewayListTrailsResponse.
-type GatewayListTrailsResponse struct {
+// GatewayListThirdPartyModelsResponse defines model for gatewayListThirdPartyModelsResponse.
+type GatewayListThirdPartyModelsResponse struct {
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// ThirdPartyModels Available provider-model rows in deterministic canonical/provider order.
+	ThirdPartyModels *[]GatewayThirdPartyModel `json:"thirdPartyModels,omitempty"`
+
+	// UpdateTime Publication time of the catalog snapshot used for third-party models.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayListThroughputReservationContractsResponse ListThroughputReservationContractsResponse is the reserved throughput read
+// shape: active contracts with the reservations they fund nested inside.
+type GatewayListThroughputReservationContractsResponse struct {
 	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
 	// If this field is omitted, there are no subsequent pages.
-	NextPageToken *string         `json:"nextPageToken,omitempty"`
-	TotalSize     *int32          `json:"totalSize,omitempty"`
-	Trails        *[]GatewayTrail `json:"trails,omitempty"`
+	NextPageToken                  *string                                 `json:"nextPageToken,omitempty"`
+	ThroughputReservationContracts *[]GatewayThroughputReservationContract `json:"throughputReservationContracts,omitempty"`
+
+	// TotalSize The total number of contracts.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+}
+
+// GatewayListThroughputReservationLorasResponse defines model for gatewayListThroughputReservationLorasResponse.
+type GatewayListThroughputReservationLorasResponse struct {
+	Loras *[]GatewayThroughputReservationLora `json:"loras,omitempty"`
+}
+
+// GatewayListThroughputReservationRequestsResponse defines model for gatewayListThroughputReservationRequestsResponse.
+type GatewayListThroughputReservationRequestsResponse struct {
+	NextPageToken                 *string                                `json:"nextPageToken,omitempty"`
+	ThroughputReservationRequests *[]GatewayThroughputReservationRequest `json:"throughputReservationRequests,omitempty"`
+	TotalSize                     *int32                                 `json:"totalSize,omitempty"`
+}
+
+// GatewayListTrainingJobCheckpointsResponse defines model for gatewayListTrainingJobCheckpointsResponse.
+type GatewayListTrainingJobCheckpointsResponse struct {
+	Checkpoints   *[]GatewayTrainingJobCheckpoint `json:"checkpoints,omitempty"`
+	NextPageToken *string                         `json:"nextPageToken,omitempty"`
+	TotalSize     *int32                          `json:"totalSize,omitempty"`
 }
 
 // GatewayListTrainingRunsResponse defines model for gatewayListTrainingRunsResponse.
@@ -9157,6 +11880,19 @@ type GatewayListTrainingShapesResponse struct {
 	TrainingShapes *[]GatewayTrainingShape `json:"trainingShapes,omitempty"`
 }
 
+// GatewayListUserInvitationsResponse defines model for gatewayListUserInvitationsResponse.
+type GatewayListUserInvitationsResponse struct {
+	// NextPageToken A token, which can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// TotalSize The total number of invitations.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+
+	// UserInvitations Pending invitations that have not expired, ordered by name.
+	UserInvitations *[]GatewayUserInvitation `json:"userInvitations,omitempty"`
+}
+
 // GatewayListUserUsageLimitIncreaseRequestsResponse defines model for gatewayListUserUsageLimitIncreaseRequestsResponse.
 type GatewayListUserUsageLimitIncreaseRequestsResponse struct {
 	// NextPageToken A token to pass as page_token for the next page. Empty when none remain.
@@ -9188,6 +11924,9 @@ type GatewayListUsersResponse struct {
 	TotalSize *int32         `json:"totalSize,omitempty"`
 	Users     *[]GatewayUser `json:"users,omitempty"`
 }
+
+// GatewayLogRlorTrainerJobMetricsResponse defines model for gatewayLogRlorTrainerJobMetricsResponse.
+type GatewayLogRlorTrainerJobMetricsResponse = map[string]interface{}
 
 // GatewayLogTrainingSessionMetricsResponse defines model for gatewayLogTrainingSessionMetricsResponse.
 type GatewayLogTrainingSessionMetricsResponse = map[string]interface{}
@@ -9232,8 +11971,12 @@ type GatewayModel struct {
 	// CreateTime The creation time of the model.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
-	// DefaultDraftModel The default draft model to use when creating a deployment. If empty,
-	// speculative decoding is disabled by default.
+	// CreatedBy The email address of the user who created this model.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// DefaultDraftModel The default draft model to use when creating a deployment. May be a model
+	// resource name or the in-checkpoint literals "mtp" or "dspark". A deployment
+	// may still auto-select a compatible in-checkpoint drafter when this is empty.
 	DefaultDraftModel *string `json:"defaultDraftModel,omitempty"`
 
 	// DefaultDraftTokenCount The default draft token count to use when creating a deployment.
@@ -9256,6 +11999,12 @@ type GatewayModel struct {
 	// Must be fewer than 64 characters long.
 	DisplayName *string `json:"displayName,omitempty"`
 
+	// EnableVisionEncoderTuning Whether managed SFT can apply LoRA to the language model and vision encoder.
+	// Derived on read from approved, validated public training shapes, including
+	// compatible shapes for uploaded models and the base model of PEFT addons.
+	// Job creation still validates the requested context length and other settings.
+	EnableVisionEncoderTuning *bool `json:"enableVisionEncoderTuning,omitempty"`
+
 	// EncryptionState CMEK encryption state (authoritative, stamped at creation).
 	EncryptionState *GatewayEncryptionState `json:"encryptionState,omitempty"`
 
@@ -9275,8 +12024,8 @@ type GatewayModel struct {
 
 	// Kind The kind of model.
 	// If not specified, the default is HF_PEFT_ADDON.
-	Kind *ModelKind `json:"kind,omitempty"`
-	Name *string    `json:"name,omitempty"`
+	Kind *GatewayModelKind `json:"kind,omitempty"`
+	Name *string           `json:"name,omitempty"`
 
 	// PeftDetails PEFT addon details.
 	// Required if kind is HF_PEFT_ADDON or HF_TEFT_ADDON.
@@ -9285,9 +12034,9 @@ type GatewayModel struct {
 	// Public If true, the model will be publicly readable.
 	Public *bool `json:"public,omitempty"`
 
-	// RlFullParameterTunable V2 only. Whether the model supports full-parameter reinforcement learning (lora_rank = 0).
-	// True when validated POLICY_TRAINER + LORA_TRAINER training shapes exist plus a deployment shape.
-	RlFullParameterTunable *bool `json:"rlFullParameterTunable,omitempty"`
+	// RewardModelDetails Immutable trained targets for a reward model,
+	// readable only by its owning account and administrators.
+	RewardModelDetails *GatewayRewardModelDetails `json:"rewardModelDetails,omitempty"`
 
 	// RlLoraTunable V2 only. Whether the model supports LoRA reinforcement learning (lora_rank > 0).
 	// True when a validated LORA_TRAINER training shape exists plus a deployment shape.
@@ -9299,8 +12048,8 @@ type GatewayModel struct {
 	RlTunable *bool `json:"rlTunable,omitempty"`
 
 	// ServerlessModes The serverless modes this base model is available on — the serverless read
-	// shape. Populated on read (e.g. serverless catalog reads); one entry
-	// per mode. Empty for non-serverless models.
+	// shape. Populated on read (e.g. the serverless catalog read path); one entry
+	// per serving mode. Empty for non-serverless models.
 	ServerlessModes *[]GatewayServerlessMode `json:"serverlessModes,omitempty"`
 	SnapshotType    *ModelSnapshotType       `json:"snapshotType,omitempty"`
 
@@ -9310,12 +12059,9 @@ type GatewayModel struct {
 	// Status Contains detailed message when the last model operation fails.
 	Status *GatewayStatus `json:"status,omitempty"`
 
-	// SupervisedFullParameterTunable V2 only. Whether the model supports full-parameter supervised fine-tuning and DPO (lora_rank = 0).
-	// True when a validated POLICY_TRAINER training shape exists.
-	SupervisedFullParameterTunable *bool `json:"supervisedFullParameterTunable,omitempty"`
-
 	// SupervisedLoraTunable V2 only. Whether the model supports LoRA supervised fine-tuning and DPO (lora_rank > 0).
-	// True when a validated LORA_TRAINER training shape exists.
+	// True when a validated LORA_TRAINER training shape exists, or when this model
+	// supports serverless training.
 	SupervisedLoraTunable *bool `json:"supervisedLoraTunable,omitempty"`
 
 	// SupportsImageInput If set, images can be provided as input to the model.
@@ -9326,6 +12072,16 @@ type GatewayModel struct {
 
 	// SupportsServerless If true, the model has a serverless deployment.
 	SupportsServerless *bool `json:"supportsServerless,omitempty"`
+
+	// SupportsServerlessLora Whether LoRA adapters can be loaded onto serverless for this base model,
+	// or for a LoRA addon's base model. True when a shared serverless LoRA host
+	// serves the base model. Account eligibility and capacity are checked at
+	// load time.
+	SupportsServerlessLora *bool `json:"supportsServerlessLora,omitempty"`
+
+	// SupportsServerlessTraining Whether this model supports serverless SFT and optional generation evaluation.
+	// Account eligibility and capacity are checked when creating a job.
+	SupportsServerlessTraining *bool `json:"supportsServerlessTraining,omitempty"`
 
 	// SupportsTools If set, tools (i.e. functions) can be provided as input to the model,
 	// and the model may respond with one or more tool calls.
@@ -9338,13 +12094,12 @@ type GatewayModel struct {
 	// TrainingContextLength The maximum context length supported by the model.
 	TrainingContextLength *int32 `json:"trainingContextLength,omitempty"`
 
-	// Tunable Deprecated: V1 training stack only — LoRA only, limited architecture support.
-	// If the model has use_training_v2=true, use supervised_lora_tunable and
-	// supervised_full_parameter_tunable instead.
-	Tunable *bool `json:"tunable,omitempty"`
-
 	// UpdateTime The update time for the model.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UploadValidation Details from the most recent upload validation. Unset until the model is
+	// first validated, and cleared when a new validation starts.
+	UploadValidation *GatewayUploadValidation `json:"uploadValidation,omitempty"`
 
 	// UseHfApplyChatTemplate If true, the model will use the Hugging Face apply_chat_template API to apply the chat template.
 	UseHfApplyChatTemplate *bool `json:"useHfApplyChatTemplate,omitempty"`
@@ -9354,8 +12109,95 @@ type GatewayModel struct {
 	UseTrainingV2 *bool `json:"useTrainingV2,omitempty"`
 }
 
+// GatewayModelKind - HF_BASE_MODEL: An LLM base model.
+//   - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon.
+//   - HF_TEFT_ADDON: A token-eficient fine-tuned addon.
+//   - FLUMINA_BASE_MODEL: A Flumina base model.
+//   - FLUMINA_ADDON: A Flumina addon.
+//   - DRAFT_ADDON: A draft model used for speculative decoding in a deployment.
+//   - LIVE_MERGE: A live-merge model.
+//   - CUSTOM_MODEL: A customized model
+//   - EMBEDDING_MODEL: An Embedding model.
+//   - SNAPSHOT_MODEL: A snapshot model.
+type GatewayModelKind string
+
+// GatewayModelPrice The account's token prices for one serverless model in one model tier.
+// Entries are unique by (usage_identifier, model_tier): modes such as default
+// and priority share a usage_identifier but bill under different tiers.
+type GatewayModelPrice struct {
+	// ModelTier Billing tier that the prices belong to, such as "GLM 5.2 (Fast)". Models
+	// of one tier share prices. Usage bills under the tier its request resolves
+	// to, which can differ from the mode's listed tier (for example above a
+	// long-context input threshold). Join usage to prices on the usage row's
+	// model_tier and sku_id within the schedule's effective interval.
+	ModelTier *string `json:"modelTier,omitempty"`
+
+	// Prices Price schedules in ascending effective_start order.
+	Prices *[]GatewayModelPriceSchedule `json:"prices,omitempty"`
+
+	// UsageIdentifier The id to send as "model" in inference requests, as in
+	// ServerlessMode.usage_identifier. Not a join key: for router traffic, such
+	// as a router that bills at a US markup, this is the router while
+	// QueryUsageCostReport rows carry the underlying model. Join on
+	// (model_tier, sku_id) within the schedule's effective interval.
+	// Long-context tiers billed above an input length threshold (such as
+	// "MiniMax M3 1M") are listed under their model's usage_identifier, so a
+	// usage_identifier filter returns them. Empty for any other tier that no
+	// serverless mode lists.
+	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
+}
+
+// GatewayModelPriceSchedule Token prices that applied to an account for one model over one UTC time
+// range. Ranges of one model never overlap.
+type GatewayModelPriceSchedule struct {
+	// CurrencyCode ISO 4217 currency of every amount.
+	CurrencyCode *string `json:"currencyCode,omitempty"`
+
+	// EffectiveEnd Exclusive end of the range. Unset while the prices are still in effect.
+	EffectiveEnd *time.Time `json:"effectiveEnd,omitempty"`
+
+	// EffectiveStart Inclusive start of the range the prices applied.
+	EffectiveStart *time.Time `json:"effectiveStart,omitempty"`
+
+	// SkuInfos One entry per token type: "LLM input tokens (uncached)", "LLM input
+	// tokens (cached)" and "LLM output tokens", priced per "1M tokens".
+	// QueryUsageCostReport rows carry the model_tier and sku_id of the prices
+	// they used: join usage rows to these prices on (model_tier, sku_id) within
+	// [effective_start, effective_end). sku_id alone is not unique, since one
+	// price can cover several tiers.
+	SkuInfos *[]GatewaySKUInfo `json:"skuInfos,omitempty"`
+
+	// Source ACCOUNT_CONTRACT when any price in the schedule is specific to the account.
+	Source *GatewayModelPriceScheduleSource `json:"source,omitempty"`
+}
+
+// GatewayModelPriceScheduleSource - DEFAULT_PLAN: The standard pay-as-you-go price.
+//   - ACCOUNT_CONTRACT: A price specific to the account, such as a negotiated contract price.
+type GatewayModelPriceScheduleSource string
+
+// GatewayModelRoute defines model for gatewayModelRoute.
+type GatewayModelRoute struct {
+	Bedrock *GatewayBedrockTarget `json:"bedrock,omitempty"`
+
+	// FirerouterModelId Deprecated alias for `nexus_model_id`.
+	FirerouterModelId *string               `json:"firerouterModelId,omitempty"`
+	Foundry           *GatewayFoundryTarget `json:"foundry,omitempty"`
+
+	// NexusModelId Identifies a Nexus-supported external model ID, such as `claude-haiku-4-5`.
+	// Must be unique within the route set and limited to 256 characters.
+	// Excludes `|`, `,`, control characters, and surrounding whitespace.
+	NexusModelId *string `json:"nexusModelId,omitempty"`
+}
+
 // GatewayModelState - UPLOADING: The model is still being uploaded (upload is asynchronous).
+//   - VALIDATING: The upload is complete and the files are being validated. Files can't
+//
+// be changed until validation finishes.
 //   - READY: The model is ready to be used.
+//   - FAILED: Validation failed and status says why. If status.code is UNAVAILABLE,
+//
+// validating again may succeed with the same files. Otherwise the files
+// must change: upload again, which returns the model to UPLOADING.
 type GatewayModelState string
 
 // GatewayModelVersion defines model for gatewayModelVersion.
@@ -9367,7 +12209,8 @@ type GatewayModelVersion struct {
 	Snapshot *GatewayModel `json:"snapshot,omitempty"`
 }
 
-// GatewayMultiRegion defines model for gatewayMultiRegion.
+// GatewayMultiRegion - NOT_US: All regions outside the US multi-region.
+//   - NA: The US and CANADA multi-regions combined, for North America locality.
 type GatewayMultiRegion string
 
 // GatewayNotificationSettings NotificationSettings configures notification preferences for an account.
@@ -9385,9 +12228,20 @@ type GatewayNotificationSettings struct {
 
 // GatewayOidcConfig defines model for gatewayOidcConfig.
 type GatewayOidcConfig struct {
-	ClientId     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
-	IssuerUrl    string `json:"issuerUrl"`
+	ClientId string `json:"clientId"`
+
+	// ClientSecret Client secret
+	// Write-only. Required on create; omit on update to preserve the stored secret.
+	// The value is stored in Secret Manager, never in API responses or new DB rows.
+	ClientSecret *string `json:"clientSecret,omitempty"`
+	IssuerUrl    string  `json:"issuerUrl"`
+
+	// OidcEmailClaim OIDC claim that contains the user's email address.
+	// An empty value uses the claim name "email".
+	// Set this when the provider emits the address under another claim name,
+	// for example "mail" or a URL-style claim such as "https://example.com/email".
+	// Must not contain whitespace; max length 256.
+	OidcEmailClaim *string `json:"oidcEmailClaim,omitempty"`
 }
 
 // GatewayOrpoConfig Hyperparameters for Odds Ratio Preference Optimization (ORPO) training.
@@ -9433,15 +12287,35 @@ type GatewayPolicySettings struct {
 	// DefaultPermissions Per-account default permissions. If unset, defaults to allow-all.
 	// This powers the UI's "Default" row.
 	DefaultPermissions *PolicySettingsModelPermissions `json:"defaultPermissions,omitempty"`
-	Name               *string                         `json:"name,omitempty"`
+
+	// IpAllowlist Public IPv4 or IPv6 addresses and CIDR ranges the account's API keys may be
+	// used from. Empty means the allowlist is off. Saved in canonical CIDR form,
+	// deduplicated, in the order given; a single address is saved as a /32 or
+	// /128. Changes only when named in the update mask.
+	IpAllowlist *[]string `json:"ipAllowlist,omitempty"`
+	Name        *string   `json:"name,omitempty"`
 
 	// Residency Restricts serving to one geography when set. An absent value leaves the
 	// account unrestricted.
 	Residency *GatewayMultiRegion `json:"residency,omitempty"`
 
 	// Rules Per-model override rows. A model not listed here uses default_permissions.
-	Rules      *[]PolicySettingsModelAccessRule `json:"rules,omitempty"`
-	UpdateTime *time.Time                       `json:"updateTime,omitempty"`
+	Rules *[]PolicySettingsModelAccessRule `json:"rules,omitempty"`
+
+	// ThirdPartyModelRules Per-model overrides, keyed by `model_id` from `ListThirdPartyModels`.
+	// Unlisted models follow third_party_models_disabled_by_default. Writes do
+	// not check the catalog, so a rule is kept when its model is delisted.
+	ThirdPartyModelRules *[]PolicySettingsThirdPartyModelAccessRule `json:"thirdPartyModelRules,omitempty"`
+
+	// ThirdPartyModelsDisabledByDefault When true, third-party models are disabled unless a rule enables them.
+	// False, the zero value, keeps today's enabled-by-default behavior.
+	ThirdPartyModelsDisabledByDefault *bool `json:"thirdPartyModelsDisabledByDefault,omitempty"`
+
+	// TraceContentRetention How long trace request and response content is kept after each trace
+	// starts: a whole number of days from 1 to 90. Unset means 90 days, and
+	// responses report the effective value. Trace metadata is kept regardless.
+	TraceContentRetention *string    `json:"traceContentRetention,omitempty"`
+	UpdateTime            *time.Time `json:"updateTime,omitempty"`
 
 	// ZeroDataRetention Zero Data Retention policy for the account. When absent, ZDR is not
 	// enforced. Independent of model access permissions and CMEK.
@@ -9501,6 +12375,23 @@ type GatewayPricingPlan struct {
 // GatewayPricingPlanState defines model for gatewayPricingPlanState.
 type GatewayPricingPlanState string
 
+// GatewayProcessingScope Where a Foundry deployment's traffic is processed.
+type GatewayProcessingScope struct {
+	// Type The kind of processing scope.
+	Type GatewayProcessingScopeType `json:"type"`
+
+	// Zone The data zone. Required when type is DATA_ZONE; must be unset when type
+	// is GLOBAL. Optional so an unset zone is left out of JSON responses
+	// instead of being written as ZONE_UNSPECIFIED.
+	Zone *ProcessingScopeZone `json:"zone,omitempty"`
+}
+
+// GatewayProcessingScopeType The kind of processing scope.
+//
+//   - GLOBAL: Processed in any region.
+//   - DATA_ZONE: Processed only within the data zone given by zone.
+type GatewayProcessingScopeType string
+
 // GatewayPromoteCheckpointResponse defines model for gatewayPromoteCheckpointResponse.
 type GatewayPromoteCheckpointResponse struct {
 	// Model The promoted model. Present only for synchronous promotion.
@@ -9524,8 +12415,115 @@ type GatewayProvider struct {
 	Label  *string            `json:"label,omitempty"`
 }
 
+// GatewayProviderKey Stored provider credential metadata. Secret API-key material is never
+// returned; an IAM Role ARN may be returned as a credential preview.
+type GatewayProviderKey struct {
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CredentialType Type of credential. Existing API-key credentials return `CREDENTIAL_TYPE_API_KEY`.
+	CredentialType *GatewayCredentialType `json:"credentialType,omitempty"`
+	DisplayName    *string                `json:"displayName,omitempty"`
+
+	// FoundryWorkloadIdentity Foundry WIF settings. Set only for `CREDENTIAL_TYPE_AZURE_WIF`.
+	FoundryWorkloadIdentity *GatewayFoundryWorkloadIdentity `json:"foundryWorkloadIdentity,omitempty"`
+
+	// KeyHint Credential preview: a masked API key or full IAM Role ARN.
+	KeyHint *string `json:"keyHint,omitempty"`
+	Name    *string `json:"name,omitempty"`
+
+	// ProviderType Provider authenticated with a customer-supplied credential.
+	ProviderType *GatewayProviderType `json:"providerType,omitempty"`
+	UpdateTime   *time.Time           `json:"updateTime,omitempty"`
+}
+
+// GatewayProviderKeyBinding One routing slot per (account, provider_type).
+type GatewayProviderKeyBinding struct {
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CredentialType Credential type of the bound provider key. Unspecified when unbound.
+	CredentialType *GatewayCredentialType `json:"credentialType,omitempty"`
+
+	// KeyHint Bound credential preview: a masked API key or full IAM Role ARN.
+	// Empty when unbound.
+	KeyHint *string `json:"keyHint,omitempty"`
+	Name    *string `json:"name,omitempty"`
+
+	// ProviderKey Bound ProviderKey name; empty when unbound.
+	ProviderKey *string `json:"providerKey,omitempty"`
+
+	// ProviderType Provider authenticated with a customer-supplied credential.
+	ProviderType *GatewayProviderType `json:"providerType,omitempty"`
+
+	// Routes Empty when unbound, or when the bound provider does not use routes.
+	Routes *[]GatewayModelRoute `json:"routes,omitempty"`
+
+	// State - CONNECTING: Bound; routing has not converged.
+	//  - CONNECTED: Bound; routing has converged.
+	//  - DISCONNECTING: Unbinding; routing has not converged.
+	//  - DISCONNECTED: Unbound; routing has converged.
+	State *GatewayProviderKeyBindingState `json:"state,omitempty"`
+
+	// UpdateTime Last update timestamp.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayProviderKeyBindingState - CONNECTING: Bound; routing has not converged.
+//   - CONNECTED: Bound; routing has converged.
+//   - DISCONNECTING: Unbinding; routing has not converged.
+//   - DISCONNECTED: Unbound; routing has converged.
+type GatewayProviderKeyBindingState string
+
+// GatewayProviderType Provider authenticated with a customer-supplied credential.
+type GatewayProviderType string
+
 // GatewayPurpose Scheduling purpose for training jobs and deployments.
 type GatewayPurpose string
+
+// GatewayQueryUsageCostReportResponse defines model for gatewayQueryUsageCostReportResponse.
+type GatewayQueryUsageCostReportResponse struct {
+	// CurrencyCode ISO 4217 currency of every amount.
+	CurrencyCode *string `json:"currencyCode,omitempty"`
+
+	// DataThrough Time of the latest usage event in the report. Usage can arrive later than
+	// it happened, so a range ending after this time may still grow.
+	DataThrough *time.Time `json:"dataThrough,omitempty"`
+
+	// Days Days in ascending date order. A day without usage is omitted. A page holds
+	// a contiguous slice of rows, so one day can span two pages.
+	Days    *[]GatewayUsageCostReportDay `json:"days,omitempty"`
+	EndTime *time.Time                   `json:"endTime,omitempty"`
+
+	// InvoiceId ID of the issued invoice whose usage period is exactly the requested
+	// range. Empty when no single invoice matches.
+	InvoiceId *string `json:"invoiceId,omitempty"`
+
+	// NextPageToken Opaque token for the next page. Empty when no additional page is available.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// PageSubtotal Sum of the subtotals of this page's priced rows. Rows that could not be
+	// priced have no subtotal and are not counted, so a page with any unpriced
+	// row undercounts its cost. Unset when no row on the page is priced, which
+	// distinguishes a page without pricing from a fully priced zero-cost page.
+	PageSubtotal *TypeMoney `json:"pageSubtotal,omitempty"`
+
+	// StartTime The requested range.
+	StartTime *time.Time `json:"startTime,omitempty"`
+}
+
+// GatewayQueryUsageCostsRequestDimension - SERVICE_TIER: Groups costs by the requested service tier as recorded on the usage.
+// Use MODEL_TIER to group by the serving capability tier used to price
+// model usage.
+//   - JOB_ID: Training dimensions, valid only for TRAINING queries.
+type GatewayQueryUsageCostsRequestDimension string
+
+// GatewayQueryUsageCostsRequestProduct - PRODUCT_UNSPECIFIED: Same as SERVERLESS_INFERENCE.
+//   - SERVERLESS_INFERENCE: Serverless text-generation tokens.
+//   - TRAINING: Usage billed by training prices: managed jobs, dedicated training and
+//
+// serverless training sessions. GPU time of RFT rollout deployments is
+// billed as dedicated deployment usage, with no job ID, and is not
+// included.
+type GatewayQueryUsageCostsRequestProduct string
 
 // GatewayQueryUsageCostsRequestScope defines model for gatewayQueryUsageCostsRequestScope.
 type GatewayQueryUsageCostsRequestScope string
@@ -9581,28 +12579,6 @@ type GatewayRedeemCreditCodeRequest struct {
 type GatewayRedeemCreditCodeResponse struct {
 	// Amount The amount of credits redeemed.
 	Amount *TypeMoney `json:"amount,omitempty"`
-}
-
-// GatewayRefreshSessionTokenRequest Request to refresh an existing session JWT before it expires.
-type GatewayRefreshSessionTokenRequest struct {
-	// RefreshToken The refresh token used to mint a fresh access token.
-	RefreshToken *string `json:"refreshToken,omitempty"`
-}
-
-// GatewayRefreshSessionTokenResponse Response containing the refreshed session JWT.
-type GatewayRefreshSessionTokenResponse struct {
-	// ExpireTime When the new token expires.
-	ExpireTime *time.Time `json:"expireTime,omitempty"`
-
-	// RefreshExpireTime When the refresh token expires.
-	RefreshExpireTime *time.Time `json:"refreshExpireTime,omitempty"`
-
-	// RefreshToken Refresh token for subsequent refreshes. In V1 this may be unchanged;
-	// later versions may rotate it.
-	RefreshToken *string `json:"refreshToken,omitempty"`
-
-	// Token New signed JWT with fresh TTL and the same session claims.
-	Token *string `json:"token,omitempty"`
 }
 
 // GatewayRegion defines model for gatewayRegion.
@@ -9673,6 +12649,10 @@ type GatewayReinforcementFineTuningJob struct {
 	// Purpose Scheduling purpose for this job.
 	Purpose *GatewayPurpose `json:"purpose,omitempty"`
 
+	// ReservationTarget If specified, this job will consume from the specified reservation.
+	// If not specified, the job consumes non-targeted reservations or uses the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
 	// State JobState represents the state an asynchronous job can be in.
 	//
 	//  - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention.
@@ -9691,7 +12671,7 @@ type GatewayReinforcementFineTuningJob struct {
 	// TrainingConfig Common training configurations.
 	TrainingConfig *GatewayBaseTrainingConfig `json:"trainingConfig,omitempty"`
 
-	// UseReservation Whether to try the account's reservation capacity before falling back to shared trainer capacity.
+	// UseReservation Whether to require the account's reservation capacity. Shared trainer capacity is not used.
 	UseReservation *bool `json:"useReservation,omitempty"`
 
 	// WandbConfig The Weights & Biases team/user account for logging training progress.
@@ -9732,6 +12712,159 @@ type GatewayReinforcementLearningLossConfig struct {
 	// Orpo ORPO-specific configuration. Intended for METHOD=ORPO.
 	Orpo *GatewayOrpoConfig `json:"orpo,omitempty"`
 }
+
+// GatewayRejectionSamplingConfig Recipe-specific parameters for one round of candidate generation, scoring
+// with the job's fixed reward-model target, per-prompt selection, then SFT.
+type GatewayRejectionSamplingConfig struct {
+	// KeepPerPrompt Highest-scoring valid candidates retained per prompt. Zero defaults to 16.
+	// Ties use the original sample index; fewer survivors produce fewer rows.
+	KeepPerPrompt *int32 `json:"keepPerPrompt,omitempty"`
+
+	// MinScore Optional inclusive minimum scalar score on the selected target's scale.
+	// Any finite value is allowed. Absent means relative top-K only; explicit zero
+	// is a real threshold.
+	MinScore *float64 `json:"minScore,omitempty"`
+
+	// SamplesPerPrompt New candidates generated per prompt. Zero defaults to 128.
+	SamplesPerPrompt *int32 `json:"samplesPerPrompt,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewDatum defines model for gatewayRenderDatasetPreviewDatum.
+type GatewayRenderDatasetPreviewDatum struct {
+	// DatumIndex Index within rendered_datums for this source JSONL row.
+	DatumIndex *int32 `json:"datumIndex,omitempty"`
+
+	// Segments Ordered text/image spans for directly displaying the trainer's input and
+	// loss mask.
+	Segments *[]GatewayRenderDatasetPreviewSegment `json:"segments,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewExample defines model for gatewayRenderDatasetPreviewExample.
+type GatewayRenderDatasetPreviewExample struct {
+	// Error A displayable source-row parse error.
+	// Other rows may still render successfully.
+	Error *string `json:"error,omitempty"`
+
+	// Renderings One rendering for each mode advertised by the response.
+	Renderings *[]GatewayRenderDatasetPreviewRendering `json:"renderings,omitempty"`
+
+	// SourceJsonl The original source JSONL row.
+	SourceJsonl *string `json:"sourceJsonl,omitempty"`
+
+	// SourceJsonlLineNumber 1-based global line number in the dataset JSONL stream.
+	SourceJsonlLineNumber *string `json:"sourceJsonlLineNumber,omitempty"`
+
+	// SourceJsonlRowIndex 0-based global row index in the dataset JSONL stream.
+	SourceJsonlRowIndex *string `json:"sourceJsonlRowIndex,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewImage defines model for gatewayRenderDatasetPreviewImage.
+type GatewayRenderDatasetPreviewImage struct {
+	// Fingerprint Stable SHA-256 identity of the rendered image bytes or asset pointer.
+	// The underlying bytes or location are not exposed here.
+	Fingerprint *string `json:"fingerprint,omitempty"`
+
+	// Format Renderer image format, for example "png" or "jpeg".
+	Format *string `json:"format,omitempty"`
+
+	// ImageIndex 0-based image order within this rendered datum.
+	ImageIndex *int32 `json:"imageIndex,omitempty"`
+
+	// VisualTokenCount Number of visual positions contributed to the trainer sequence.
+	VisualTokenCount *int32 `json:"visualTokenCount,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewRendering defines model for gatewayRenderDatasetPreviewRendering.
+type GatewayRenderDatasetPreviewRendering struct {
+	// Error A displayable mode-specific render error.
+	// Other modes may still render successfully.
+	Error *string `json:"error,omitempty"`
+
+	// RenderedDatums The training datums produced for this source row and mode.
+	// Multiple values mean that the conversation was unrolled.
+	RenderedDatums *[]GatewayRenderDatasetPreviewDatum `json:"renderedDatums,omitempty"`
+
+	// ThinkingTraceHistoryMode The thinking-trace behavior used for this rendering.
+	// UNSPECIFIED is used only when thinking history is not applicable.
+	ThinkingTraceHistoryMode *GatewayThinkingTraceHistoryMode `json:"thinkingTraceHistoryMode,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewResponse defines model for gatewayRenderDatasetPreviewResponse.
+type GatewayRenderDatasetPreviewResponse struct {
+	// Examples Source rows and their renderings.
+	Examples *[]GatewayRenderDatasetPreviewExample `json:"examples,omitempty"`
+
+	// NextPageToken A token for fetching the next page, or empty when this is the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// ThinkingTraceHistoryModeOptions The thinking-history modes available for the selected base model.
+	// A UI can show a toggle for two options and a read-only label for one.
+	ThinkingTraceHistoryModeOptions *[]GatewayThinkingTraceHistoryModeOption `json:"thinkingTraceHistoryModeOptions,omitempty"`
+
+	// TotalCount The total number of source rows in the dataset.
+	TotalCount *string `json:"totalCount,omitempty"`
+}
+
+// GatewayRenderDatasetPreviewSegment defines model for gatewayRenderDatasetPreviewSegment.
+type GatewayRenderDatasetPreviewSegment struct {
+	// Image Rendered image metadata. Image bytes remain in source_jsonl and are not
+	// duplicated in the rendered response. This is set only for image segments;
+	// text carries the content of text segments.
+	Image *GatewayRenderDatasetPreviewImage `json:"image,omitempty"`
+
+	// LossWeight Zero means context-only (masked); a positive value contributes to loss.
+	LossWeight *float32 `json:"lossWeight,omitempty"`
+
+	// Text Contiguous rendered text whose tokens all have the same loss weight.
+	// Empty for an image segment.
+	Text *string `json:"text,omitempty"`
+}
+
+// GatewayReplicaGroup defines model for gatewayReplicaGroup.
+type GatewayReplicaGroup struct {
+	// CreateTime The creation time of the replica group.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CurrentGeneratorCount The current number of generator replicas.
+	CurrentGeneratorCount *int32 `json:"currentGeneratorCount,omitempty"`
+
+	// CurrentGeneratorEnvoyCount The current number of generator Envoy replicas.
+	CurrentGeneratorEnvoyCount *int32 `json:"currentGeneratorEnvoyCount,omitempty"`
+
+	// CurrentPrefillerCount The current number of prefiller replicas.
+	CurrentPrefillerCount *int32 `json:"currentPrefillerCount,omitempty"`
+
+	// DeploymentShapeVersion The exact deployment shape version rendered by this replica group.
+	DeploymentShapeVersion string `json:"deploymentShapeVersion"`
+
+	// DesiredGeneratorCount The desired number of generator replicas.
+	DesiredGeneratorCount int32 `json:"desiredGeneratorCount"`
+
+	// DesiredGeneratorEnvoyCount The desired number of generator Envoy replicas.
+	// If unset, the generator Envoy replica count is autoscaled by HPA.
+	DesiredGeneratorEnvoyCount *int32 `json:"desiredGeneratorEnvoyCount,omitempty"`
+
+	// DesiredPrefillerCount The desired number of prefiller replicas.
+	DesiredPrefillerCount int32 `json:"desiredPrefillerCount"`
+
+	// HelmReleaseName The immutable Helm release name for this replica group.
+	HelmReleaseName string `json:"helmReleaseName"`
+
+	// Name The resource name of the replica group.
+	Name *string `json:"name,omitempty"`
+
+	// State The lifecycle state of the replica group.
+	State *GatewayReplicaGroupState `json:"state,omitempty"`
+
+	// Status Detailed status information regarding the most recent operation.
+	Status *GatewayStatus `json:"status,omitempty"`
+
+	// UpdateTime The update time of the replica group.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayReplicaGroupState - PARTIAL_READY: At least one replica is Ready and serving while the rest are still starting.
+type GatewayReplicaGroupState string
 
 // GatewayReplicaStats defines model for gatewayReplicaStats.
 type GatewayReplicaStats struct {
@@ -9816,6 +12949,278 @@ type GatewayReservation struct {
 //   - UPDATING: The reservation's capacity is being provisioned or updated.
 type GatewayReservationState string
 
+// GatewayReservedThroughputListPrice ReservedThroughputListPrice is a resolved default quote, not a price change
+// to an existing allocation. Unconfigured rates are omitted, never quoted as zero.
+type GatewayReservedThroughputListPrice struct {
+	// BurstCachedInputTokenPricePerMillion Burst cached input price per million tokens.
+	BurstCachedInputTokenPricePerMillion *TypeMoney `json:"burstCachedInputTokenPricePerMillion,omitempty"`
+
+	// BurstOutputTokenPricePerMillion Burst output price per million tokens.
+	BurstOutputTokenPricePerMillion *TypeMoney `json:"burstOutputTokenPricePerMillion,omitempty"`
+
+	// BurstUncachedInputTokenPricePerMillion Burst uncached input price per million tokens.
+	BurstUncachedInputTokenPricePerMillion *TypeMoney `json:"burstUncachedInputTokenPricePerMillion,omitempty"`
+
+	// CachedInputTokenPricePerMillion Reserved cached input price per million tokens.
+	CachedInputTokenPricePerMillion *TypeMoney `json:"cachedInputTokenPricePerMillion,omitempty"`
+
+	// OutputTokenPricePerMillion Reserved output price per million tokens.
+	OutputTokenPricePerMillion *TypeMoney `json:"outputTokenPricePerMillion,omitempty"`
+
+	// UncachedInputTokenPricePerMillion Reserved uncached input price per million tokens.
+	UncachedInputTokenPricePerMillion *TypeMoney `json:"uncachedInputTokenPricePerMillion,omitempty"`
+
+	// UsageIdentifier Model or router resource name identifying the priced offering.
+	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
+}
+
+// GatewayRevokeAzurePtuLimitRequest Request to revoke a multi-tenant PTU allocation for a tenant + model pair.
+type GatewayRevokeAzurePtuLimitRequest struct {
+	// Model The model name whose allocation to revoke, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `json:"model"`
+
+	// TenantId Opaque Microsoft Foundry tenant id, prefixed msft-foundry-prod-{id}.
+	TenantId string `json:"tenantId"`
+}
+
+// GatewayRevokeAzureTpmLimitRequest Request to revoke a PayGo serverless TPM limit for a tenant + model pair.
+type GatewayRevokeAzureTpmLimitRequest struct {
+	// Model The model name whose limit to revoke, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `json:"model"`
+
+	// TenantId Opaque Microsoft Foundry tenant id, prefixed msft-foundry-prod-{id}.
+	TenantId string `json:"tenantId"`
+}
+
+// GatewayReward A reusable objective: what a reward means and which observed Signal labels it.
+// Immutable after creation; create a new Reward to change its meaning.
+type GatewayReward struct {
+	// CreateTime Server creation time.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy Principal that created this Reward.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// Criterion Natural-language scoring criterion supplied to the reward model, including
+	// what the Signal's values mean.
+	Criterion string `json:"criterion"`
+
+	// DisplayName Human-readable label fixed at creation; fewer than 64 characters.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Name Canonical account-scoped Reward name.
+	Name *string `json:"name,omitempty"`
+
+	// Signals Session-attached numeric Signals that label this Reward, larger meaning
+	// better. Exactly one for now; the list keeps combining Signals compatible later.
+	Signals []GatewayRewardRawSignalSource `json:"signals"`
+}
+
+// GatewayRewardGuidedFineTuningConfig Immutable configuration for training a Customer Model (CM) with one fixed
+// reward-model target. Recipe-specific parameters belong to the recipe branch.
+type GatewayRewardGuidedFineTuningConfig struct {
+	// BaseModel Starting model/checkpoint for the policy being improved and the baseline
+	// for this run's evaluation; it need not equal the reward model's base model.
+	BaseModel string `json:"baseModel"`
+
+	// Dataset The name of the dataset used for training-time candidate generation.
+	// Its source sessions must belong to TRAIN, never the pure HOLDOUT pool.
+	Dataset string `json:"dataset"`
+
+	// Epochs Number of supervised policy-training epochs; zero defaults to one.
+	Epochs *int32 `json:"epochs,omitempty"`
+
+	// EvaluationDatasetSelection Selects eligible tracing HOLDOUT sessions for raw_signal at this job's kickoff.
+	// Omitted or empty means no extra filters beyond account, Signal and eligibility.
+	// The server materializes the selection as this job's evaluation_dataset.
+	EvaluationDatasetSelection *GatewayContinualLearningDatasetSelection `json:"evaluationDatasetSelection,omitempty"`
+
+	// LearningRate Positive learning rate; zero selects the supported training default.
+	LearningRate *float64 `json:"learningRate,omitempty"`
+
+	// LoraRank Policy LoRA rank; zero selects the supported model's training default.
+	LoraRank *int32 `json:"loraRank,omitempty"`
+
+	// RawSignal Existing Signal identifying exactly one trained criterion on the selected
+	// reward model. Match both source and signal_name; no target alias or aggregation.
+	// This selects a scoring dimension, not an observed Signal event or its value.
+	RawSignal GatewayRewardRawSignalSource `json:"rawSignal"`
+
+	// RejectionSampling Single-round rejection sampling followed by supervised fine-tuning.
+	RejectionSampling *GatewayRejectionSamplingConfig `json:"rejectionSampling,omitempty"`
+
+	// RewardModel Trained reward model whose immutable reward_model_details record its
+	// trained targets. The model must be READY and contain the selected signal.
+	RewardModel string `json:"rewardModel"`
+}
+
+// GatewayRewardGuidedFineTuningJob Durable request for Customer Model training and automatic three-way evaluation.
+type GatewayRewardGuidedFineTuningJob struct {
+	// Config Frozen normalized training and scoring request.
+	Config GatewayRewardGuidedFineTuningConfig `json:"config"`
+
+	// CreateTime Server creation time.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy Principal that created this job.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// DisplayName Human-readable label fixed at creation; fewer than 64 characters.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// EvaluationDataset Dataset frozen from this job's HOLDOUT selection at evaluation_snapshot_time.
+	// All evaluation arms and retries reuse it. Empty until created; managed through
+	// Dataset APIs, with this reference retained after deletion.
+	EvaluationDataset *string `json:"evaluationDataset,omitempty"`
+
+	// EvaluationSnapshotTime Source visibility cutoff captured once at kickoff, before asynchronous work.
+	// Late-arriving traces, Signals and associations are excluded, even if backdated.
+	// Retries retain this cutoff.
+	EvaluationSnapshotTime *time.Time `json:"evaluationSnapshotTime,omitempty"`
+
+	// MetricsFileSignedUrl Signed 24-hour URL for training/evaluation metrics, refreshed by Get.
+	// Compares original observed Signals with fresh base_model and output.model
+	// answers scored by the same reward_model and raw_signal on evaluation_dataset.
+	MetricsFileSignedUrl *string `json:"metricsFileSignedUrl,omitempty"`
+
+	// Name Canonical account-scoped job name.
+	Name *string `json:"name,omitempty"`
+
+	// Output Trained policy Model reference.
+	Output *GatewayRewardGuidedFineTuningOutput `json:"output,omitempty"`
+
+	// Progress Optional training completion percentage; no execution internals.
+	Progress *GatewayContinualLearningJobProgress `json:"progress,omitempty"`
+
+	// State Training lifecycle state; success does not imply policy deployment or
+	// completed evaluation. Evaluation status is recorded in the metrics file.
+	State *GatewayJobState `json:"state,omitempty"`
+
+	// Status Most recent propagated failure, if any.
+	Status *GatewayStatus `json:"status,omitempty"`
+
+	// UpdateTime Last accepted state or progress update.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayRewardGuidedFineTuningOutput Published result of Customer Model training.
+type GatewayRewardGuidedFineTuningOutput struct {
+	// Model Trained policy candidate model; publishing does not deploy it.
+	Model *string `json:"model,omitempty"`
+}
+
+// GatewayRewardModelDetails Frozen targets for a trained Model.
+// Each training run publishes a new Model. Its producing job and base model use
+// the existing Model.fine_tuning_job and Model.peft_details fields.
+type GatewayRewardModelDetails struct {
+	// Targets Signal and criterion copied from the producing reward-model training
+	// job's config.targets. This uses the same target type as the job input.
+	Targets *[]GatewayRewardTrainingTarget `json:"targets,omitempty"`
+}
+
+// GatewayRewardModelTrainingConfig Immutable configuration for training a criterion-conditioned reward model.
+type GatewayRewardModelTrainingConfig struct {
+	// BaseModel Supported base model for reward-model supervised training.
+	BaseModel string `json:"baseModel"`
+
+	// DatasetSelection Whole-session selection using source data visible at the original create_time.
+	// Late arrivals are excluded even if backdated; retries reuse that cutoff.
+	// TRAIN and HOLDOUT become dataset and evaluation_dataset without re-splitting.
+	DatasetSelection GatewayContinualLearningDatasetSelection `json:"datasetSelection"`
+
+	// Epochs Number of supervised training epochs; zero defaults to one.
+	Epochs *int32 `json:"epochs,omitempty"`
+
+	// LearningRate Positive learning rate; zero selects the supported training default.
+	LearningRate *float64 `json:"learningRate,omitempty"`
+
+	// LoraRank LoRA rank; zero selects the supported model's training default.
+	LoraRank *int32 `json:"loraRank,omitempty"`
+
+	// Targets Exactly one selected Signal and criterion; missing or ineligible labels
+	// are excluded rather than filled in.
+	Targets []GatewayRewardTrainingTarget `json:"targets"`
+}
+
+// GatewayRewardModelTrainingJob Durable request to train a reward model from an observed Signal objective.
+type GatewayRewardModelTrainingJob struct {
+	// Config Frozen normalized training request.
+	Config GatewayRewardModelTrainingConfig `json:"config"`
+
+	// CreateTime Server creation time.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy Principal that created this job.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// Dataset Training Dataset from eligible TRAIN sessions in config.dataset_selection.
+	// Empty until created; managed through Dataset APIs and retained after the job.
+	// The reference remains even if the Dataset is deleted.
+	Dataset *string `json:"dataset,omitempty"`
+
+	// DisplayName Human-readable label fixed at creation; fewer than 64 characters.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// EvaluationDataset Evaluation Dataset from selected HOLDOUT sessions, frozen at dataset's cutoff.
+	// Empty until created; reused for retries and managed through Dataset APIs.
+	// The reference remains even if the Dataset is deleted.
+	EvaluationDataset *string `json:"evaluationDataset,omitempty"`
+
+	// MetricsFileSignedUrl Signed download URL for the job's training and evaluation metrics file.
+	// Populated by Get when execution has registered a metrics file; expires
+	// after 24 hours. Fetch the job again to refresh the URL.
+	MetricsFileSignedUrl *string `json:"metricsFileSignedUrl,omitempty"`
+
+	// Name Canonical account-scoped job name.
+	Name *string `json:"name,omitempty"`
+
+	// Output Published result, populated only by trusted execution.
+	Output *GatewayRewardModelTrainingOutput `json:"output,omitempty"`
+
+	// Progress Optional training completion percentage; no execution internals.
+	Progress *GatewayContinualLearningJobProgress `json:"progress,omitempty"`
+
+	// State Overall lifecycle state; accepted jobs need not have started execution.
+	State *GatewayJobState `json:"state,omitempty"`
+
+	// Status Most recent propagated failure, if any.
+	Status *GatewayStatus `json:"status,omitempty"`
+
+	// UpdateTime Last accepted state or progress update.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayRewardModelTrainingOutput Published result of reward-model training.
+type GatewayRewardModelTrainingOutput struct {
+	// Model New HF_PEFT_ADDON model created by trusted orchestration for this run.
+	// Its reward_model_details record the trained targets.
+	Model *string `json:"model,omitempty"`
+}
+
+// GatewayRewardRawSignalSource Selects existing session-attached Signals by producer and field name across
+// the selected sessions. Trace-attached observations are ineligible.
+type GatewayRewardRawSignalSource struct {
+	// SignalName Exact business field name emitted by the producer.
+	SignalName string `json:"signalName"`
+
+	// Source Logical producer of the signal.
+	Source string `json:"source"`
+}
+
+// GatewayRewardTrainingTarget A criterion-conditioned target labeled by a session Signal's int_value or finite
+// double_value, including fractional, zero and negative values. Labels retain
+// their source scale, with larger values meaning better outcomes.
+type GatewayRewardTrainingTarget struct {
+	// Criterion Natural-language scoring criterion supplied to the judge. The exact text
+	// is frozen with the job and published target; changing it requires a new
+	// training job and Model.
+	Criterion string `json:"criterion"`
+
+	// RawSignal Signal whose unmodified numeric values label retained trajectories and turns.
+	// Its source/name pair identifies the target; missing labels are excluded.
+	RawSignal GatewayRewardRawSignalSource `json:"rawSignal"`
+}
+
 // GatewayRlorTrainerJob defines model for gatewayRlorTrainerJob.
 type GatewayRlorTrainerJob struct {
 	// AcceleratorSeconds Accelerator seconds used by the job, keyed by accelerator type (e.g., "NVIDIA_H100_80GB").
@@ -9834,12 +13239,10 @@ type GatewayRlorTrainerJob struct {
 	CreatedBy *string `json:"createdBy,omitempty"`
 
 	// Dataset The name of the dataset used for training.
-	Dataset           *string `json:"dataset,omitempty"`
-	DirectRouteHandle *string `json:"directRouteHandle,omitempty"`
+	Dataset *string `json:"dataset,omitempty"`
 
-	// DisableInactivityCleanup Disable trainer inactivity cleanup. When true, the trainer is not
-	// automatically stopped due to inactivity. GPU usage continues to accrue while
-	// the trainer is running.
+	// DisableInactivityCleanup Disable trainer inactivity cleanup. Only supported for trainers created
+	// under the fireworks account. Existing trainers may still return this value.
 	DisableInactivityCleanup *bool   `json:"disableInactivityCleanup,omitempty"`
 	DisplayName              *string `json:"displayName,omitempty"`
 
@@ -9864,9 +13267,8 @@ type GatewayRlorTrainerJob struct {
 	// InactivityTimeout Trainer inactivity timeout. The trainer reports tracked activity,
 	// including trainer API operations and active-session heartbeats. If no
 	// tracked activity is observed for this duration, the trainer is
-	// automatically stopped. When unset or 0, defaults to 60 minutes. Set
-	// disable_inactivity_cleanup to true to disable automatic cleanup. GPU usage
-	// continues to accrue while the trainer is running.
+	// automatically stopped. When unset or 0, defaults to 60 minutes. Values
+	// above 3 hours are rejected.
 	InactivityTimeout *string `json:"inactivityTimeout,omitempty"`
 
 	// JobProgress Job progress.
@@ -9886,6 +13288,10 @@ type GatewayRlorTrainerJob struct {
 
 	// Purpose Scheduling purpose for this job.
 	Purpose *GatewayPurpose `json:"purpose,omitempty"`
+
+	// ReservationTarget If specified, this job will consume from the specified reservation.
+	// If not specified, the job consumes non-targeted reservations or uses the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
 
 	// RewardWeights A list of reward metrics to use for training in format of "<reward_name>=<weight>".
 	RewardWeights *[]string `json:"rewardWeights,omitempty"`
@@ -9912,6 +13318,13 @@ type GatewayRlorTrainerJob struct {
 
 	// TrainingConfig Common training configurations.
 	TrainingConfig *GatewayBaseTrainingConfig `json:"trainingConfig,omitempty"`
+
+	// TrainingShapeVersion The resolved training shape version selected at creation time. Empty for
+	// legacy and non-service-mode jobs that did not resolve a training shape.
+	TrainingShapeVersion *string `json:"trainingShapeVersion,omitempty"`
+
+	// UseReservation Whether to require the account's reservation capacity. Shared trainer capacity is not used.
+	UseReservation *bool `json:"useReservation,omitempty"`
 
 	// WandbConfig The Weights & Biases team/user account for logging training progress.
 	WandbConfig *GatewayWandbConfig `json:"wandbConfig,omitempty"`
@@ -9940,6 +13353,20 @@ type GatewayRlorTrainerJobCheckpoint struct {
 	// UpdateTime The update time of the checkpoint. Equal to create_time since
 	// checkpoints are immutable GCS objects.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayRlorTrainerJobMetricRecord RlorTrainerJobMetricRecord is one observation reported by the training
+// script that owns the loss. The trainer does not compute these values.
+type GatewayRlorTrainerJobMetricRecord struct {
+	// Metrics Scalar metrics from the training script, for example "train/loss".
+	Metrics *map[string]float64 `json:"metrics,omitempty"`
+
+	// SessionId Training session that produced the observation. Empty when the loop has
+	// a single session on the trainer job.
+	SessionId *string `json:"sessionId,omitempty"`
+
+	// Step Training step the observation belongs to.
+	Step string `json:"step"`
 }
 
 // GatewayRolloutStrategy The rollout strategy to use when deploying the model version.
@@ -9995,7 +13422,12 @@ type GatewaySKUInfo struct {
 	// Amount Represents an amount of money with its currency type.
 	Amount *TypeMoney `json:"amount,omitempty"`
 	Sku    *string    `json:"sku,omitempty"`
-	Unit   *string    `json:"unit,omitempty"`
+
+	// SkuId Stable ID of the billing price this entry reads, the same for every
+	// surface that reports the price. Changes when the price changes. Empty
+	// where a surface does not identify prices.
+	SkuId *string `json:"skuId,omitempty"`
+	Unit  *string `json:"unit,omitempty"`
 }
 
 // GatewaySamlConfig SAML Configuration
@@ -10057,38 +13489,61 @@ type GatewaySecret struct {
 	Value *string `json:"value,omitempty"`
 }
 
+// GatewaySendTestUsageReportResponse defines model for gatewaySendTestUsageReportResponse.
+type GatewaySendTestUsageReportResponse struct {
+	// Email The address the test report was sent to.
+	Email *string `json:"email,omitempty"`
+}
+
 // GatewayServerlessMode ServerlessMode is one way a serverless base model can be invoked — standard
 // serverless (default), Priority, Fast, or Spot — together with the invocation
 // recipe customers must use for it.
 //
-// It is a child resource of the base Model: the {ServerlessModeId} segment of
-// the resource name IS the mode name (default | priority | fast | spot). The
-// base model is the linking key for all of its serverless modes, even when a mode
-// is served through a different resource (a Fast router, a Spot deployment).
+// It is a child resource of the base Model: the {ServerlessModeId} segment
+// encodes the mode and inference geo (for example priority--us). Global mode
+// names omit the geo suffix for backwards compatibility. The base model is the
+// linking key even when a mode uses a different resource.
 //
-// Modes split into two classes:
-//   - Alternate-resource modes (usage_identifier set) — e.g. fast resolves to a
-//     router, spot to the spot deployment's own model id.
-//   - Flag modes (service_tier set) — e.g. priority uses the base model id plus
-//     a request-body service_tier flag.
+// A mode can carry an alternate invocation resource (usage_identifier), a
+// request flag (service_tier), or both. For example, global Priority uses the
+// base model plus service_tier, while US Priority uses a US invocation
+// resource plus the same flag.
 //
 // Pricing is sourced live from Orb (keyed by the resolved model name / tier),
 // so no price is stored on the mode.
 type GatewayServerlessMode struct {
+	// Aliases Alternate invocation ids for this mode. Populated on the catalog read path
+	// from the public fireworks router backing the mode.
+	Aliases    *[]string  `json:"aliases,omitempty"`
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// InferenceGeo The inference geo this mode is served in, with the same values as the
+	// inference_geo request parameter: "global" (the default, omitted from
+	// legacy resource-name segments) or "us".
+	InferenceGeo *string `json:"inferenceGeo,omitempty"`
+
+	// ModelTier Billing tier of the prices in sku_infos, such as "GLM 5.2 (Fast)". This
+	// is the tier of the listed price, not a usage join key: requests above a
+	// long-context input threshold can bill under another tier. Join
+	// QueryUsageCostReport rows to ListModelPrices on the row's model_tier and
+	// sku_id within the schedule's [effective_start, effective_end); not on
+	// this field or on usage_identifier, which for router traffic is the router
+	// here and the underlying model on usage rows. Computed live like
+	// sku_infos; only populated by ListServerlessModels.
+	ModelTier *string `json:"modelTier,omitempty"`
+
 	// Name The resource name, e.g.
-	// accounts/fireworks/models/kimi-k3/serverlessModes/fast.
+	// accounts/fireworks/models/kimi-k2p6/serverlessModes/fast.
 	// {AccountId} must be a serverless account (fireworks, ...);
-	// {ModelId} is the base model's id; {ServerlessModeId} is the mode name
-	// (default | priority | fast | spot).
+	// {ModelId} is the base model's id; {ServerlessModeId} encodes the mode and
+	// optional non-global inference geo (for example priority--us).
 	Name *string `json:"name,omitempty"`
 
 	// ServiceTier Invocation recipe: the service_tier request-body flag layered on top of the
-	// model id (e.g. "priority"). Only the priority mode sets this today.
+	// model id (e.g. "priority"). Priority sets it; Spot may set "spot".
 	ServiceTier *string `json:"serviceTier,omitempty"`
 
-	// SkuInfos Per-mode token pricing, sourced live from Orb on read. Reuses the
+	// SkuInfos Per-path token pricing, sourced live from Orb on the read path. Reuses the
 	// same SKUInfo type as Model.sku_infos (e.g. "LLM input tokens (uncached)",
 	// "LLM input tokens (cached)", "LLM output tokens"; google.type.Money at
 	// unit="1M tokens"). Resolved per tier (DEFAULT/PRIORITY/FAST/...). Empty on
@@ -10106,7 +13561,7 @@ type GatewayServerlessMode struct {
 	// UsageIdentifier Invocation recipe: the value to pass as "model" in inference requests.
 	// Empty means use the base model id. May reference a DIFFERENT resource
 	// than the base model — a model OR a router, e.g.
-	// accounts/fireworks/routers/kimi-k3-fast for fast.
+	// accounts/fireworks/routers/kimi-k2p6-fast for fast.
 	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
 
 	// UseCases Curated use-case tags driving discovery filters (e.g. "coding").
@@ -10180,6 +13635,13 @@ type GatewaySupervisedFineTuningJob struct {
 	// EvaluationDataset The name of a separate dataset to use for evaluation.
 	EvaluationDataset *string `json:"evaluationDataset,omitempty"`
 
+	// GenerationEval Save paired base-model and trained-model answers on held-out data, without
+	// automatic scoring. Requires serverless SFT and text-only prompts.
+	GenerationEval *bool `json:"generationEval,omitempty"`
+
+	// GenerationEvalSignedUrl Signed URL for paired answers and evaluation status (including failures).
+	GenerationEvalSignedUrl *string `json:"generationEvalSignedUrl,omitempty"`
+
 	// GradientAccumulationSteps Deprecated: legacy V1 gradient accumulation. Training V2 batches by
 	// samples via batch_size_samples and rejects this field when set.
 	GradientAccumulationSteps *int32 `json:"gradientAccumulationSteps,omitempty"`
@@ -10198,6 +13660,10 @@ type GatewaySupervisedFineTuningJob struct {
 	// LearningRate The learning rate used for training.
 	LearningRate            *float32 `json:"learningRate,omitempty"`
 	LearningRateWarmupSteps *int32   `json:"learningRateWarmupSteps,omitempty"`
+
+	// LoraAlpha LoRA alpha scaling factor.
+	// If not specified (or 0), defaults to 32.
+	LoraAlpha *int32 `json:"loraAlpha,omitempty"`
 
 	// LoraRank The rank of the LoRA layers.
 	LoraRank *int32 `json:"loraRank,omitempty"`
@@ -10221,11 +13687,6 @@ type GatewaySupervisedFineTuningJob struct {
 	MtpNumDraftTokens *int32  `json:"mtpNumDraftTokens,omitempty"`
 	Name              *string `json:"name,omitempty"`
 
-	// Nodes Deprecated: multi-node scheduling is now handled by the cookbook
-	// orchestrator in V2 workflows. This field is ignored for V2 jobs and
-	// will be removed in a future release.
-	Nodes *int32 `json:"nodes,omitempty"`
-
 	// OptimizerWeightDecay Weight decay (L2 regularization) for optimizer.
 	OptimizerWeightDecay *float32 `json:"optimizerWeightDecay,omitempty"`
 
@@ -10238,6 +13699,23 @@ type GatewaySupervisedFineTuningJob struct {
 	// RenderSamplesSignedUrl The signed URL for orchestrator-rendered token IDs and loss masks.
 	RenderSamplesSignedUrl *string `json:"renderSamplesSignedUrl,omitempty"`
 
+	// RendererHuggingFaceRepoId Curated renderer Hugging Face repo ID used by Training V2 to select the
+	// concrete chat renderer for this job. This is selected from Fireworks'
+	// supported renderer list, for example "meta-llama/Llama-3.1-8B-Instruct".
+	// It is only used for renderer selection; tokenizer loading still uses the
+	// managed model artifacts.
+	RendererHuggingFaceRepoId *string `json:"rendererHuggingFaceRepoId,omitempty"`
+
+	// ReservationTarget If specified, this job will consume from the specified reservation.
+	// If not specified, the job consumes non-targeted reservations or uses the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
+	// SamplerCheckpointSaveIntervalSteps Step interval for promotable sampler checkpoints. A positive value enables
+	// periodic sampler checkpoints at this cadence. When unset or set to 0, no
+	// intermediate sampler checkpoints are saved. Resumable DCP checkpoints use
+	// a separate server-managed cadence.
+	SamplerCheckpointSaveIntervalSteps *int32 `json:"samplerCheckpointSaveIntervalSteps,omitempty"`
+
 	// State JobState represents the state an asynchronous job can be in.
 	//
 	//  - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention.
@@ -10246,15 +13724,34 @@ type GatewaySupervisedFineTuningJob struct {
 	// trainers within the checkpoint retention window). The internal row is
 	// still in JOB_STATE_DELETED; the gateway translates it to ARCHIVED on
 	// public responses.
-	State  *GatewayJobState `json:"state,omitempty"`
-	Status *GatewayStatus   `json:"status,omitempty"`
+	State *GatewayJobState `json:"state,omitempty"`
+
+	// StateTimestamps When the job entered each state, oldest first. A new entry is appended
+	// only when the state changes. Jobs created before this field existed have
+	// an empty list; missing entries mean the time is unknown.
+	StateTimestamps *[]GatewayJobStateTimestamp `json:"stateTimestamps,omitempty"`
+	Status          *GatewayStatus              `json:"status,omitempty"`
+
+	// ThinkingTraceHistoryMode Controls whether assistant thinking traces from earlier turns remain in
+	// later training contexts. This does not enable or disable thinking
+	// generation. When unspecified, the registered model's default renderer (or
+	// the existing renderer fallback for an unregistered model) is used.
+	ThinkingTraceHistoryMode *GatewayThinkingTraceHistoryMode `json:"thinkingTraceHistoryMode,omitempty"`
 
 	// TrainerLogsSignedUrl The signed URL for the trainer logs file (stdout/stderr).
 	// Only populated if the account has trainer log reading enabled.
 	TrainerLogsSignedUrl *string `json:"trainerLogsSignedUrl,omitempty"`
 
+	// TuneVisionEncoder Whether to add vision-encoder LoRA adapters to the default text targets.
+	// Defaults to false. Requires LoRA training and an approved, validated
+	// training shape. Unsupported shapes are rejected.
+	TuneVisionEncoder *bool `json:"tuneVisionEncoder,omitempty"`
+
 	// UpdateTime The update time for the supervised fine-tuning job.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UseReservation Whether to require the account's reservation capacity. Shared trainer capacity is not used.
+	UseReservation *bool `json:"useReservation,omitempty"`
 
 	// WandbConfig The Weights & Biases team/user account for logging training progress.
 	WandbConfig *GatewayWandbConfig `json:"wandbConfig,omitempty"`
@@ -10277,6 +13774,383 @@ type GatewaySyncRlorTrainerJobCheckpointResponse struct {
 // GatewayTEFTDetails defines model for gatewayTEFTDetails.
 type GatewayTEFTDetails = map[string]interface{}
 
+// GatewayThinkingTraceHistoryMode Controls whether assistant thinking traces from earlier user turns remain in
+// later training contexts. This is independent from whether the model emits
+// thinking traces.
+//
+//   - THINKING_TRACE_HISTORY_MODE_UNSPECIFIED: Use the registered model's default renderer. For models without a
+//
+// registered capability, retain the existing renderer fallback behavior.
+//   - THINKING_TRACE_HISTORY_MODE_INTERLEAVED: Remove thinking across user-turn boundaries while retaining an interleaved
+//
+// assistant-tool-assistant trajectory within the current user turn.
+//   - THINKING_TRACE_HISTORY_MODE_PRESERVED: Preserve thinking traces from every user turn.
+type GatewayThinkingTraceHistoryMode string
+
+// GatewayThinkingTraceHistoryModeOption defines model for gatewayThinkingTraceHistoryModeOption.
+type GatewayThinkingTraceHistoryModeOption struct {
+	// Default Whether this mode is used when a training job leaves the mode unspecified.
+	Default *bool `json:"default,omitempty"`
+
+	// Mode A thinking-history mode available for the selected base model.
+	Mode *GatewayThinkingTraceHistoryMode `json:"mode,omitempty"`
+
+	// UnrollsMultiTurn True when all_assistant_messages requires per-user-turn datums.
+	UnrollsMultiTurn *bool `json:"unrollsMultiTurn,omitempty"`
+}
+
+// GatewayThirdPartyModel defines model for gatewayThirdPartyModel.
+type GatewayThirdPartyModel struct {
+	// Aliases Display/search aliases.
+	Aliases *[]string `json:"aliases,omitempty"`
+
+	// Bound True when the parent account can route this row: a connected key, plus a
+	// route for model_id on Bedrock.
+	Bound *bool `json:"bound,omitempty"`
+
+	// ContextLength Maximum context window through this provider, in tokens shared by the
+	// prompt and the completion; absent means unreported.
+	ContextLength *int32 `json:"contextLength,omitempty"`
+
+	// DisplayName Empty means clients should display model_id.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// ModelId Canonical Nexus model ID used in provider routes.
+	ModelId *string `json:"modelId,omitempty"`
+
+	// Name Resource name: accounts/{account}/thirdPartyModels/{third_party_model}.
+	// The final segment is an opaque server-generated identifier.
+	Name *string `json:"name,omitempty"`
+
+	// ProviderType BYOK credential/transport provider for this row.
+	ProviderType *GatewayProviderType `json:"providerType,omitempty"`
+
+	// Vendor Lowercase model-maker slug, e.g. `anthropic`, even on Bedrock rows.
+	Vendor *string `json:"vendor,omitempty"`
+}
+
+// GatewayThroughputReservation ThroughputReservation is a contract that guarantees a fixed token throughput
+// (tokens/min) on a specific deployment for a fixed term. While active, traffic
+// up to the reserved throughput is prioritized under load, and tokens covered by
+// the reservation are not charged at the usual per-token rate; usage above the
+// reservation is billed normally.
+type GatewayThroughputReservation struct {
+	// ActivateTime When the reservation actually took effect: its guarantee and floors were
+	// applied. Usually its start_time, but a dedicated replacement takes effect
+	// only once its backing capacity is serving, which can be later. Unset while
+	// the reservation has not taken effect, and on reservations that took effect
+	// before this field existed.
+	ActivateTime *time.Time `json:"activateTime,omitempty"`
+
+	// AutoscalingEnabled Whether this dedicated-backed reservation opts into replica autoscaling.
+	// Defaults to false. The reserved_* fields remain the guaranteed baseline;
+	// the limit_* fields specify the maximum throughput for autoscaling. This
+	// records the requested policy, not whether backing capacity is ready.
+	AutoscalingEnabled *bool `json:"autoscalingEnabled,omitempty"`
+
+	// BurstCachedInputTokenPricePerMillion Negotiated price per million cached input tokens above the reservation
+	// floor.
+	BurstCachedInputTokenPricePerMillion *TypeMoney `json:"burstCachedInputTokenPricePerMillion,omitempty"`
+
+	// BurstInputTokenPricePerMillion Negotiated price per million total input (prompt) tokens above the
+	// reservation floor. This is a record of the commercial term only; the
+	// billing plan referenced by bill_plan_name remains the enforcement path.
+	BurstInputTokenPricePerMillion *TypeMoney `json:"burstInputTokenPricePerMillion,omitempty"`
+
+	// BurstOutputTokenPricePerMillion Negotiated price per million generated (output) tokens above the
+	// reservation floor.
+	BurstOutputTokenPricePerMillion *TypeMoney `json:"burstOutputTokenPricePerMillion,omitempty"`
+
+	// BurstUncachedInputTokenPricePerMillion Negotiated price per million uncached input tokens above the reservation
+	// floor.
+	BurstUncachedInputTokenPricePerMillion *TypeMoney `json:"burstUncachedInputTokenPricePerMillion,omitempty"`
+
+	// CachedInputTokenPricePerMillion Negotiated price per million cached input tokens.
+	CachedInputTokenPricePerMillion *TypeMoney `json:"cachedInputTokenPricePerMillion,omitempty"`
+
+	// Contracts The contracts funding this reservation, as resource names. Contracts carry
+	// the customer's spend allocation; this reservation carries the throughput
+	// that allocation funds. Every contract on the account funds every
+	// reservation on it, so this is every contract on the account, populated on
+	// read rather than stored here.
+	Contracts *[]string `json:"contracts,omitempty"`
+
+	// CreateTime Creation timestamp.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// Dedicated Whether this reservation is backed by capacity dedicated to the
+	// reservation. This customer-safe product signal is derived from the
+	// operator-only backing classification on read.
+	Dedicated *bool `json:"dedicated,omitempty"`
+
+	// DisplayName Human-readable display name. e.g. "Acme guaranteed throughput".
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// EndTime When the reservation ends (exclusive). Optional; if unset, the server
+	// defaults it to one month after start_time.
+	EndTime *time.Time `json:"endTime,omitempty"`
+
+	// InputTokenPricePerMillion Negotiated price per million total input (prompt) tokens.
+	InputTokenPricePerMillion *TypeMoney `json:"inputTokenPricePerMillion,omitempty"`
+
+	// LimitGeneratedTokensPerMinute Limit on generated (output) tokens per minute. Optional. On a
+	// dedicated-backed reservation without autoscaling, the burst allowance above
+	// the reserved generated tokens, where zero uses the default burst
+	// percentage. With autoscaling, the maximum throughput. On other
+	// reservations, a ceiling.
+	LimitGeneratedTokensPerMinute *string `json:"limitGeneratedTokensPerMinute,omitempty"`
+
+	// LimitPromptTokensPerMinute Limit on total input (prompt) tokens per minute. Optional. On a
+	// dedicated-backed reservation without autoscaling, the burst allowance above
+	// the reserved total input, where zero uses the default burst percentage.
+	// With autoscaling, the maximum throughput. On other reservations, a ceiling.
+	LimitPromptTokensPerMinute *string `json:"limitPromptTokensPerMinute,omitempty"`
+
+	// LimitUncachedPromptTokensPerMinute Limit on uncached input tokens per minute. Optional. On a dedicated-backed
+	// reservation without autoscaling, the burst allowance above the reserved
+	// uncached input, where zero uses the default burst percentage. With
+	// autoscaling, the maximum throughput. On other reservations, a ceiling.
+	LimitUncachedPromptTokensPerMinute *string `json:"limitUncachedPromptTokensPerMinute,omitempty"`
+
+	// Model The base model this reservation covers, resolved from `resource` at read
+	// time. Empty when the underlying deployment cannot be resolved.
+	Model *string `json:"model,omitempty"`
+	Name  *string `json:"name,omitempty"`
+
+	// OutputTokenPricePerMillion Negotiated price per million generated (output) tokens.
+	OutputTokenPricePerMillion *TypeMoney `json:"outputTokenPricePerMillion,omitempty"`
+
+	// RebalancePolicy Whether the daily auto-balance job may re-split this reservation's floors.
+	// Unset means off. The account reads it as on or off (shadow reads as off)
+	// and changes it through a throughput reservation request
+	// (ModelAllocation.rebalance_policy); an operator sets any value here.
+	RebalancePolicy *ThroughputReservationRebalancePolicy `json:"rebalancePolicy,omitempty"`
+	Replaces        *string                               `json:"replaces,omitempty"`
+
+	// ReservedCachedPromptTokensPerMinute Guaranteed cached input tokens per minute. Optional; defaults to 0
+	// (no separate cached-prompt guarantee).
+	ReservedCachedPromptTokensPerMinute *string `json:"reservedCachedPromptTokensPerMinute,omitempty"`
+
+	// ReservedGeneratedTokensPerMinute Guaranteed generated (output) tokens per minute.
+	ReservedGeneratedTokensPerMinute string `json:"reservedGeneratedTokensPerMinute"`
+
+	// ReservedPromptTokensPerMinute Guaranteed total input (prompt) tokens per minute.
+	ReservedPromptTokensPerMinute string `json:"reservedPromptTokensPerMinute"`
+
+	// ReservedUncachedPromptTokensPerMinute Guaranteed uncached input tokens per minute. Optional; when unset the
+	// uncached guarantee is derived from the total input and cached input
+	// guarantees.
+	ReservedUncachedPromptTokensPerMinute *string `json:"reservedUncachedPromptTokensPerMinute,omitempty"`
+
+	// ResourceType The kind of resource this reservation covers. Defaults to RESERVED_DEPLOY
+	// when unset. Immutable once set.
+	ResourceType *GatewayThroughputReservationType `json:"resourceType,omitempty"`
+
+	// Router The customer-facing inference handle for a dedicated reservation. This is
+	// intentionally the full router resource name because inference requests
+	// require the provider account. Unlike the operator-only polymorphic
+	// `resource`, this field can only name a router in a configured DRT provider
+	// account and never exposes a backing deployment. Empty for ordinary
+	// reserved throughput.
+	Router *string `json:"router,omitempty"`
+
+	// StartTime When the reservation becomes active (inclusive). Optional; if unset, the
+	// server defaults it to the next UTC midnight.
+	StartTime *time.Time `json:"startTime,omitempty"`
+
+	// State The lifecycle state of the reservation.
+	State *GatewayThroughputReservationState `json:"state,omitempty"`
+
+	// UncachedInputTokenPricePerMillion Negotiated price per million uncached input tokens.
+	UncachedInputTokenPricePerMillion *TypeMoney `json:"uncachedInputTokenPricePerMillion,omitempty"`
+
+	// UpdateTime Last update timestamp.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UsageIdentifier The model or router invocation identity for an ordinary
+	// RESERVED_USAGE_IDENTIFIER reservation. Preserves the serving variant
+	// (for example, Flex) when several identifiers share the same base `model`.
+	// Empty for dedicated and deployment-scoped reservations; never exposes a
+	// backing deployment. Resolved from `resource` at read time.
+	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
+}
+
+// GatewayThroughputReservationContract ThroughputReservationContract is the commercial half of reserved throughput:
+// a customer's spend allocation over a fixed term. It records the total
+// contract value and negotiated model prices; token throughput stays on
+// ThroughputReservation. An account normally holds several at once, signed at
+// different times and overlapping in term.
+//
+// The throughput itself lives on ThroughputReservation, which is the source of
+// truth for rate limiting and billing and may cover one model or several,
+// changing over time. Contracts and reservations are many-to-many: one contract
+// can fund several reservations, and one reservation can be funded by several
+// contracts.
+type GatewayThroughputReservationContract struct {
+	// CreateTime Creation timestamp.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// DiscountPercent The negotiated discount from list price, as a percentage from 0 through
+	// 100. Unset means no discount percentage was recorded.
+	DiscountPercent *float32 `json:"discountPercent,omitempty"`
+
+	// DisplayName Human-readable display name. e.g. "Acme 2026 throughput agreement".
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// EndTime When the contract ends (exclusive). Optional; if unset, the server defaults
+	// it to one month after start_time.
+	EndTime *time.Time `json:"endTime,omitempty"`
+
+	// ModelPrices Customer-specific negotiated token prices, one entry per base model.
+	// Updating this field replaces the whole list.
+	ModelPrices *[]GatewayThroughputReservationContractModelPrice `json:"modelPrices,omitempty"`
+	Name        *string                                           `json:"name,omitempty"`
+
+	// Reservations The reservations this contract funds, in full. Populated only by
+	// ListThroughputReservationContracts on the public gateway; the admin reads
+	// return `throughput_reservations` names instead.
+	Reservations *[]GatewayThroughputReservation `json:"reservations,omitempty"`
+
+	// StartTime When the contract starts (inclusive). Optional; if unset, the server
+	// defaults it to the next UTC midnight.
+	StartTime *time.Time `json:"startTime,omitempty"`
+
+	// State The status of the contract. Optional; defaults to DRAFT at creation. Unlike
+	// the reservation's state, this is recorded by an operator rather than driven
+	// by a reconciler.
+	State *GatewayThroughputReservationContractState `json:"state,omitempty"`
+
+	// ThroughputReservations The reservations sold under this contract, as resource names. Every
+	// contract on the account funds every reservation on it, so this is every
+	// reservation on the account, populated on read rather than stored on the
+	// contract itself.
+	ThroughputReservations *[]string `json:"throughputReservations,omitempty"`
+
+	// TotalValue The total value of the contract.
+	TotalValue *TypeMoney `json:"totalValue,omitempty"`
+
+	// UpdateTime Last update timestamp.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayThroughputReservationContractModelPrice ModelPrice is the negotiated token price for one base model. The fields
+// mirror PricingPlan.TokenBillingConfig so a contracted price and the billing
+// plan provisioned for it are directly comparable, but every field here is
+// optional: this records what was agreed, including partially-known terms.
+type GatewayThroughputReservationContractModelPrice struct {
+	BaseModelName *string `json:"baseModelName,omitempty"`
+
+	// CachedInputTokenPricePerMillion Price per million cached input tokens.
+	CachedInputTokenPricePerMillion *TypeMoney `json:"cachedInputTokenPricePerMillion,omitempty"`
+
+	// InputTokenPricePerMillion Price per million input tokens.
+	InputTokenPricePerMillion *TypeMoney `json:"inputTokenPricePerMillion,omitempty"`
+
+	// OutputTokenPricePerMillion Price per million generated (output) tokens.
+	OutputTokenPricePerMillion *TypeMoney `json:"outputTokenPricePerMillion,omitempty"`
+
+	// UncachedInputTokenPricePerMillion Price per million uncached input tokens.
+	UncachedInputTokenPricePerMillion *TypeMoney `json:"uncachedInputTokenPricePerMillion,omitempty"`
+}
+
+// GatewayThroughputReservationContractState The status of the contract.
+//
+//	DRAFT: recorded but not yet in effect.
+//	ACTIVE: in effect.
+//	EXPIRED: the term has ended.
+//	CANCELLED: cancelled, or deleted.
+type GatewayThroughputReservationContractState string
+
+// GatewayThroughputReservationLora defines model for gatewayThroughputReservationLora.
+type GatewayThroughputReservationLora struct {
+	DeployedModel *string `json:"deployedModel,omitempty"`
+
+	// InferenceHandle Customer-owned deployed-model name accepted by inference.
+	InferenceHandle *string `json:"inferenceHandle,omitempty"`
+	Model           *string `json:"model,omitempty"`
+
+	// State - UNDEPLOYING: The model is being undeployed.
+	//  - DEPLOYING: The model is being deployed.
+	//  - DEPLOYED: The model is deployed and ready for inference.
+	//  - UPDATING: there are updates happening with the deployed model
+	State *GatewayDeployedModelState `json:"state,omitempty"`
+}
+
+// GatewayThroughputReservationRequest ThroughputReservationRequest is a customer's request for reserved serverless
+// token throughput across one or more models. Creating a request does not
+// provision throughput; an operator approval creates the reservations. For a
+// resource that already has a dedicated reservation, approval creates a
+// dedicated replacement that takes over once the dedicated capacity for it is
+// serving; until then the current reservation keeps its guarantee.
+type GatewayThroughputReservationRequest struct {
+	// ContractAllocatableUsdPerMinute The allocatable contract rate, in USD per minute, at the same instant as
+	// contract_total. Each live contract contributes its total value divided by
+	// its exact term; the contributions are summed. This is the contract total
+	// the allocation view compares an over/under amount against. Unset under the
+	// same conditions as contract_total, and also when any live contract has no
+	// positive term. Dedicated reservation spend is not subtracted.
+	ContractAllocatableUsdPerMinute *float64 `json:"contractAllocatableUsdPerMinute,omitempty"`
+
+	// ContractTotal Sum of total_value across the account's live contracts when this request
+	// was created. Later contract amendments do not change it. Unset when the
+	// account had no live contract, or any live contract omitted a total value,
+	// so a partial sum is never reported as the whole commitment.
+	ContractTotal *TypeMoney `json:"contractTotal,omitempty"`
+	CreateTime    *time.Time `json:"createTime,omitempty"`
+	CreatedBy     *string    `json:"createdBy,omitempty"`
+	DecidedBy     *string    `json:"decidedBy,omitempty"`
+	DecisionTime  *time.Time `json:"decisionTime,omitempty"`
+
+	// DedicatedAllocations Live DRT reservations this request does not change, recorded at filing.
+	// With models, the account's whole allocation for allocation history.
+	DedicatedAllocations *[]ThroughputReservationRequestModelAllocation `json:"dedicatedAllocations,omitempty"`
+	DisplayName          *string                                        `json:"displayName,omitempty"`
+	EndTime              time.Time                                      `json:"endTime"`
+
+	// FulfillTime When the last of the request's reservations took effect. Set only when
+	// fulfillment_state is FULFILLED.
+	FulfillTime *time.Time `json:"fulfillTime,omitempty"`
+
+	// FulfillmentState How far the reservations this request created have progressed toward
+	// taking effect. Unset unless request_state is APPROVED. With several
+	// models, the least advanced reservation decides: PROVISIONING, then
+	// SCHEDULED, then FULFILLED if any took effect, else NOT_FULFILLED.
+	FulfillmentState *ThroughputReservationRequestFulfillmentState `json:"fulfillmentState,omitempty"`
+	Models           []ThroughputReservationRequestModelAllocation `json:"models"`
+	Name             *string                                       `json:"name,omitempty"`
+
+	// Origin Who asked for the change. Set by the server: REQUEST_SOURCE_AUTO_REBALANCE
+	// only for requests the auto-balance job files, so allocation history can
+	// label them.
+	Origin                 *ThroughputReservationRequestRequestSource `json:"origin,omitempty"`
+	RequestState           *GatewayThroughputReservationRequestState  `json:"requestState,omitempty"`
+	StartTime              time.Time                                  `json:"startTime"`
+	ThroughputReservations *[]string                                  `json:"throughputReservations,omitempty"`
+}
+
+// GatewayThroughputReservationRequestState defines model for gatewayThroughputReservationRequestState.
+type GatewayThroughputReservationRequestState string
+
+// GatewayThroughputReservationState The lifecycle state of the reservation.
+//
+//	CREATING: created but not yet active.
+//	ACTIVE: live and within [start_time, end_time).
+//	EXPIRED: the term has ended.
+//	CANCELLED: cancelled before end_time, or deleted.
+type GatewayThroughputReservationState string
+
+// GatewayThroughputReservationType What the reservation covers. RESERVED_DEPLOY and
+// RESERVED_USAGE_IDENTIFIER are supported; the model-scoped types are
+// reserved for future use.
+//
+//   - RESERVED_DEPLOY: Covers a single deployment (the `resource` field is a deployment name).
+//   - RESERVED_MODEL: Covers a single base model.
+//   - RESERVED_MULTIPLE_MODEL: Covers multiple base models.
+//   - RESERVED_USAGE_IDENTIFIER: Covers a model or router usage identifier (the `resource` field is the
+//
+// model or router resource name).
+type GatewayThroughputReservationType string
+
 // GatewayTimeSeries defines model for gatewayTimeSeries.
 type GatewayTimeSeries struct {
 	Labels *map[string]string        `json:"labels,omitempty"`
@@ -10289,53 +14163,70 @@ type GatewayTimeSeriesPoint struct {
 	Value     *string `json:"value,omitempty"`
 }
 
-// GatewayTrail defines model for gatewayTrail.
-type GatewayTrail struct {
-	CreateTime *time.Time `json:"createTime,omitempty"`
-	CreatedBy  *string    `json:"createdBy,omitempty"`
+// GatewayTokenCeiling Tokens-per-minute ceiling in force for a lane. Set on RESERVED and PAYGO
+// rows only; unset on any axis the lane does not bound.
+type GatewayTokenCeiling struct {
+	// CachedInputTpm RESERVED rows only.
+	CachedInputTpm *string `json:"cachedInputTpm,omitempty"`
 
-	// DefaultModel Default model for requests through this trail.
-	// Format: "{provider}/{model_id}" (e.g., "anthropic/claude-3-5-sonnet-20240620").
-	// Can be overridden per request.
-	DefaultModel *string `json:"defaultModel,omitempty"`
-	Description  *string `json:"description,omitempty"`
-	DisplayName  *string `json:"displayName,omitempty"`
+	// Guaranteed True for RESERVED: capacity is held for the account.
+	Guaranteed *bool `json:"guaranteed,omitempty"`
 
-	// LangfuseConfig Langfuse configuration for this trail, inherited from the account at creation time.
-	// Contains API credentials for a Project within the customer's Langfuse Organization.
-	// Serialized JSON format: {"public_key":"pk-lf-xxx","secret_key":"sk-lf-xxx","host":"https://langfuse-prod.fireworks.ai"}
-	// If empty, the default Langfuse Organization/Project will be used.
-	LangfuseConfig *string `json:"langfuseConfig,omitempty"`
-	Name           *string `json:"name,omitempty"`
-
-	// ProviderKey Provider API key for this trail.
-	// When creating a trail: provide the raw API key (e.g., "sk-ant-api03-xxxx...")
-	// After creation: this field contains a secret reference (e.g., "accounts/{account_id}/secrets/trail-xxx-provider-key")
-	// The LiteLLM gateway retrieves the actual key from Secret Manager using this reference.
-	// Can be overridden by specifying api_key in the request body.
-	ProviderKey *string    `json:"providerKey,omitempty"`
-	UpdateTime  *time.Time `json:"updateTime,omitempty"`
+	// InputTpm Total prompt tokens per minute.
+	InputTpm         *string `json:"inputTpm,omitempty"`
+	OutputTpm        *string `json:"outputTpm,omitempty"`
+	UncachedInputTpm *string `json:"uncachedInputTpm,omitempty"`
 }
 
-// GatewayTrailMetrics Metrics for a trail, fetched from the tracing service.
-type GatewayTrailMetrics struct {
-	// CompletionTokenCount Number of completion tokens across all traces in this trail.
-	CompletionTokenCount *string `json:"completionTokenCount,omitempty"`
+// GatewayTokenCounts defines model for gatewayTokenCounts.
+type GatewayTokenCounts struct {
+	// CachedInputTokens Prompt tokens served from cache.
+	CachedInputTokens *string `json:"cachedInputTokens,omitempty"`
 
-	// FirstTraceTime Timestamp of the first trace in this trail.
-	FirstTraceTime *time.Time `json:"firstTraceTime,omitempty"`
+	// OutputTokens Generated tokens.
+	OutputTokens *string `json:"outputTokens,omitempty"`
 
-	// LastTraceTime Timestamp of the most recent trace in this trail.
-	LastTraceTime *time.Time `json:"lastTraceTime,omitempty"`
+	// UncachedInputTokens Prompt tokens not served from cache.
+	UncachedInputTokens *string `json:"uncachedInputTokens,omitempty"`
+}
 
-	// PromptTokenCount Number of prompt tokens across all traces in this trail.
-	PromptTokenCount *string `json:"promptTokenCount,omitempty"`
+// GatewayTokenUsageRow defines model for gatewayTokenUsageRow.
+type GatewayTokenUsageRow struct {
+	// BaseModel For grouping across lanes and fine-tunes.
+	BaseModel *string `json:"baseModel,omitempty"`
 
-	// TotalTokenCount Number of total tokens across all traces in this trail.
-	TotalTokenCount *string `json:"totalTokenCount,omitempty"`
+	// BucketStart The row describes [bucket_start, bucket_start + interval).
+	BucketStart *time.Time `json:"bucketStart,omitempty"`
 
-	// TotalTraceCount Total number of traces collected for this trail.
-	TotalTraceCount *string `json:"totalTraceCount,omitempty"`
+	// Deployment DEDICATED only: accounts/{a}/deployments/{d}.
+	Deployment *string `json:"deployment,omitempty"`
+
+	// Lane Lanes partition an account's token usage: every token is counted in
+	// exactly one lane, and the lanes sum to total usage. Nested (not
+	// top-level) so the bare value names stay scoped to this message and the
+	// JSON strings remain "RESERVED", "PAYGO", "ELASTIC_BURST", "DEDICATED".
+	//
+	//  - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
+	//  - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
+	//  - ELASTIC_BURST: Serverless tokens above the standard ceiling, served from spare capacity.
+	//  - DEDICATED: Tokens served by the account's own deployments.
+	Lane *TokenUsageRowLane `json:"lane,omitempty"`
+
+	// Model DEDICATED: the model the request named on the deployment (a LoRA
+	// addon keeps its own name). Serverless: the usage identifier the
+	// request named.
+	Model *string `json:"model,omitempty"`
+
+	// PeakMinuteTokens Highest single minute in the bucket, selected by total across classes:
+	// all three counts come from that same minute, so a stacked bar
+	// corresponds to a moment that actually happened. Equals `tokens` at 60s.
+	PeakMinuteTokens *GatewayTokenCounts `json:"peakMinuteTokens,omitempty"`
+
+	// TokenCeiling RESERVED and PAYGO rows only.
+	TokenCeiling *GatewayTokenCeiling `json:"tokenCeiling,omitempty"`
+
+	// Tokens Totals in the bucket.
+	Tokens *GatewayTokenCounts `json:"tokens,omitempty"`
 }
 
 // GatewayTrainerShardingScheme Structured parallelism/sharding profile used by trainer launches.
@@ -10370,6 +14261,59 @@ type GatewayTrainingCurve struct {
 	Values *[]float64 `json:"values,omitempty"`
 }
 
+// GatewayTrainingJobCheckpoint A checkpoint saved during a managed SFT or DPO/ORPO job. Checkpoints are discovered
+// on-demand from the managed child trainer storage and are not persisted in
+// the database.
+type GatewayTrainingJobCheckpoint struct {
+	Availability *[]GatewayCheckpointAvailability `json:"availability,omitempty"`
+
+	// CheckpointType - CHECKPOINT_TYPE_INFERENCE_BASE: Inference-ready checkpoint (full-parameter, HuggingFace format).
+	// Promotable to a model for serving.
+	//  - CHECKPOINT_TYPE_INFERENCE_ARC_V2: Inference-ready checkpoint (XOR delta compressed, ARC v2 format).
+	// Not directly promotable.
+	//  - CHECKPOINT_TYPE_INFERENCE_LORA: Inference-ready LoRA adapter checkpoint (HuggingFace PEFT format).
+	// Promotable to an addon model for serving.
+	//  - CHECKPOINT_TYPE_TRAINING: Training checkpoint (full-parameter) with optimizer state.
+	// Not promotable to a model; used for training resume.
+	//  - CHECKPOINT_TYPE_TRAINING_LORA: Training checkpoint from a LoRA run (adapter weights + optimizer state).
+	// Not promotable; used for training resume.
+	CheckpointType *GatewayCheckpointType `json:"checkpointType,omitempty"`
+	CreateTime     *time.Time             `json:"createTime,omitempty"`
+	Name           *string                `json:"name,omitempty"`
+
+	// Promotable Whether this checkpoint can be promoted to a model.
+	Promotable *bool `json:"promotable,omitempty"`
+
+	// RestoreReference Opaque checkpoint reference accepted by training restore APIs.
+	RestoreReference *string    `json:"restoreReference,omitempty"`
+	UpdateTime       *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayTrainingJobType Kind of training job recorded on a training billing event.
+//
+//   - TRAINING_JOB_TYPE_SFT: Supervised fine-tuning.
+//   - TRAINING_JOB_TYPE_DPO: Direct preference optimization.
+//   - TRAINING_JOB_TYPE_ORPO: Odds-ratio preference optimization.
+//   - TRAINING_JOB_TYPE_RFT: Reinforcement fine-tuning, such as GRPO.
+//   - TRAINING_JOB_TYPE_TRAINER: Training API trainer (RLOR trainer job in service mode).
+//   - TRAINING_JOB_TYPE_REWARD_GUIDED: Rejection sampling followed by supervised training.
+//   - TRAINING_JOB_TYPE_OTHER: A job type this API version does not recognize. Counted by
+//
+// account_server_usage_cost_training_unattributed_groups_total.
+type GatewayTrainingJobType string
+
+// GatewayTrainingOffering Training product offering. A training price belongs to exactly one offering,
+// derived from its billable metric.
+//
+//   - DEDICATED_TRAINING: GPU-hour billed training: Training API trainers and GPU-billed
+//
+// reinforcement fine-tuning.
+//   - SERVERLESS_TRAINING: Token-billed serverless training sessions.
+//   - MANAGED_TRAINING: Token-billed managed jobs: supervised fine-tuning, DPO, ORPO, and
+//
+// token-billed reinforcement fine-tuning.
+type GatewayTrainingOffering string
+
 // GatewayTrainingRun TrainingRun is the durable, account-owned model lineage created by the Tinker
 // SDK's create_lora_training_client. A TrainingSession (the ServiceClient
 // connection) may host many runs, and a single run may span sessions across
@@ -10385,6 +14329,10 @@ type GatewayTrainingRun struct {
 	LoraRank *int32  `json:"loraRank,omitempty"`
 	Name     *string `json:"name,omitempty"`
 
+	// OptimizerType Optimizer family: adamw or dimuon. Omitted on create defaults to adamw.
+	// Empty on read identifies legacy unknown metadata. Immutable after create.
+	OptimizerType *string `json:"optimizerType,omitempty"`
+
 	// SourceTrainingSessionId The TrainingSession this run was first created under (its source session).
 	// A run is created under a session but persists across sessions — it can
 	// later be loaded under a different session — so this records the originating
@@ -10398,9 +14346,15 @@ type GatewayTrainingRun struct {
 	//
 	//  - EXPIRED: Clean lifecycle expiry (owning session went idle / was torn down), not a
 	// trainer failure. Distinct from FAILED so callers can tell the two apart.
-	State      *GatewayTrainingRunState `json:"state,omitempty"`
-	Status     *GatewayStatus           `json:"status,omitempty"`
-	UpdateTime *time.Time               `json:"updateTime,omitempty"`
+	State  *GatewayTrainingRunState `json:"state,omitempty"`
+	Status *GatewayStatus           `json:"status,omitempty"`
+
+	// TrainingTier Optional Serverless training tier of this run: "free" or "paid". Empty
+	// selects paid. A free run trains a supported base model (GLM 5.3 Flash) at
+	// no charge; an account may have one active free run per covered model at a
+	// time. Immutable after create. Managed runs are paid.
+	TrainingTier *string    `json:"trainingTier,omitempty"`
+	UpdateTime   *time.Time `json:"updateTime,omitempty"`
 }
 
 // GatewayTrainingRunState Materialization state for the trainer-side model backing this run.
@@ -10513,8 +14467,11 @@ type GatewayTrainingShape struct {
 	BaseModelWeightPrecision *GatewayWeightPrecision `json:"baseModelWeightPrecision,omitempty"`
 
 	// CreateTime The creation time of the training shape.
-	CreateTime             *time.Time `json:"createTime,omitempty"`
-	DeploymentShapeVersion *string    `json:"deploymentShapeVersion,omitempty"`
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy The email address of the user who created this training shape.
+	CreatedBy              *string `json:"createdBy,omitempty"`
+	DeploymentShapeVersion *string `json:"deploymentShapeVersion,omitempty"`
 
 	// Description The description of the training shape. Must be fewer than 1000 characters long.
 	Description *string `json:"description,omitempty"`
@@ -10525,6 +14482,12 @@ type GatewayTrainingShape struct {
 
 	// MaxSupportedContextLength Capacity limits validated for this shape.
 	MaxSupportedContextLength *int32 `json:"maxSupportedContextLength,omitempty"`
+
+	// MaxSupportedLoraRank Maximum LoRA rank this shape has been validated at. Non-superuser LoRA
+	// trainers resolved to this shape are rejected above it; 0 (unset, including
+	// shapes created before this field existed) means the default cap of 128.
+	// Only set it on a version that shape validation ran at that rank.
+	MaxSupportedLoraRank *int32 `json:"maxSupportedLoraRank,omitempty"`
 
 	// MinTotalAcceleratorCount Minimum total accelerator count (world size, across all data-parallel
 	// replicas) this shape has been validated at.
@@ -10540,6 +14503,11 @@ type GatewayTrainingShape struct {
 
 	// ParameterCount The parameter count of the base model, used for billion-parameter bucket matching.
 	ParameterCount *string `json:"parameterCount,omitempty"`
+
+	// ReservationOnly When true, new trainer allocations using this shape require account-owned
+	// reservation capacity. Shared, entitlement, and preemptible capacity do not
+	// satisfy this policy.
+	ReservationOnly *bool `json:"reservationOnly,omitempty"`
 
 	// TrainerImageTag The validated trainer runtime image tag used for numerics verification.
 	TrainerImageTag string `json:"trainerImageTag"`
@@ -10558,14 +14526,16 @@ type GatewayTrainingShape struct {
 type GatewayTrainingShapeVersion struct {
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
-	// LatestValidated If true, this version is the latest validated version (at most one per shape).
+	// LatestValidated If true, this version is the latest validated version (at most one per
+	// shape). It does not imply public=true.
 	LatestValidated *bool   `json:"latestValidated,omitempty"`
 	Name            *string `json:"name,omitempty"`
 
-	// Public If true, this version will be publicly readable.
+	// Public If true, this version is publicly readable. This flag is independent of
+	// latest_validated.
 	Public *bool `json:"public,omitempty"`
 
-	// Snapshot Full snapshot of the TrainingShape at this version.
+	// Snapshot Full logical TrainingShape snapshot at this version.
 	Snapshot *GatewayTrainingShape `json:"snapshot,omitempty"`
 
 	// UpdateTime Last update time of mutable fields such as validated/public.
@@ -10578,9 +14548,15 @@ type GatewayTrainingShapeVersion struct {
 
 // GatewayTransformed defines model for gatewayTransformed.
 type GatewayTransformed struct {
-	Filter          *string        `json:"filter,omitempty"`
 	OriginalFormat  *DatasetFormat `json:"originalFormat,omitempty"`
 	SourceDatasetId string         `json:"sourceDatasetId"`
+}
+
+// GatewayUploadValidation defines model for gatewayUploadValidation.
+type GatewayUploadValidation struct {
+	// Warnings Problems that didn't fail the validation, such as files that were removed
+	// because they can carry executable code. Empty when there were none.
+	Warnings *[]string `json:"warnings,omitempty"`
 }
 
 // GatewayUsageBucket Line items for a single time bucket. The bucket size matches the request's
@@ -10598,19 +14574,46 @@ type GatewayUsageBucket struct {
 // GatewayUsageCostDimensions Grouping values for one usage cost row. Fields not requested in group_by are
 // left empty.
 type GatewayUsageCostDimensions struct {
+	// ApiKeyDisplayName Friendly API-key name from Unkey. Empty when the name is unavailable.
+	// The stable API key ID remains the grouping identity.
+	ApiKeyDisplayName *string `json:"apiKeyDisplayName,omitempty"`
+
 	// ApiKeyId Stable API key ID.
 	ApiKeyId *string `json:"apiKeyId,omitempty"`
 
+	// JobId Training job ID, such as a supervised fine-tuning or trainer job ID.
+	// Serverless training sessions have no job ID, so a JOB_ID breakdown lists
+	// their usage with JOB_ID in unattributed_dimensions; group by
+	// TRAINING_SESSION for per-session serverless training spend.
+	JobId *string `json:"jobId,omitempty"`
+
+	// JobType Kind of training job.
+	JobType *GatewayTrainingJobType `json:"jobType,omitempty"`
+
 	// Model Canonical model resource name.
 	Model *string `json:"model,omitempty"`
+
+	// ModelTier Serving capability tier used to price model usage, such as "GLM 5.2 (Fast)".
+	ModelTier *string `json:"modelTier,omitempty"`
+
+	// Offering Offering of the price that billed this usage.
+	Offering *GatewayTrainingOffering `json:"offering,omitempty"`
+
+	// ServiceTier Service tier the request asked for, as recorded on the usage.
+	ServiceTier *string `json:"serviceTier,omitempty"`
 
 	// StartTime Start of the UTC HOUR or DAY bucket intersected with the requested range.
 	// The first bucket may start at the request's start_time.
 	StartTime *time.Time `json:"startTime,omitempty"`
 
+	// TrainingSessionId Serverless training session ID. Managed training jobs have no session ID,
+	// so a TRAINING_SESSION breakdown lists their usage with TRAINING_SESSION in
+	// unattributed_dimensions.
+	TrainingSessionId *string `json:"trainingSessionId,omitempty"`
+
 	// UnattributedDimensions Requested dimensions that were absent from the billing event. More than
 	// one dimension may be absent when the query groups by two dimensions.
-	UnattributedDimensions *[]QueryUsageCostsRequestDimension `json:"unattributedDimensions,omitempty"`
+	UnattributedDimensions *[]GatewayQueryUsageCostsRequestDimension `json:"unattributedDimensions,omitempty"`
 
 	// UnknownModel Whether a populated billing model could not be mapped to a public model.
 	// The internal model value is not exposed.
@@ -10624,12 +14627,111 @@ type GatewayUsageCostDimensions struct {
 type GatewayUsageCostFilter struct {
 	// ApiKeyId Stable API key ID. This is never plaintext key material.
 	ApiKeyId *string `json:"apiKeyId,omitempty"`
-	Model    *string `json:"model,omitempty"`
+
+	// JobId Training job ID, as returned by JOB_ID grouping. Valid only for TRAINING
+	// queries.
+	JobId *string `json:"jobId,omitempty"`
+	Model *string `json:"model,omitempty"`
+
+	// ModelTier Exact model tier returned by MODEL_TIER grouping.
+	ModelTier *string `json:"modelTier,omitempty"`
+
+	// Offering Training offering. Valid only for TRAINING queries.
+	Offering *GatewayTrainingOffering `json:"offering,omitempty"`
+
+	// ServiceTier Exact, case-sensitive SERVICE_TIER value. Use up to 64 ASCII letters,
+	// digits, underscores, periods, or hyphens. Cannot select unattributed usage.
+	ServiceTier *string `json:"serviceTier,omitempty"`
 
 	// SessionId Exact client session ID. Valid only for self-scoped queries. This value is
 	// used only as a filter and is never returned in the response.
 	SessionId *string `json:"sessionId,omitempty"`
-	User      *string `json:"user,omitempty"`
+
+	// TrainingSessionId Serverless training session ID, as returned by TRAINING_SESSION grouping.
+	// Valid only for TRAINING queries. This is unrelated to session_id, which is
+	// a client session for serverless inference.
+	TrainingSessionId *string `json:"trainingSessionId,omitempty"`
+	User              *string `json:"user,omitempty"`
+}
+
+// GatewayUsageCostReportDay Rows for one UTC day.
+type GatewayUsageCostReportDay struct {
+	// Date * A full date, with non-zero year, month, and day values
+	// * A month and day value, with a zero year, such as an anniversary
+	// * A year on its own, with zero month and day values
+	// * A year and month value, with a zero day, such as a credit card expiration
+	// date
+	//
+	// Related types are [google.type.TimeOfDay][google.type.TimeOfDay] and
+	// `google.protobuf.Timestamp`.
+	Date *TypeDate                    `json:"date,omitempty"`
+	Rows *[]GatewayUsageCostReportRow `json:"rows,omitempty"`
+}
+
+// GatewayUsageCostReportFilter Exact filters for a usage cost report. Populated fields are ANDed.
+type GatewayUsageCostReportFilter struct {
+	// ApiKeyId Stable API key ID. This is never plaintext key material.
+	ApiKeyId *string `json:"apiKeyId,omitempty"`
+	Model    *string `json:"model,omitempty"`
+	User     *string `json:"user,omitempty"`
+}
+
+// GatewayUsageCostReportRow Token usage and billed cost for one model, model tier, user and API key on
+// one UTC day.
+type GatewayUsageCostReportRow struct {
+	// ApiKeyId Stable API key ID. Empty for usage without a key ID.
+	ApiKeyId *string `json:"apiKeyId,omitempty"`
+
+	// ApiKeyPrefix Leading characters of the API key, as shown when the key was created.
+	// Never the full key. Empty when the key has been deleted or the prefix is
+	// unavailable.
+	ApiKeyPrefix *string `json:"apiKeyPrefix,omitempty"`
+
+	// Model Canonical model resource name. Empty when the usage has no model or the
+	// model could not be mapped to a public model.
+	Model *string `json:"model,omitempty"`
+
+	// ModelTier Serving capability tier that priced the usage, such as "GLM 5.2 (Fast)".
+	// Matches ListModelPrices model_tier.
+	ModelTier         *string    `json:"modelTier,omitempty"`
+	PriceEffectiveEnd *time.Time `json:"priceEffectiveEnd,omitempty"`
+
+	// PriceEffectiveStart The [effective_start, effective_end) of the ListModelPrices schedule that
+	// priced this row. Prices can change mid-day, so a day with a price change
+	// has one row per schedule. Unset when the usage could not be priced;
+	// price_effective_end is also unset while the prices are still in effect.
+	PriceEffectiveStart *time.Time `json:"priceEffectiveStart,omitempty"`
+
+	// SkuInfos The price of each token type used. Join a row to ListModelPrices on
+	// (model_tier, sku_id) within [price_effective_start, price_effective_end),
+	// the schedule whose effective_start equals price_effective_start. sku_id
+	// alone is not unique, since one price can cover several tiers. Empty when
+	// the usage could not be priced.
+	SkuInfos *[]GatewaySKUInfo `json:"skuInfos,omitempty"`
+
+	// Subtotal Tokens times the ListModelPrices price per million tokens, divided by
+	// 1,000,000, at the account's Orb rate in effect when the usage happened.
+	// This is before discounts, credits, commits and reservations, and excludes
+	// fixed fees, minimums and taxes; the invoice is the authoritative bill.
+	// Unset when the usage could not be priced.
+	Subtotal *TypeMoney `json:"subtotal,omitempty"`
+
+	// Tokens Tokens used.
+	Tokens *GatewayTokenCounts `json:"tokens,omitempty"`
+
+	// UnknownModel Whether a populated billing model could not be mapped to a public model.
+	// The internal model value is not exposed.
+	UnknownModel *bool `json:"unknownModel,omitempty"`
+
+	// UsageIdentifier The model the inference requests were billed to. Not a join key: for
+	// router traffic, such as a router that bills at a US markup, this is the
+	// underlying model while ListModelPrices lists the router. Join on
+	// (model_tier, sku_id) within the price interval.
+	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
+
+	// User User resource name. Empty for usage without a user, such as usage of API
+	// keys created before keys recorded their user.
+	User *string `json:"user,omitempty"`
 }
 
 // GatewayUsageCostRow One row in a usage cost query.
@@ -10642,6 +14744,62 @@ type GatewayUsageCostRow struct {
 	// fees and invoice-level discounts, minimums, credits, and taxes.
 	Subtotal *TypeMoney `json:"subtotal,omitempty"`
 }
+
+// GatewayUsageReportSettings defines model for gatewayUsageReportSettings.
+type GatewayUsageReportSettings struct {
+	// Breakdowns Tables to include, in order.
+	Breakdowns *[]UsageReportSettingsBreakdown `json:"breakdowns,omitempty"`
+
+	// DayOfMonth Day of the month the monthly report is sent on, 1 to 28. Required when
+	// frequency is MONTHLY.
+	DayOfMonth *int32 `json:"dayOfMonth,omitempty"`
+
+	// DayOfWeek ISO weekday the weekly report is sent on, 1 (Monday) to 7 (Sunday).
+	// Required when frequency is WEEKLY.
+	DayOfWeek *int32 `json:"dayOfWeek,omitempty"`
+
+	// EnableTime When reports were last turned on.
+	EnableTime *time.Time `json:"enableTime,omitempty"`
+
+	// Enabled Whether report emails are sent.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Frequency Required even when enabled is false. To stop emails, retain the full
+	// schedule with enabled set to false, or remove the report from the list.
+	Frequency UsageReportSettingsFrequency `json:"frequency"`
+
+	// Id Optional on create. The server assigns an ID when empty. Clients must send
+	// the assigned ID back to retain an existing entry. IDs must be unique within
+	// the usage_reports list.
+	Id *string `json:"id,omitempty"`
+
+	// LastSendTime When the last scheduled report was sent.
+	LastSendTime *time.Time `json:"lastSendTime,omitempty"`
+
+	// Metrics Figures to include: TOKENS, SPEND and SAVINGS.
+	Metrics []GatewayUsageReportSettingsMetric `json:"metrics"`
+
+	// NextSendTime When the next report is due. Unset while reports are off.
+	NextSendTime *time.Time `json:"nextSendTime,omitempty"`
+
+	// Scope - SELF: The user's own usage.
+	//  - ACCOUNT: Usage across the whole account. Account admins only.
+	Scope GatewayUsageReportSettingsScope `json:"scope"`
+
+	// SendHour Local hour the report is sent at, 0 to 23.
+	SendHour *int32 `json:"sendHour,omitempty"`
+
+	// TimeZone IANA time zone for send_hour and the report period, e.g.
+	// "America/Los_Angeles".
+	TimeZone string `json:"timeZone"`
+}
+
+// GatewayUsageReportSettingsMetric defines model for gatewayUsageReportSettingsMetric.
+type GatewayUsageReportSettingsMetric string
+
+// GatewayUsageReportSettingsScope - SELF: The user's own usage.
+//   - ACCOUNT: Usage across the whole account. Account admins only.
+type GatewayUsageReportSettingsScope string
 
 // GatewayUser defines model for gatewayUser.
 type GatewayUser struct {
@@ -10672,6 +14830,88 @@ type GatewayUser struct {
 
 	// UpdateTime The update time for the user.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayUserInvitation defines model for gatewayUserInvitation.
+type GatewayUserInvitation struct {
+	// DisplayName The display name the person gets on accepting.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Email The invited email address.
+	Email string `json:"email"`
+
+	// ExpireTime The time after which the invitation can no longer be accepted.
+	ExpireTime *time.Time `json:"expireTime,omitempty"`
+
+	// InvitedBy The email address of the person who sent the invitation.
+	InvitedBy *string `json:"invitedBy,omitempty"`
+
+	// InvitedByUserId The user ID of the person who sent the invitation, e.g. "alice". Empty
+	// when the sender is not a user of the account, such as Fireworks staff.
+	InvitedByUserId *string `json:"invitedByUserId,omitempty"`
+
+	// Name The resource name of the invitation, e.g.
+	// accounts/my-account/userInvitations/3f1c9a0d2b7e4f6a8c51
+	// An account has one invitation per email address, so inviting an address
+	// again replaces its earlier invitation.
+	Name *string `json:"name,omitempty"`
+
+	// Role The role the person receives on accepting. Defaults to "user".
+	Role *string `json:"role,omitempty"`
+
+	// SendTime The time the invitation was last sent.
+	SendTime *time.Time `json:"sendTime,omitempty"`
+
+	// State The state of the invitation.
+	State *GatewayUserInvitationState `json:"state,omitempty"`
+
+	// UserId The ID of the user the person becomes on accepting, e.g. "alice".
+	// Defaults to one derived from the email address.
+	UserId *string `json:"userId,omitempty"`
+}
+
+// GatewayUserInvitationState - PENDING: Sent and not yet answered. An invitation that expires keeps this state:
+// after expire_time it can no longer be accepted and is no longer listed.
+//   - ACCEPTED: The invited person accepted and is a user of the account.
+//   - DECLINED: The invited person declined.
+//   - REVOKED: An account admin revoked the invitation.
+type GatewayUserInvitationState string
+
+// GatewayUserSettings defines model for gatewayUserSettings.
+type GatewayUserSettings struct {
+	// DisableTraceContentCollection Whether traces of this user's requests omit message content. Defaults to
+	// false, and applies to requests authenticated with this user's API keys.
+	// Requests are traced either way; this drops the message content from those
+	// traces and leaves the rest intact.
+	DisableTraceContentCollection *bool   `json:"disableTraceContentCollection,omitempty"`
+	Name                          *string `json:"name,omitempty"`
+
+	// NexusAccountAnalyticsId A permanent pseudonymous ID for the user's Nexus account, shared by every
+	// user of the account so analytics can group a team. It is a keyed hash with
+	// no account ID in it, set and returned exactly when nexus_analytics_id is.
+	NexusAccountAnalyticsId *string `json:"nexusAccountAnalyticsId,omitempty"`
+
+	// NexusAnalyticsId A permanent pseudonymous ID for this user's Nexus product analytics. It is
+	// a keyed hash of the user, with no email, account or user ID in it. Set only
+	// for a Nexus account, and returned only by GetUserSettings to the user
+	// themselves; never stored with the settings.
+	NexusAnalyticsId *string `json:"nexusAnalyticsId,omitempty"`
+
+	// ShareNexusAnalytics Whether this user agreed to share anonymous Nexus product analytics.
+	// Unset means the user has not answered yet; false means they declined.
+	// Only the user themselves can change it. Naming this field in update_mask
+	// without a value clears the answer.
+	ShareNexusAnalytics *bool `json:"shareNexusAnalytics,omitempty"`
+
+	// UpdateTime The time these settings were last updated.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UsageReports This user's Nexus usage report email schedules (at most five). Only the
+	// user themselves can change them, and only account admins can enable them.
+	// The usage_reports update-mask path replaces the entire list: clients must
+	// send every report they want to retain. Concurrent updates are last write
+	// wins.
+	UsageReports *[]GatewayUsageReportSettings `json:"usageReports,omitempty"`
 }
 
 // GatewayUserState defines model for gatewayUserState.
@@ -10709,16 +14949,20 @@ type GatewayUserUsageLimitIncreaseRequest struct {
 	UserId string `json:"userId"`
 }
 
-// GatewayUserUsageLimits UserUsageLimits is a single user's usage-limits singleton: their optional
-// override cap, their resolved effective cap, their current-period usage, and
-// whether (and until when) they are over their limit. There is exactly one per
-// user. The override cap is stored; the effective cap, usage, enforcement mode,
-// and exceeded_until are computed at read time.
+// GatewayUserUsageLimits defines model for gatewayUserUsageLimits.
 type GatewayUserUsageLimits struct {
-	// EffectiveLimit The user's resolved effective cap: their override, else the account
-	// default. Unset means the user has no cap (unlimited). Computed at read
-	// time; not stored.
+	// EffectiveLimit The user's resolved effective cap, in precedence order: their override, else
+	// the highest cap among their groups, else the account default. Unset means the
+	// user has no cap. Computed at read time; not stored.
 	EffectiveLimit *TypeMoney `json:"effectiveLimit,omitempty"`
+
+	// EffectiveLimitSource Where effective_limit came from. Unset when the user has no cap.
+	EffectiveLimitSource *UserUsageLimitsEffectiveLimitSource `json:"effectiveLimitSource,omitempty"`
+
+	// EffectiveLimitSourceGroups The user's groups sitting at effective_limit, as resource names. Populated
+	// only when effective_limit_source is GROUP_ASSIGNMENT; several groups may
+	// share one cap.
+	EffectiveLimitSourceGroups *[]string `json:"effectiveLimitSourceGroups,omitempty"`
 
 	// EnforcementMode Enforcement mode from the governing account policy. Read from the account
 	// usage-limits at read time; not stored on the user row.
@@ -10761,6 +15005,95 @@ type GatewayValidateModelConfigRequest struct {
 type GatewayValidateModelUploadResponse struct {
 	Warnings *[]string `json:"warnings,omitempty"`
 }
+
+// GatewayVerifyFoundryWorkloadIdentityResponse defines model for gatewayVerifyFoundryWorkloadIdentityResponse.
+type GatewayVerifyFoundryWorkloadIdentityResponse struct {
+	// Checks One result per verification step.
+	Checks *[]VerifyFoundryWorkloadIdentityResponseCheckResult `json:"checks,omitempty"`
+
+	// Deployments Deployments discovered on the account's Foundry resource.
+	Deployments *[]GatewayVerifyFoundryWorkloadIdentityResponseDeployment `json:"deployments,omitempty"`
+}
+
+// GatewayVerifyFoundryWorkloadIdentityResponseDeployment One Foundry deployment available for the model-mapping table.
+type GatewayVerifyFoundryWorkloadIdentityResponseDeployment struct {
+	// Format Wire format: `anthropic` or `openai`.
+	Format *string `json:"format,omitempty"`
+
+	// Model Model served by the deployment, e.g. `claude-opus-5`.
+	Model *string `json:"model,omitempty"`
+
+	// Name Deployment name to use in `FoundryTarget.deployment`.
+	Name *string `json:"name,omitempty"`
+
+	// Region Azure region, e.g. `eastus`.
+	Region *string `json:"region,omitempty"`
+
+	// Sku SKU, e.g. `GlobalStandard`.
+	Sku *string `json:"sku,omitempty"`
+}
+
+// GatewayVirtualTarget VirtualTarget is a serverless inference target with no backing Model,
+// deployment, or fixed catalog price. The serving backend selects the
+// underlying model per request.
+type GatewayVirtualTarget struct {
+	// Aliases Other ids that invoke the same target, e.g. "firerouter/auto".
+	Aliases *[]string `json:"aliases,omitempty"`
+
+	// CreateTime When the target was published to the catalog.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// Description Description of the target.
+	Description *string `json:"description,omitempty"`
+
+	// DisplayName Human-readable name.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Id Catalog id of the target, e.g. "firerouter/auto". Not a resource name.
+	Id *string `json:"id,omitempty"`
+
+	// Kind Kind classifies how the target resolves to an underlying model.
+	//
+	//  - ROUTER: A router that selects an underlying model per request.
+	Kind *GatewayVirtualTargetKind `json:"kind,omitempty"`
+
+	// OwnedBy Owner reported to OpenAI-compatible clients, e.g. "fireworks".
+	OwnedBy *string `json:"ownedBy,omitempty"`
+
+	// Pricing Pricing describes how usage on the target is billed. Virtual targets
+	// never carry a fixed catalog price.
+	//
+	//  - SELECTED_MODEL: Billed at the price of the model/provider selected for each request.
+	Pricing *VirtualTargetPricing `json:"pricing,omitempty"`
+
+	// UsageIdentifier The id to send as "model" in inference requests, e.g. "auto".
+	UsageIdentifier *string `json:"usageIdentifier,omitempty"`
+}
+
+// GatewayVirtualTargetKind Kind classifies how the target resolves to an underlying model.
+//
+//   - ROUTER: A router that selects an underlying model per request.
+type GatewayVirtualTargetKind string
+
+// GatewayWaitRoomSession WaitRoomSession is the caller's place in one inference queue.
+// The queued model and how many callers may run at once are chosen by the
+// server. Callers do not name them.
+type GatewayWaitRoomSession struct {
+	// ExpireTime When the slot ends. Set once the caller is initializing or active.
+	// Unset while the caller is waiting.
+	ExpireTime *time.Time `json:"expireTime,omitempty"`
+
+	// Position 1-based position while waiting. Zero while the caller holds a slot.
+	Position *int32 `json:"position,omitempty"`
+
+	// State Whether the caller is waiting, initializing access, or ready.
+	State *GatewayWaitRoomSessionState `json:"state,omitempty"`
+}
+
+// GatewayWaitRoomSessionState - WAITING: The caller is waiting for a free slot.
+//   - ACTIVE: The caller holds a slot and can send inference requests.
+//   - INITIALIZING: The caller holds a slot. Inference access is not ready yet.
+type GatewayWaitRoomSessionState string
 
 // GatewayWandbConfig WandbConfig is the configuration for the Weights & Biases (wandb) logging which
 // will be used by a training job.
@@ -10851,6 +15184,30 @@ type GooglerpcStatus struct {
 	// by the client.
 	Message *string `json:"message,omitempty"`
 }
+
+// Meteringv1Model Model identifies a model within the serving provider's namespace.
+type Meteringv1Model struct {
+	// Id Provider-specific model ID.
+	Id *string `json:"id,omitempty"`
+
+	// Provider Provider that served the inference request.
+	Provider *Meteringv1Provider `json:"provider,omitempty"`
+}
+
+// Meteringv1Provider Provider identifies the platform that served the usage.
+//
+//   - PROVIDER_UNSPECIFIED: The provider was not specified. Valid events must not use this value.
+//   - PROVIDER_FIREWORKS: Fireworks-hosted inference.
+//   - PROVIDER_ANTHROPIC: Anthropic API.
+//   - PROVIDER_OPENAI: OpenAI API.
+//   - PROVIDER_XAI: xAI API.
+//   - PROVIDER_BEDROCK: Amazon Bedrock. The model ID is the inference profile that served the
+//
+// request, such as global.anthropic.claude-opus-5.
+//   - PROVIDER_FOUNDRY: Microsoft Foundry. The model ID is the logical model with its family
+//
+// prefix, such as anthropic/claude-opus-5-5 or openai/gpt-6-sol.
+type Meteringv1Provider string
 
 // ProtobufAny `Any` contains an arbitrary serialized protocol buffer message along with a
 // URL that describes the type of the serialized message.
@@ -11006,6 +15363,118 @@ type TypeMoney struct {
 	Units *string `json:"units,omitempty"`
 }
 
+// V1QueryUsageSavingsRequestDimension A non-time dimension to group rows by.
+//
+//   - MODEL: One row per model that served the usage.
+//   - USER: One row per user.
+type V1QueryUsageSavingsRequestDimension string
+
+// V1QueryUsageSavingsRequestScope - ACCOUNT: Whole-account savings. Requires account-admin access.
+//   - SELF: Current authenticated user's savings. Metering derives the user from the
+//
+// trusted principal metadata forwarded by Gateway.
+type V1QueryUsageSavingsRequestScope string
+
+// V1QueryUsageSavingsRequestTimeDimension A time dimension to group rows by: the length of each row's time bucket.
+//
+//   - DAY: One row per UTC day.
+type V1QueryUsageSavingsRequestTimeDimension string
+
+// V1QueryUsageSavingsResponse QueryUsageSavingsResponse carries one page of grouped usage savings and the
+// window's total, so a chart and the total above it cannot disagree.
+type V1QueryUsageSavingsResponse struct {
+	// Basis The baseline model and the price versions behind its rates.
+	Basis *V1ValuationBasis `json:"basis,omitempty"`
+
+	// NextPageToken Token for the next page; empty on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+
+	// Total The whole window, whatever the grouping or page.
+	Total *V1UsageSavings `json:"total,omitempty"`
+
+	// TotalSize Size of usage_savings across all pages.
+	TotalSize *int32 `json:"totalSize,omitempty"`
+
+	// UsageSavings One per combination of the requested dimensions that had usage, in
+	// order_by order.
+	UsageSavings *[]V1UsageSavings `json:"usageSavings,omitempty"`
+}
+
+// V1UsageSavings UsageSavings is usage cost at public list price next to what the same
+// tokens would have cost on the baseline model. An estimate, not an invoice.
+type V1UsageSavings struct {
+	// ActualTotalCost What the usage cost at public list price.
+	ActualTotalCost *TypeMoney `json:"actualTotalCost,omitempty"`
+
+	// BaselineCost What the same tokens would have cost on the baseline model.
+	BaselineCost *TypeMoney `json:"baselineCost,omitempty"`
+
+	// CacheHitRateFraction Share of input tokens read from cache, 0.0 to 1.0: cache reads over
+	// uncached, cache-read, and cache-write tokens, priced or not. Absent when
+	// the row has no input tokens.
+	CacheHitRateFraction *float64 `json:"cacheHitRateFraction,omitempty"`
+
+	// CacheReadInputTokens Input tokens read from cache.
+	CacheReadInputTokens *string `json:"cacheReadInputTokens,omitempty"`
+
+	// CacheWriteInputTokens Input tokens written to cache.
+	CacheWriteInputTokens *string `json:"cacheWriteInputTokens,omitempty"`
+
+	// Dimensions Which group the row covers. Empty on the response's total.
+	Dimensions *V1UsageSavingsDimensions `json:"dimensions,omitempty"`
+
+	// EstimatedSavings baseline_cost - actual_total_cost. Negative when the usage cost more than
+	// the baseline would have; not floored.
+	EstimatedSavings *TypeMoney `json:"estimatedSavings,omitempty"`
+
+	// EstimatedSavingsFraction estimated_savings / baseline_cost, as a fraction rather than a percent:
+	// 0.89 is 89%. At most 1.0. Negative when the usage cost more than the
+	// baseline would have; not floored. Absent when baseline_cost is zero.
+	EstimatedSavingsFraction *float64 `json:"estimatedSavingsFraction,omitempty"`
+
+	// InputTokens Input tokens neither read from nor written to cache.
+	InputTokens *string `json:"inputTokens,omitempty"`
+
+	// OutputTokens Output tokens.
+	OutputTokens *string `json:"outputTokens,omitempty"`
+}
+
+// V1UsageSavingsDimensions UsageSavingsDimensions identifies a row. Dimensions the request didn't
+// group by are empty.
+type V1UsageSavingsDimensions struct {
+	// Model The model that served the usage, when grouping by MODEL: for
+	// Fireworks-hosted usage its public base model, such as
+	// accounts/fireworks/models/glm-5p3; otherwise the provider's model id, such
+	// as claude-opus-5. Empty when unknown_model is set.
+	Model *string `json:"model,omitempty"`
+
+	// StartDate First UTC day of the row's time bucket, when time_dimension is set.
+	StartDate *TypeDate `json:"startDate,omitempty"`
+
+	// UnattributedDimensions Requested dimensions the usage didn't record, such as usage with no user.
+	UnattributedDimensions *[]V1QueryUsageSavingsRequestDimension `json:"unattributedDimensions,omitempty"`
+
+	// UnknownModel Whether a Fireworks-hosted model could not be mapped to a public model.
+	// The internal model value is not exposed.
+	UnknownModel *bool   `json:"unknownModel,omitempty"`
+	User         *string `json:"user,omitempty"`
+}
+
+// V1ValuationBasis ValuationBasis records what a response's amounts assumed: the baseline model,
+// and the price versions that supplied the rates.
+type V1ValuationBasis struct {
+	BaselineModelId *string `json:"baselineModelId,omitempty"`
+
+	// BaselineProvider Baseline the spend was compared against, as named in the rate catalog.
+	BaselineProvider *string `json:"baselineProvider,omitempty"`
+
+	// PriceVersionIds The price versions that supplied the baseline's rates.
+	PriceVersionIds *[]string `json:"priceVersionIds,omitempty"`
+}
+
+// GatewayGatewayPromoteTrainingJobCheckpointBodyRequestBody defines model for gatewayGatewayPromoteTrainingJobCheckpointBody.
+type GatewayGatewayPromoteTrainingJobCheckpointBodyRequestBody = GatewayGatewayPromoteTrainingJobCheckpointBody
+
 // GatewayListAccountsParams defines parameters for GatewayListAccounts.
 type GatewayListAccountsParams struct {
 	// PageSize The maximum number of accounts to return. The maximum page_size is 200,
@@ -11076,18 +15545,37 @@ type GatewayListAuditLogsParams struct {
 	// PageToken A page token, received from a previous ListAuditLogs call. Provide this
 	// to retrieve the subsequent page. When paginating, all other parameters
 	// provided to ListAuditLogs must match the call that provided the page
-	// token.
+	// token, except that `version` may be left at VERSION_UNSPECIFIED when
+	// continuing a V2 read.
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 
-	// Filter Optional. An AIP-160 filter expression (https://google.aip.dev/160) over the fields `message`, `resource`, `email`, `api_key_id`, `event_type`, and `target_api_key_id`. Use `=` for an exact match and `:` for a substring match, for example `email="user@example.com"` or `message:"Create"`.
+	// Filter Unused but required to use existing ListRequest functionality.
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 
-	// OrderBy Unused. Audit log entries are always returned ordered by timestamp descending (newest first).
+	// OrderBy Unused but required to use existing ListRequest functionality.
 	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
 
 	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+
+	// Version The audit log version to read. Defaults to VERSION_UNSPECIFIED. Any other
+	// value is rejected with INVALID_ARGUMENT. A page_token can only be used
+	// with the version that issued it, except that VERSION_UNSPECIFIED
+	// continues a V2 read; a mismatch is rejected with INVALID_ARGUMENT.
+	//
+	//  - VERSION_UNSPECIFIED: The account's default version.
+	//  - V1: The original audit log format, with RPC method names such as
+	// `CreateDeployment`. Requires audit logs to be enabled for the account;
+	// otherwise PERMISSION_DENIED.
+	//  - V2: Canonical audit events, with `event_type` names such as
+	// `deployment.created` and the `api_key_id` and `target_api_key_id`
+	// fields, which can also be filtered on. Returns UNIMPLEMENTED when
+	// version 2 is not yet available.
+	Version *GatewayListAuditLogsParamsVersion `form:"version,omitempty" json:"version,omitempty"`
 }
+
+// GatewayListAuditLogsParamsVersion defines parameters for GatewayListAuditLogs.
+type GatewayListAuditLogsParamsVersion string
 
 // GatewayListBatchInferenceJobsParams defines parameters for GatewayListBatchInferenceJobs.
 type GatewayListBatchInferenceJobsParams struct {
@@ -11129,6 +15617,27 @@ type GatewayGetBatchInferenceJobParams struct {
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
+// GatewayListBillableCheckpointsParams defines parameters for GatewayListBillableCheckpoints.
+type GatewayListBillableCheckpointsParams struct {
+	// PageSize Maximum number of billable checkpoints to return. The server may return fewer.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken The next_page_token from a previous response. Keep owner and order_by
+	// unchanged; a different value returns INVALID_ARGUMENT. An expired token
+	// returns FAILED_PRECONDITION: list again without a page token.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Owner Only billable checkpoints owned by this trainer job or training run resource name.
+	// Format: accounts/{account}/rlorTrainerJobs/{job} or
+	// accounts/{account}/trainingRuns/{run}.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty"`
+
+	// OrderBy Sort order: "size_bytes" (default) or "create_time", optionally followed
+	// by " desc" for largest or newest first; ascending otherwise. Any other
+	// value returns INVALID_ARGUMENT.
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+}
+
 // GatewayGetBillingSummaryParams defines parameters for GatewayGetBillingSummary.
 type GatewayGetBillingSummaryParams struct {
 	// StartTime Start time for the billing period.
@@ -11165,7 +15674,8 @@ type GatewayUpdateBillingSettingsJSONBody struct {
 	CreditAutoReloadAmount *TypeMoney `json:"creditAutoReloadAmount,omitempty"`
 
 	// CreditAutoReloadThreshold The threshold at which to auto-reload the account's credit balance.
-	// Must be less than $100,000.
+	// Must be less than $100,000. When credit_auto_reload_amount is under $100,
+	// this must be at most $100.
 	CreditAutoReloadThreshold *TypeMoney `json:"creditAutoReloadThreshold,omitempty"`
 
 	// EnableCreditAutoReload If true, the account will auto-reload its credit balance.
@@ -11437,6 +15947,9 @@ type GatewayUpdateDeployedModelJSONBody struct {
 	// CreateTime The creation time of the resource.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// CreatedBy The email address of the user who created this deployed model.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
 	// Default If true, this is the default target when querying this model without
 	// the `#<deployment>` suffix.
 	// The first deployment a model is deployed to will have this field set to true.
@@ -11530,13 +16043,18 @@ type GatewayUpdateDeploymentShapeJSONBody struct {
 	// CreateTime The creation time of the deployment shape.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// CreatedBy The email address of the user who created this deployment shape.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
 	// Description The description of the deployment shape. Must be fewer than 1000 characters long.
 	Description *string `json:"description,omitempty"`
 
 	// DisableDeploymentSizeValidation If true, the deployment size validation is disabled.
 	DisableDeploymentSizeValidation *bool `json:"disableDeploymentSizeValidation,omitempty"`
 
-	// DisableSpeculativeDecoding DEPRECATED: This field is a no-op. Speculative decoding is configured on deployment.
+	// DisableSpeculativeDecoding Creation default used when the request omits its speculation switch and draft settings.
+	// A true request switch disables drafting; false or omission inherits this default.
+	// Explicit deployment draft fields override shape defaults.
 	DisableSpeculativeDecoding *bool `json:"disableSpeculativeDecoding,omitempty"`
 
 	// DisplayName Human-readable display name of the deployment shape. e.g. "My Deployment Shape"
@@ -11544,14 +16062,12 @@ type GatewayUpdateDeploymentShapeJSONBody struct {
 	DisplayName *string `json:"displayName,omitempty"`
 
 	// DraftModel The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model
-	// If empty, speculative decoding using a draft model is disabled.
-	// Default is the base model's default_draft_model.
-	// Deprecated: set default_draft_model on the base model instead.
+	// Optional creation default, applied before model defaults. Empty leaves model selection unchanged.
 	DraftModel *string `json:"draftModel,omitempty"`
 
 	// DraftTokenCount The number of candidate tokens to generate per step for speculative
 	// decoding.
-	// Default is the base model's draft_token_count.
+	// Optional creation default, applied before model defaults. Explicit deployment values win.
 	DraftTokenCount *int32 `json:"draftTokenCount,omitempty"`
 
 	// EnableAddons If true, LORA addons are enabled for deployments created from this shape.
@@ -11580,6 +16096,10 @@ type GatewayUpdateDeploymentShapeJSONBody struct {
 
 	// PresetType Type of deployment shape for different deployment configurations.
 	PresetType *DeploymentShapePresetType `json:"presetType,omitempty"`
+
+	// SupportsAutoscaling Whether deployments created from this shape are autoscaling-eligible.
+	// Derived from `engine`, which is superuser-only.
+	SupportsAutoscaling *bool `json:"supportsAutoscaling,omitempty"`
 
 	// UpdateTime The update time for the deployment shape.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
@@ -11686,8 +16206,8 @@ type GatewayCreateDeploymentParams struct {
 	// is disabled.
 	DisableAutoDeploy *bool `form:"disableAutoDeploy,omitempty" json:"disableAutoDeploy,omitempty"`
 
-	// DisableSpeculativeDecoding By default, a deployment will use the speculative decoding settings from
-	// the base model. If true, this will disable speculative decoding.
+	// DisableSpeculativeDecoding Omission inherits the deployment shape's speculation default, then model defaults.
+	// True disables drafting. False allows shape/model defaults to apply.
 	DisableSpeculativeDecoding *bool `form:"disableSpeculativeDecoding,omitempty" json:"disableSpeculativeDecoding,omitempty"`
 
 	// DeploymentId The ID of the deployment. If not specified, a random ID will be generated.
@@ -11704,6 +16224,12 @@ type GatewayCreateDeploymentParams struct {
 	// SkipImageTagValidation If true, skip the image tag policy validation that blocks certain image tags.
 	// This allows creating deployments with image tags that would otherwise be blocked.
 	SkipImageTagValidation *bool `form:"skipImageTagValidation,omitempty" json:"skipImageTagValidation,omitempty"`
+
+	// AcceptShapelessRisk Explicit opt-out of deployment shapes, allowing a custom config directly.
+	// Mutually exclusive with setting deployment.deployment_shape. Warning:
+	// shapeless deployments skip pre-validated configurations and are much more
+	// likely to fail at creation. Currently accepted but not enforced.
+	AcceptShapelessRisk *bool `form:"acceptShapelessRisk,omitempty" json:"acceptShapelessRisk,omitempty"`
 }
 
 // GatewayDeleteDeploymentParams defines parameters for GatewayDeleteDeployment.
@@ -11732,12 +16258,12 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// AcceleratorType The type of accelerator to use.
 	AcceleratorType *GatewayAcceleratorType `json:"acceleratorType,omitempty"`
 
-	// ActiveModelVersion The model version that is currently active and applied to running replicas of a deployment.
+	// ActiveModelVersion Deprecated: the model-version rollout path has no production usage.
+	// The model version that is currently active and applied to running replicas of a deployment.
 	ActiveModelVersion *string `json:"activeModelVersion,omitempty"`
 
 	// Annotations Annotations to identify deployment properties.
 	// Key/value pairs may be used by external tools or other services.
-	// Customer-managed keys supplied during deployment creation must begin with "custom/"; bare keys return HTTP 403 (PERMISSION_DENIED). See [Deployment Tags](/deployments/deployment-tags) for tag management and migration guidance.
 	// Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix.
 	Annotations *map[string]string `json:"annotations,omitempty"`
 
@@ -11752,11 +16278,20 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// CreateTime The creation time of the deployment.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
+	// CreatedBy The email address of the user who created this deployment.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
 	// DeleteTime The time at which the resource will be soft deleted.
 	DeleteTime *time.Time `json:"deleteTime,omitempty"`
 
 	// DeploymentShape The name of the deployment shape that this deployment is using.
 	// On the server side, this will be replaced with the deployment shape version name.
+	//
+	// On create, may also be "default": the server picks a default validated
+	// shape version for the base model.
+	//
+	// Prefer this over manual accelerator_type/accelerator_count sizing; use
+	// MatchDeploymentShapeVersions to find a compatible shape for a model.
 	DeploymentShape *string `json:"deploymentShape,omitempty"`
 
 	// DeploymentTemplate The name of the deployment template to use for this deployment. Only
@@ -11790,18 +16325,20 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// Must be fewer than 64 characters long.
 	DisplayName *string `json:"displayName,omitempty"`
 
-	// DraftModel The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model
-	// If empty, speculative decoding using a draft model is disabled.
-	// Default is the base model's default_draft_model. Set
-	// CreateDeploymentRequest.disable_speculative_decoding to false to disable
-	// this behavior.
+	// DraftModel The draft model name for speculative decoding. e.g.
+	// accounts/fireworks/models/my-draft-model, or the in-checkpoint literals
+	// "mtp" or "dspark".
+	// If empty, defaults from the base model or auto-selects a compatible
+	// in-checkpoint drafter. Set
+	// CreateDeploymentRequest.disable_speculative_decoding to true to disable
+	// this defaulting behavior.
 	DraftModel *string `json:"draftModel,omitempty"`
 
 	// DraftTokenCount The number of candidate tokens to generate per step for speculative
 	// decoding.
-	// Default is the base model's draft_token_count. Set
-	// CreateDeploymentRequest.disable_speculative_decoding to false to disable
-	// this behavior.
+	// Defaults from the base model or its compatible in-checkpoint drafter. Set
+	// CreateDeploymentRequest.disable_speculative_decoding to true to disable
+	// this defaulting behavior.
 	DraftTokenCount *int32 `json:"draftTokenCount,omitempty"`
 
 	// EnableAddons If true, PEFT addons are enabled for this deployment.
@@ -11817,9 +16354,15 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// Serverless will be set to true when creating deployment.
 	EnableSessionAffinity *bool `json:"enableSessionAffinity,omitempty"`
 
-	// ExpireTime Deprecated: This field is deprecated and no longer causes auto-deletion.
-	// The time at which this deployment will automatically be deleted.
-	ExpireTime        *time.Time                   `json:"expireTime,omitempty"`
+	// HideAcceleratorCount Whether to hide the accelerator count and type for deployment.
+	// Output-only signal used by the console to hide infra details; setting it
+	// is restricted to superusers.
+	HideAcceleratorCount *bool `json:"hideAcceleratorCount,omitempty"`
+
+	// HideReplicaCount Whether to hide the replica count and related stats for the deployment.
+	// Output-only signal used by the console to hide infra details; setting it
+	// is restricted to superusers.
+	HideReplicaCount  *bool                        `json:"hideReplicaCount,omitempty"`
 	HotLoadBucketType *DeploymentHotLoadBucketType `json:"hotLoadBucketType,omitempty"`
 	HotLoadBucketUrl  *string                      `json:"hotLoadBucketUrl,omitempty"`
 	HotLoadTrainerJob *string                      `json:"hotLoadTrainerJob,omitempty"`
@@ -11834,6 +16377,9 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// will accept before shedding load. Requests that arrive while a replica is
 	// already at this limit are rejected early with HTTP 429 instead of
 	// queueing — a per-replica admission gate for controlling tail latency.
+	// Availability depends on the deployment configuration. Use
+	// validateOnly=true to validate support without creating a deployment.
+	// Unsupported configurations reject non-zero values.
 	// When unset (0), the platform default is used.
 	MaxConcurrencyPerReplica *int32 `json:"maxConcurrencyPerReplica,omitempty"`
 
@@ -11846,8 +16392,8 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// May be set to 0 to downscale the deployment to 0.
 	MaxReplicaCount *int32 `json:"maxReplicaCount,omitempty"`
 
-	// MaxWithRevocableReplicaCount max_with_revocable_replica_count is max replica count including revocable capacity.
-	// The max revocable capacity will be max_with_revocable_replica_count - max_replica_count.
+	// MaxWithRevocableReplicaCount Deprecated: revocable deployment capacity is no longer supported.
+	// Existing deployments may clear this field by setting it to 0.
 	MaxWithRevocableReplicaCount *int32 `json:"maxWithRevocableReplicaCount,omitempty"`
 
 	// MinReplicaCount The minimum number of replicas.
@@ -11876,6 +16422,12 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// PurgeTime The time at which the resource will be hard deleted.
 	PurgeTime *time.Time `json:"purgeTime,omitempty"`
 
+	// RateLimitLoadTargets Map of load metric names to the thresholds used for dedicated-deployment
+	// rate limiting. Keys and values use the same units as
+	// autoscaling_policy.load_targets so the two thresholds can be compared.
+	// An empty map disables dedicated-deployment rate limiting.
+	RateLimitLoadTargets *map[string]float32 `json:"rateLimitLoadTargets,omitempty"`
+
 	// Region The geographic region where the deployment is presently located. This region may change
 	// over time, but within the `placement` constraint.
 	Region       *GatewayRegion `json:"region,omitempty"`
@@ -11885,15 +16437,31 @@ type GatewayUpdateDeploymentJSONBody struct {
 	// by tracking replicas in different stages of the deployment lifecycle.
 	ReplicaStats *GatewayReplicaStats `json:"replicaStats,omitempty"`
 
+	// ReservationTarget If specified, this deployment will consume from the specified reservation.
+	// If not specified, the deployment consume non-targeted reservations or use the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
 	// State The state of the deployment.
 	State *GatewayDeploymentState `json:"state,omitempty"`
 
 	// Status Detailed status information regarding the most recent operation.
 	Status *GatewayStatus `json:"status,omitempty"`
 
-	// TargetModelVersion The target model version that is being rolled out to the deployment.
+	// SupportsAutoscaling Whether the deployment's engine is autoscaling-eligible (not whether an
+	// autoscaling policy is set). Derived from `engine`, which is superuser-only.
+	SupportsAutoscaling *bool `json:"supportsAutoscaling,omitempty"`
+
+	// TargetModelVersion Deprecated: the model-version rollout path has no production usage.
+	// The target model version that is being rolled out to the deployment.
 	// In a ready steady state, the target model version is the same as the active model version.
 	TargetModelVersion *string `json:"targetModelVersion,omitempty"`
+
+	// TenantId Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU
+	// deployment. May be set only for deployments in accounts/msft-foundry-prod
+	// and is immutable after creation. When omitted for that account, it defaults
+	// to `msft-foundry-prod`. Customer-specific values must start with the
+	// `msft-foundry-prod-` prefix.
+	TenantId *string `json:"tenantId,omitempty"`
 
 	// UpdateTime The update time for the deployment.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
@@ -11904,6 +16472,17 @@ type GatewayUpdateDeploymentParams struct {
 	// SkipShapeValidation By default, updating a deployment shape will ensure the new deployment shape provided is validated.
 	// If true, we will not require the deployment shape to be validated.
 	SkipShapeValidation *bool `form:"skipShapeValidation,omitempty" json:"skipShapeValidation,omitempty"`
+}
+
+// GatewayListDeploymentEventsParams defines parameters for GatewayListDeploymentEvents.
+type GatewayListDeploymentEventsParams struct {
+	// MaxResults The maximum number of events to return (newest first). If unspecified or
+	// <= 0, the default is 30; values above 1000 are clamped to 1000. This is not
+	// pagination — the response is a single page of the newest up to `max_results`
+	// events, with no next_page_token. DynamoDB additionally caps each underlying
+	// Query response at 1 MB of items, so the actual number of events returned may
+	// be smaller than `max_results` for large events.
+	MaxResults *int32 `form:"maxResults,omitempty" json:"maxResults,omitempty"`
 }
 
 // GatewayListDeploymentShardsParams defines parameters for GatewayListDeploymentShards.
@@ -11932,6 +16511,73 @@ type GatewayListDeploymentShardsParams struct {
 
 	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayListReplicaGroupsParams defines parameters for GatewayListReplicaGroups.
+type GatewayListReplicaGroupsParams struct {
+	// PageSize The maximum number of replica groups to return. Values above 200 are coerced to 200.
+	// If unspecified, the default is 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token received from a previous ListReplicaGroups call.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Only replica groups satisfying the filter are returned.
+	// See https://google.aip.dev/160 for the filter grammar.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy A comma-separated list of fields to order by. Append " desc" for descending order.
+	// If unspecified, the default order is by create_time.
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayGetReplicaGroupParams defines parameters for GatewayGetReplicaGroup.
+type GatewayGetReplicaGroupParams struct {
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayUpdateReplicaGroupJSONBody defines parameters for GatewayUpdateReplicaGroup.
+type GatewayUpdateReplicaGroupJSONBody struct {
+	// CreateTime The creation time of the replica group.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CurrentGeneratorCount The current number of generator replicas.
+	CurrentGeneratorCount *int32 `json:"currentGeneratorCount,omitempty"`
+
+	// CurrentGeneratorEnvoyCount The current number of generator Envoy replicas.
+	CurrentGeneratorEnvoyCount *int32 `json:"currentGeneratorEnvoyCount,omitempty"`
+
+	// CurrentPrefillerCount The current number of prefiller replicas.
+	CurrentPrefillerCount *int32 `json:"currentPrefillerCount,omitempty"`
+
+	// DeploymentShapeVersion The exact deployment shape version rendered by this replica group.
+	DeploymentShapeVersion string `json:"deploymentShapeVersion"`
+
+	// DesiredGeneratorCount The desired number of generator replicas.
+	DesiredGeneratorCount int32 `json:"desiredGeneratorCount"`
+
+	// DesiredGeneratorEnvoyCount The desired number of generator Envoy replicas.
+	// If unset, the generator Envoy replica count is autoscaled by HPA.
+	DesiredGeneratorEnvoyCount *int32 `json:"desiredGeneratorEnvoyCount,omitempty"`
+
+	// DesiredPrefillerCount The desired number of prefiller replicas.
+	DesiredPrefillerCount int32 `json:"desiredPrefillerCount"`
+
+	// HelmReleaseName The immutable Helm release name for this replica group.
+	HelmReleaseName string `json:"helmReleaseName"`
+
+	// State The lifecycle state of the replica group.
+	State *GatewayReplicaGroupState `json:"state,omitempty"`
+
+	// Status Detailed status information regarding the most recent operation.
+	Status *GatewayStatus `json:"status,omitempty"`
+
+	// UpdateTime The update time of the replica group.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
 }
 
 // GatewayGetDeploymentMetricsParams defines parameters for GatewayGetDeploymentMetrics.
@@ -11994,6 +16640,37 @@ type GatewayUpdateDeveloperPassJSONBody struct {
 	Version *DeveloperPassVersion `json:"version,omitempty"`
 }
 
+// GatewayUpdateDirectorySyncConfigurationJSONBody defines parameters for GatewayUpdateDirectorySyncConfiguration.
+type GatewayUpdateDirectorySyncConfigurationJSONBody struct {
+	// GroupsEnabled Whether the existing directory group capability is enabled.
+	GroupsEnabled *bool `json:"groupsEnabled,omitempty"`
+
+	// InvitationSentTime Time at which the current setup invitation was sent.
+	InvitationSentTime *time.Time `json:"invitationSentTime,omitempty"`
+
+	// ItContactEmail Email address receiving the setup invitation. This field is mutable only
+	// while setup is pending.
+	ItContactEmail *string `json:"itContactEmail,omitempty"`
+
+	// JitLocked Whether pending setup or an active directory prevents JIT enablement.
+	JitLocked *bool `json:"jitLocked,omitempty"`
+
+	// Provider Connected directory provider.
+	Provider *string `json:"provider,omitempty"`
+
+	// State Current setup or connection state.
+	State *GatewayDirectorySyncConfigurationState `json:"state,omitempty"`
+
+	// StateRefreshTime Time at which the persisted directory state was last refreshed.
+	StateRefreshTime *time.Time `json:"stateRefreshTime,omitempty"`
+
+	// StateStale Whether the persisted state could not be refreshed recently.
+	StateStale *bool `json:"stateStale,omitempty"`
+
+	// Status Sanitized details for the current setup or connection state.
+	Status *GatewayStatus `json:"status,omitempty"`
+}
+
 // GatewayListDpoJobsParams defines parameters for GatewayListDpoJobs.
 type GatewayListDpoJobsParams struct {
 	// PageSize The maximum number of dpo jobs to return. The maximum page_size is 200,
@@ -12036,6 +16713,15 @@ type GatewayCreateDpoJobParams struct {
 type GatewayGetDpoJobParams struct {
 	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayListTrainingJobCheckpoints2Params defines parameters for GatewayListTrainingJobCheckpoints2.
+type GatewayListTrainingJobCheckpoints2Params struct {
+	// PageSize Maximum number of checkpoints to return. Default is 50, max is 200.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Page token from a previous call.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
 // GatewayListEvaluationJobsParams defines parameters for GatewayListEvaluationJobs.
@@ -12105,10 +16791,10 @@ type GatewayUpdateEvaluatorJSONBody struct {
 	Requirements    *string                 `json:"requirements,omitempty"`
 
 	// Source Source information for the evaluator codebase.
-	Source     *EvaluatorSource       `json:"source,omitempty"`
-	State      *GatewayEvaluatorState `json:"state,omitempty"`
-	Status     *GatewayStatus         `json:"status,omitempty"`
-	UpdateTime *time.Time             `json:"updateTime,omitempty"`
+	Source     *GatewayEvaluatorSource `json:"source,omitempty"`
+	State      *GatewayEvaluatorState  `json:"state,omitempty"`
+	Status     *GatewayStatus          `json:"status,omitempty"`
+	UpdateTime *time.Time              `json:"updateTime,omitempty"`
 }
 
 // GatewayUpdateEvaluatorParams defines parameters for GatewayUpdateEvaluator.
@@ -12197,6 +16883,182 @@ type GatewayUpdateExternalKeyJSONBody struct {
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
 }
 
+// GatewayListGroupUsageLimitTiersParams defines parameters for GatewayListGroupUsageLimitTiers.
+type GatewayListGroupUsageLimitTiersParams struct {
+	// PageSize The maximum number of tiers to return. The maximum page_size is 200, values
+	// above 200 will be coerced to 200. If unspecified, the default is 50. An
+	// account may define at most 9 tiers, so a single page always suffices in
+	// practice.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous ListGroupUsageLimitTiers call.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Only tiers satisfying the provided filter (if specified) will be returned.
+	// See https://google.aip.dev/160 for the filter grammar.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy A comma-separated list of fields to order by. e.g. "foo,bar"
+	// The default sort order is ascending. To specify a descending order for a
+	// field, append a " desc" suffix. e.g. "foo desc,bar"
+	// If not specified, the default order is by "tier_id".
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayCreateGroupUsageLimitTierParams defines parameters for GatewayCreateGroupUsageLimitTier.
+type GatewayCreateGroupUsageLimitTierParams struct {
+	// GroupUsageLimitTierId The tier ID to use in the tier name. e.g. contractors
+	// Must be 1-63 characters of a-z, 0-9, and hyphen (-), must not begin with a
+	// digit, and must not begin or end with a hyphen. Immutable once created.
+	GroupUsageLimitTierId string `form:"groupUsageLimitTierId" json:"groupUsageLimitTierId"`
+}
+
+// GatewayGetGroupUsageLimitTierParams defines parameters for GatewayGetGroupUsageLimitTier.
+type GatewayGetGroupUsageLimitTierParams struct {
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayUpdateGroupUsageLimitTierJSONBody defines parameters for GatewayUpdateGroupUsageLimitTier.
+type GatewayUpdateGroupUsageLimitTierJSONBody struct {
+	// CreateTime The creation time of the tier.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// DisplayName Human-readable name of the tier. e.g. "Contractors"
+	// Must be fewer than 64 characters long.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Limit The cap every group assigned to this tier is held to. USD and non-negative;
+	// a $0 cap is a real cap. Must be a distinct amount within the account: a
+	// duplicate of another tier or of the account default is rejected.
+	Limit TypeMoney `json:"limit"`
+
+	// UpdateTime The last update time of the tier.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayListGroupUsageLimitsParams defines parameters for GatewayListGroupUsageLimits.
+type GatewayListGroupUsageLimitsParams struct {
+	// PageSize Maximum number of groups to return. Coerced to a default when unset and to
+	// a maximum when too large.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token from a previous ListGroupUsageLimits call. page_size still
+	// bounds every page; the token only marks where the next page starts.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListGroupsParams defines parameters for GatewayListGroups.
+type GatewayListGroupsParams struct {
+	// PageSize The maximum number of groups to return. The maximum page_size is 200,
+	// values above 200 will be coerced to 200.
+	// If unspecified, the default is 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous ListGroups call. Provide this
+	// to retrieve the subsequent page. When paginating, all other parameters
+	// provided to ListGroups must match the call that provided the page token.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Only groups satisfying the provided filter (if specified) will be
+	// returned. See https://google.aip.dev/160 for the filter grammar.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy A comma-separated list of fields to order by. e.g. "foo,bar"
+	// The default sort order is ascending. To specify a descending order for a
+	// field, append a " desc" suffix. e.g. "foo desc,bar"
+	// If not specified, the default order is by "group_id".
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayCreateGroupParams defines parameters for GatewayCreateGroup.
+type GatewayCreateGroupParams struct {
+	// GroupId The group ID to use in the group name. e.g. my-group
+	// Must be 1-63 characters of a-z, 0-9, and hyphen (-), must not begin with a
+	// digit, and must not begin or end with a hyphen. Immutable once created.
+	GroupId string `form:"groupId" json:"groupId"`
+}
+
+// GatewayGetGroupParams defines parameters for GatewayGetGroup.
+type GatewayGetGroupParams struct {
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayUpdateGroupJSONBody defines parameters for GatewayUpdateGroup.
+type GatewayUpdateGroupJSONBody struct {
+	// CreateTime The creation time of the group.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// Description Free-form description of the group's purpose.
+	// Must be fewer than 101 characters long.
+	Description *string `json:"description,omitempty"`
+
+	// DisplayName Human-readable display name of the group. e.g. "Platform Team"
+	// Must be fewer than 64 characters long.
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// UpdateTime The last update time of the group.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
+// GatewayListGroupMembersParams defines parameters for GatewayListGroupMembers.
+type GatewayListGroupMembersParams struct {
+	// PageSize The maximum number of group members to return. The maximum page_size is
+	// 200, values above 200 will be coerced to 200.
+	// If unspecified, the default is 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous ListGroupMembers call. Provide this
+	// to retrieve the subsequent page. When paginating, all other parameters
+	// provided to ListGroupMembers must match the call that provided the page
+	// token.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Only group members satisfying the provided filter (if specified) will be
+	// returned. See https://google.aip.dev/160 for the filter grammar.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy A comma-separated list of fields to order by. e.g. "foo,bar"
+	// The default sort order is ascending. To specify a descending order for a
+	// field, append a " desc" suffix. e.g. "foo desc,bar"
+	// If not specified, the default order is by "user_id".
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayGetGroupMemberParams defines parameters for GatewayGetGroupMember.
+type GatewayGetGroupMemberParams struct {
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayUpdateGroupUsageLimitsJSONBody defines parameters for GatewayUpdateGroupUsageLimits.
+type GatewayUpdateGroupUsageLimitsJSONBody struct {
+	// CreateTime When this group was first assigned a tier. Switching the group to another
+	// tier leaves this alone; clearing the assignment and assigning again resets
+	// it. Unset when the group has no assignment.
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// GroupUsageLimitTier The tier this group is assigned to. Must name a tier in the same account.
+	// Format: accounts/{account}/groupUsageLimitTiers/{tier}
+	// Empty means this group contributes no cap; its members may still be capped by
+	// another of their groups, or by the account default.
+	GroupUsageLimitTier *string `json:"groupUsageLimitTier,omitempty"`
+
+	// UpdateTime The time this group's tier assignment was last set or changed. Unset when
+	// the group has no assignment.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+}
+
 // GatewayListIdentityProvidersParams defines parameters for GatewayListIdentityProviders.
 type GatewayListIdentityProvidersParams struct {
 	// PageSize Page size
@@ -12255,9 +17117,8 @@ type GatewayUpdateIdentityProviderJSONBody struct {
 
 	// JitDefaultRole Default role assigned to JIT-provisioned users.
 	// Valid values: "admin", "user", "contributor", "inference-user".
-	// Only applies when enable_jit_user_provisioning is true and RBAC V2 is enabled.
+	// Only applies when enable_jit_user_provisioning is true.
 	// If empty or unset, defaults to "inference-user" (least privilege).
-	// If RBAC V2 is not enabled for the account, JIT users always get "user" role.
 	JitDefaultRole *string            `json:"jitDefaultRole,omitempty"`
 	OidcConfig     *GatewayOidcConfig `json:"oidcConfig,omitempty"`
 
@@ -12270,6 +17131,31 @@ type GatewayUpdateIdentityProviderJSONBody struct {
 	Status        *GatewayStatus `json:"status,omitempty"`
 	TenantDomains *[]string      `json:"tenantDomains,omitempty"`
 	UpdateTime    *time.Time     `json:"updateTime,omitempty"`
+}
+
+// GatewayListModelPricesParams defines parameters for GatewayListModelPrices.
+type GatewayListModelPricesParams struct {
+	// StartTime Inclusive lower bound. Schedules that end at or before this time are
+	// omitted. Unset returns history from the start of the subscription.
+	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
+
+	// EndTime Exclusive upper bound. Schedules that start at or after this time are
+	// omitted. Unset has no upper bound.
+	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
+
+	// Filter AIP-160 filter. The only supported expression is an exact match on
+	// usage_identifier, such as
+	// `usage_identifier="accounts/fireworks/models/kimi-k3"`. Empty returns
+	// every model.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// PageSize Maximum number of entries to return. Zero uses the default of 100;
+	// values above 1,000 are clamped.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Opaque token from a previous response. Set this to retrieve the next page
+	// while keeping every other request field but page_size unchanged.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
 // GatewayListModelsParams defines parameters for GatewayListModels.
@@ -12329,8 +17215,12 @@ type GatewayUpdateModelJSONBody struct {
 	// CreateTime The creation time of the model.
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
-	// DefaultDraftModel The default draft model to use when creating a deployment. If empty,
-	// speculative decoding is disabled by default.
+	// CreatedBy The email address of the user who created this model.
+	CreatedBy *string `json:"createdBy,omitempty"`
+
+	// DefaultDraftModel The default draft model to use when creating a deployment. May be a model
+	// resource name or the in-checkpoint literals "mtp" or "dspark". A deployment
+	// may still auto-select a compatible in-checkpoint drafter when this is empty.
 	DefaultDraftModel *string `json:"defaultDraftModel,omitempty"`
 
 	// DefaultDraftTokenCount The default draft token count to use when creating a deployment.
@@ -12353,6 +17243,12 @@ type GatewayUpdateModelJSONBody struct {
 	// Must be fewer than 64 characters long.
 	DisplayName *string `json:"displayName,omitempty"`
 
+	// EnableVisionEncoderTuning Whether managed SFT can apply LoRA to the language model and vision encoder.
+	// Derived on read from approved, validated public training shapes, including
+	// compatible shapes for uploaded models and the base model of PEFT addons.
+	// Job creation still validates the requested context length and other settings.
+	EnableVisionEncoderTuning *bool `json:"enableVisionEncoderTuning,omitempty"`
+
 	// EncryptionState CMEK encryption state (authoritative, stamped at creation).
 	EncryptionState *GatewayEncryptionState `json:"encryptionState,omitempty"`
 
@@ -12372,7 +17268,7 @@ type GatewayUpdateModelJSONBody struct {
 
 	// Kind The kind of model.
 	// If not specified, the default is HF_PEFT_ADDON.
-	Kind *ModelKind `json:"kind,omitempty"`
+	Kind *GatewayModelKind `json:"kind,omitempty"`
 
 	// PeftDetails PEFT addon details.
 	// Required if kind is HF_PEFT_ADDON or HF_TEFT_ADDON.
@@ -12381,9 +17277,9 @@ type GatewayUpdateModelJSONBody struct {
 	// Public If true, the model will be publicly readable.
 	Public *bool `json:"public,omitempty"`
 
-	// RlFullParameterTunable V2 only. Whether the model supports full-parameter reinforcement learning (lora_rank = 0).
-	// True when validated POLICY_TRAINER + LORA_TRAINER training shapes exist plus a deployment shape.
-	RlFullParameterTunable *bool `json:"rlFullParameterTunable,omitempty"`
+	// RewardModelDetails Immutable trained targets for a reward model,
+	// readable only by its owning account and administrators.
+	RewardModelDetails *GatewayRewardModelDetails `json:"rewardModelDetails,omitempty"`
 
 	// RlLoraTunable V2 only. Whether the model supports LoRA reinforcement learning (lora_rank > 0).
 	// True when a validated LORA_TRAINER training shape exists plus a deployment shape.
@@ -12395,8 +17291,8 @@ type GatewayUpdateModelJSONBody struct {
 	RlTunable *bool `json:"rlTunable,omitempty"`
 
 	// ServerlessModes The serverless modes this base model is available on — the serverless read
-	// shape. Populated on read (e.g. serverless catalog reads); one entry
-	// per mode. Empty for non-serverless models.
+	// shape. Populated on read (e.g. the serverless catalog read path); one entry
+	// per serving mode. Empty for non-serverless models.
 	ServerlessModes *[]GatewayServerlessMode `json:"serverlessModes,omitempty"`
 	SnapshotType    *ModelSnapshotType       `json:"snapshotType,omitempty"`
 
@@ -12406,12 +17302,9 @@ type GatewayUpdateModelJSONBody struct {
 	// Status Contains detailed message when the last model operation fails.
 	Status *GatewayStatus `json:"status,omitempty"`
 
-	// SupervisedFullParameterTunable V2 only. Whether the model supports full-parameter supervised fine-tuning and DPO (lora_rank = 0).
-	// True when a validated POLICY_TRAINER training shape exists.
-	SupervisedFullParameterTunable *bool `json:"supervisedFullParameterTunable,omitempty"`
-
 	// SupervisedLoraTunable V2 only. Whether the model supports LoRA supervised fine-tuning and DPO (lora_rank > 0).
-	// True when a validated LORA_TRAINER training shape exists.
+	// True when a validated LORA_TRAINER training shape exists, or when this model
+	// supports serverless training.
 	SupervisedLoraTunable *bool `json:"supervisedLoraTunable,omitempty"`
 
 	// SupportsImageInput If set, images can be provided as input to the model.
@@ -12422,6 +17315,16 @@ type GatewayUpdateModelJSONBody struct {
 
 	// SupportsServerless If true, the model has a serverless deployment.
 	SupportsServerless *bool `json:"supportsServerless,omitempty"`
+
+	// SupportsServerlessLora Whether LoRA adapters can be loaded onto serverless for this base model,
+	// or for a LoRA addon's base model. True when a shared serverless LoRA host
+	// serves the base model. Account eligibility and capacity are checked at
+	// load time.
+	SupportsServerlessLora *bool `json:"supportsServerlessLora,omitempty"`
+
+	// SupportsServerlessTraining Whether this model supports serverless SFT and optional generation evaluation.
+	// Account eligibility and capacity are checked when creating a job.
+	SupportsServerlessTraining *bool `json:"supportsServerlessTraining,omitempty"`
 
 	// SupportsTools If set, tools (i.e. functions) can be provided as input to the model,
 	// and the model may respond with one or more tool calls.
@@ -12434,13 +17337,12 @@ type GatewayUpdateModelJSONBody struct {
 	// TrainingContextLength The maximum context length supported by the model.
 	TrainingContextLength *int32 `json:"trainingContextLength,omitempty"`
 
-	// Tunable Deprecated: V1 training stack only — LoRA only, limited architecture support.
-	// If the model has use_training_v2=true, use supervised_lora_tunable and
-	// supervised_full_parameter_tunable instead.
-	Tunable *bool `json:"tunable,omitempty"`
-
 	// UpdateTime The update time for the model.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UploadValidation Details from the most recent upload validation. Unset until the model is
+	// first validated, and cleared when a new validation starts.
+	UploadValidation *GatewayUploadValidation `json:"uploadValidation,omitempty"`
 
 	// UseHfApplyChatTemplate If true, the model will use the Hugging Face apply_chat_template API to apply the chat template.
 	UseHfApplyChatTemplate *bool `json:"useHfApplyChatTemplate,omitempty"`
@@ -12466,7 +17368,7 @@ type GatewayValidateModelUploadParams struct {
 	// SkipHfConfigValidation If true, skip the Hugging Face config validation.
 	SkipHfConfigValidation *bool `form:"skipHfConfigValidation,omitempty" json:"skipHfConfigValidation,omitempty"`
 
-	// TrustRemoteCode If true, trusts remote code when validating the Hugging Face config.
+	// TrustRemoteCode Deprecated and ignored. Config validation never executes remote model code.
 	TrustRemoteCode *bool `form:"trustRemoteCode,omitempty" json:"trustRemoteCode,omitempty"`
 
 	// ConfigOnly If true, skip tokenizer and parameter name validation.
@@ -12485,13 +17387,33 @@ type GatewayUpdatePolicySettingsJSONBody struct {
 	// This powers the UI's "Default" row.
 	DefaultPermissions *PolicySettingsModelPermissions `json:"defaultPermissions,omitempty"`
 
+	// IpAllowlist Public IPv4 or IPv6 addresses and CIDR ranges the account's API keys may be
+	// used from. Empty means the allowlist is off. Saved in canonical CIDR form,
+	// deduplicated, in the order given; a single address is saved as a /32 or
+	// /128. Changes only when named in the update mask.
+	IpAllowlist *[]string `json:"ipAllowlist,omitempty"`
+
 	// Residency Restricts serving to one geography when set. An absent value leaves the
 	// account unrestricted.
 	Residency *GatewayMultiRegion `json:"residency,omitempty"`
 
 	// Rules Per-model override rows. A model not listed here uses default_permissions.
-	Rules      *[]PolicySettingsModelAccessRule `json:"rules,omitempty"`
-	UpdateTime *time.Time                       `json:"updateTime,omitempty"`
+	Rules *[]PolicySettingsModelAccessRule `json:"rules,omitempty"`
+
+	// ThirdPartyModelRules Per-model overrides, keyed by `model_id` from `ListThirdPartyModels`.
+	// Unlisted models follow third_party_models_disabled_by_default. Writes do
+	// not check the catalog, so a rule is kept when its model is delisted.
+	ThirdPartyModelRules *[]PolicySettingsThirdPartyModelAccessRule `json:"thirdPartyModelRules,omitempty"`
+
+	// ThirdPartyModelsDisabledByDefault When true, third-party models are disabled unless a rule enables them.
+	// False, the zero value, keeps today's enabled-by-default behavior.
+	ThirdPartyModelsDisabledByDefault *bool `json:"thirdPartyModelsDisabledByDefault,omitempty"`
+
+	// TraceContentRetention How long trace request and response content is kept after each trace
+	// starts: a whole number of days from 1 to 90. Unset means 90 days, and
+	// responses report the effective value. Trace metadata is kept regardless.
+	TraceContentRetention *string    `json:"traceContentRetention,omitempty"`
+	UpdateTime            *time.Time `json:"updateTime,omitempty"`
 
 	// ZeroDataRetention Zero Data Retention policy for the account. When absent, ZDR is not
 	// enforced. Independent of model access permissions and CMEK.
@@ -12521,6 +17443,28 @@ type GatewayGetPricingPlanParams struct {
 	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
+
+// GatewayListProviderKeyBindingsParams defines parameters for GatewayListProviderKeyBindings.
+type GatewayListProviderKeyBindingsParams struct {
+	// ProviderType Optional filter by provider type.
+	ProviderType *GatewayListProviderKeyBindingsParamsProviderType `form:"providerType,omitempty" json:"providerType,omitempty"`
+	PageSize     *int32                                            `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken    *string                                           `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListProviderKeyBindingsParamsProviderType defines parameters for GatewayListProviderKeyBindings.
+type GatewayListProviderKeyBindingsParamsProviderType string
+
+// GatewayListProviderKeysParams defines parameters for GatewayListProviderKeys.
+type GatewayListProviderKeysParams struct {
+	// ProviderType Optional filter by provider type.
+	ProviderType *GatewayListProviderKeysParamsProviderType `form:"providerType,omitempty" json:"providerType,omitempty"`
+	PageSize     *int32                                     `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken    *string                                    `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListProviderKeysParamsProviderType defines parameters for GatewayListProviderKeys.
+type GatewayListProviderKeysParamsProviderType string
 
 // GatewayListQuotasParams defines parameters for GatewayListQuotas.
 type GatewayListQuotasParams struct {
@@ -12681,6 +17625,10 @@ type GatewayUpdateReinforcementFineTuningJobJSONBody struct {
 	// Purpose Scheduling purpose for this job.
 	Purpose *GatewayPurpose `json:"purpose,omitempty"`
 
+	// ReservationTarget If specified, this job will consume from the specified reservation.
+	// If not specified, the job consumes non-targeted reservations or uses the on-demand pool.
+	ReservationTarget *string `json:"reservationTarget,omitempty"`
+
 	// State JobState represents the state an asynchronous job can be in.
 	//
 	//  - JOB_STATE_PAUSED: Job is paused, typically due to account suspension or manual intervention.
@@ -12698,6 +17646,9 @@ type GatewayUpdateReinforcementFineTuningJobJSONBody struct {
 
 	// TrainingConfig Common training configurations.
 	TrainingConfig *GatewayBaseTrainingConfig `json:"trainingConfig,omitempty"`
+
+	// UseReservation Whether to require the account's reservation capacity. Shared trainer capacity is not used.
+	UseReservation *bool `json:"useReservation,omitempty"`
 
 	// WandbConfig The Weights & Biases team/user account for logging training progress.
 	WandbConfig *GatewayWandbConfig `json:"wandbConfig,omitempty"`
@@ -12735,6 +17686,176 @@ type GatewayListReservationsParams struct {
 type GatewayGetReservationParams struct {
 	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayListReservedThroughputListPricesParams defines parameters for GatewayListReservedThroughputListPrices.
+type GatewayListReservedThroughputListPricesParams struct {
+	// UsageIdentifier Optional exact model or router names. Empty lists all configured offerings.
+	UsageIdentifier *[]string `form:"usageIdentifier,omitempty" json:"usageIdentifier,omitempty"`
+
+	// GlobalOnly Ignore this account's overrides and return global quotes only.
+	GlobalOnly *bool `form:"globalOnly,omitempty" json:"globalOnly,omitempty"`
+
+	// ActiveAt Effective instant for the quote. Defaults to the current time. Reuse the
+	// returned active_at when requesting subsequent pages.
+	ActiveAt *time.Time `form:"activeAt,omitempty" json:"activeAt,omitempty"`
+
+	// PageSize Maximum results, default 50, maximum 200.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Continuation token from a previous call with the same selection.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListAccountReservedThroughputMetricsParams defines parameters for GatewayListAccountReservedThroughputMetrics.
+type GatewayListAccountReservedThroughputMetricsParams struct {
+	// UsageIdentifier Optional reserved model invocation string. When omitted, metrics include
+	// all of the account's reserved models and each series is labeled with its
+	// usage_identifier.
+	UsageIdentifier *string `form:"usageIdentifier,omitempty" json:"usageIdentifier,omitempty"`
+
+	// Metric The single metric to return.
+	//
+	//  - PROMPT_TOKENS: Total prompt tokens in each time bucket (not tokens per minute), split
+	// into reserved and overage components.
+	//  - UNCACHED_PROMPT_TOKENS: Total uncached prompt tokens in each time bucket (not tokens per
+	// minute), split into reserved and overage components.
+	//  - CACHED_PROMPT_TOKENS: Total cached prompt tokens in each time bucket (not tokens per minute),
+	// split into reserved and overage components.
+	//  - GENERATED_TOKENS: Total generated (output) tokens in each time bucket (not tokens per
+	// minute), split into reserved and overage components.
+	//  - PROMPT_TOKENS_RESERVATION_LIMIT: Guaranteed total prompt tokens per minute, from the reservation.
+	//  - UNCACHED_PROMPT_TOKENS_RESERVATION_LIMIT: Guaranteed uncached prompt tokens per minute, from the reservation.
+	//  - CACHED_PROMPT_TOKENS_RESERVATION_LIMIT: Guaranteed cached prompt tokens per minute, from the reservation.
+	//  - GENERATED_TOKENS_RESERVATION_LIMIT: Guaranteed generated tokens per minute, from the reservation.
+	//  - OVERAGE_COST: Charge accrued on overage tokens in each bucket. Uses the reservation's
+	// burst rates, falling back to its standard rates when burst rates are
+	// unset.
+	//
+	// Unlike the contracted per-token prices on ThroughputReservation, which
+	// are SUPERUSER_ONLY, this is deliberately readable by members of the
+	// account the reservation belongs to: it is their own contract, and the
+	// headline number on the overage page. Only the computed charge is
+	// returned, never the underlying per-million rates.
+	//  - PEAK_PROMPT_TOKENS_PER_MINUTE: Peak total prompt tokens per minute in each time bucket.
+	//  - PEAK_UNCACHED_PROMPT_TOKENS_PER_MINUTE: Peak uncached prompt tokens per minute in each time bucket.
+	//  - PEAK_CACHED_PROMPT_TOKENS_PER_MINUTE: Peak cached prompt tokens per minute in each time bucket.
+	//  - PEAK_GENERATED_TOKENS_PER_MINUTE: Peak generated tokens per minute in each time bucket.
+	//  - UNCACHED_PROMPT_OVERAGE_COST: Charge accrued on uncached prompt overage tokens in each bucket. Rates
+	// follow OVERAGE_COST.
+	//  - CACHED_PROMPT_OVERAGE_COST: Charge accrued on cached prompt overage tokens in each bucket. Rates
+	// follow OVERAGE_COST.
+	//  - GENERATED_OVERAGE_COST: Charge accrued on generated overage tokens in each bucket. Rates follow
+	// OVERAGE_COST.
+	Metric GatewayListAccountReservedThroughputMetricsParamsMetric `form:"metric" json:"metric"`
+
+	// Start Start of the time range. Defaults to 30 days before `end`.
+	Start *time.Time `form:"start,omitempty" json:"start,omitempty"`
+
+	// End End of the time range. Defaults to the request time.
+	End *time.Time `form:"end,omitempty" json:"end,omitempty"`
+
+	// Interval Step size for the time series. Defaults to 24 hours.
+	//
+	// A step of a day or more includes completed days plus newer partial usage.
+	// Anything finer covers only the last 24 hours, so a sub-day step requires
+	// `start` to fall within that window.
+	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
+}
+
+// GatewayListAccountReservedThroughputMetricsParamsMetric defines parameters for GatewayListAccountReservedThroughputMetrics.
+type GatewayListAccountReservedThroughputMetricsParamsMetric string
+
+// GatewayListRewardGuidedFineTuningJobsParams defines parameters for GatewayListRewardGuidedFineTuningJobs.
+type GatewayListRewardGuidedFineTuningJobsParams struct {
+	// PageSize Maximum page size, 1–200; zero defaults to 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Opaque token from the preceding page; empty starts a listing.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Supported resource field filter; empty matches all resources.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy Supported field ordering; empty uses descending create_time with the
+	// resource ID as a stable tiebreaker.
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask Fields to return; empty returns all visible fields. The canonical name is
+	// always included. Unknown field paths are rejected.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayCreateRewardGuidedFineTuningJobParams defines parameters for GatewayCreateRewardGuidedFineTuningJob.
+type GatewayCreateRewardGuidedFineTuningJobParams struct {
+	// RewardGuidedFineTuningJobId Optional stable client-selected idempotency key. Empty generates a new ID.
+	RewardGuidedFineTuningJobId *string `form:"rewardGuidedFineTuningJobId,omitempty" json:"rewardGuidedFineTuningJobId,omitempty"`
+}
+
+// GatewayGetRewardGuidedFineTuningJobParams defines parameters for GatewayGetRewardGuidedFineTuningJob.
+type GatewayGetRewardGuidedFineTuningJobParams struct {
+	// ReadMask Fields to return; empty returns all visible fields. The canonical name is
+	// always included. Unknown field paths are rejected.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayListRewardModelTrainingJobsParams defines parameters for GatewayListRewardModelTrainingJobs.
+type GatewayListRewardModelTrainingJobsParams struct {
+	// PageSize Maximum page size, 1–200; zero defaults to 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Opaque token from the preceding page; empty starts a listing.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Supported resource field filter; empty matches all resources.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy Supported field ordering; empty uses descending create_time with the
+	// resource ID as a stable tiebreaker.
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask Fields to return; empty returns all visible fields. The canonical name is
+	// always included. Unknown field paths are rejected.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayCreateRewardModelTrainingJobParams defines parameters for GatewayCreateRewardModelTrainingJob.
+type GatewayCreateRewardModelTrainingJobParams struct {
+	// RewardModelTrainingJobId Optional stable client-selected idempotency key. Empty generates a new ID.
+	RewardModelTrainingJobId *string `form:"rewardModelTrainingJobId,omitempty" json:"rewardModelTrainingJobId,omitempty"`
+}
+
+// GatewayGetRewardModelTrainingJobParams defines parameters for GatewayGetRewardModelTrainingJob.
+type GatewayGetRewardModelTrainingJobParams struct {
+	// ReadMask Fields to return; empty returns all visible fields. The canonical name is
+	// always included. Unknown field paths are rejected.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayListRewardsParams defines parameters for GatewayListRewards.
+type GatewayListRewardsParams struct {
+	// PageSize Maximum page size, 1–200; zero defaults to 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Opaque token from the preceding page; empty starts a listing.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Supported resource field filter; empty matches all Rewards.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy Supported field ordering; empty uses descending create_time with the
+	// Reward ID as a stable tiebreaker.
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask Fields to return; empty returns all visible fields. The canonical name is
+	// always included. Unknown field paths are rejected.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
+}
+
+// GatewayCreateRewardParams defines parameters for GatewayCreateReward.
+type GatewayCreateRewardParams struct {
+	// RewardId Optional stable client-selected ID. Empty generates a new ID.
+	RewardId *string `form:"rewardId,omitempty" json:"rewardId,omitempty"`
 }
 
 // GatewayListRlorTrainerJobsParams defines parameters for GatewayListRlorTrainerJobs.
@@ -12904,6 +18025,113 @@ type GatewayUpdateSecretJSONBody struct {
 	Value *string `json:"value,omitempty"`
 }
 
+// GatewayListAccountServerlessMetricsParams defines parameters for GatewayListAccountServerlessMetrics.
+type GatewayListAccountServerlessMetricsParams struct {
+	// UsageIdentifier Optional serverless model invocation string. When omitted, metrics
+	// include all serverless models. Rejected for ACTIVE_USAGE_IDENTIFIERS.
+	UsageIdentifier *string `form:"usageIdentifier,omitempty" json:"usageIdentifier,omitempty"`
+
+	// Metric The single metric to return.
+	//
+	//  - REQUESTS_PER_MINUTE: Requests per minute.
+	//  - AVERAGE_TOKENS_PER_MINUTE: Average prompt plus generated tokens per minute.
+	//  - PEAK_GENERATED_TOKENS_PER_MINUTE: Peak generated tokens per minute.
+	//  - PEAK_UNCACHED_PROMPT_TOKENS_PER_MINUTE: Peak uncached prompt tokens per minute.
+	//  - PEAK_CACHED_PROMPT_TOKENS_PER_MINUTE: Peak cached prompt tokens per minute.
+	//  - PEAK_REJECTED_PROMPT_TOKENS_PER_MINUTE: Peak prompt tokens per minute on rejected requests.
+	//  - TOKENS_GENERATED_RATE_LIMIT: Enforced generated token limit, in tokens per minute.
+	//  - TOKENS_PROMPT_RATE_LIMIT: Enforced prompt token limit, in tokens per minute.
+	//  - TOKENS_UNCACHED_PROMPT_RATE_LIMIT: Enforced uncached prompt token limit, in tokens per minute.
+	//  - PEAK_PROMPT_TOKENS_PER_MINUTE: Peak total prompt tokens per minute.
+	//  - ACTIVE_USAGE_IDENTIFIERS: Distinct usage_identifiers that had traffic in [start, end]. Instant
+	// query; interval is ignored and group_by / usage_identifier are rejected.
+	//  - REQUESTS_RATE_LIMIT: Summed live enforced requests limit across the usage identifier's
+	// deployments, in requests per minute. This is the adaptive limit in
+	// force, not a static cap, and it has no deployment-group or global
+	// fallback: no series is returned when serving publishes no
+	// account-and-deployment limit for the window.
+	//  - TTFT_MS: Time to first token, in milliseconds, at each requested percentile.
+	// Measured over streaming requests with a recorded time to first token.
+	// See ListAccountServerlessMetricsResponse.window for how the window is
+	// chosen and when a point is omitted.
+	//  - OUTPUT_TPS: Output tokens per second at each requested percentile:
+	// output_tokens * 1000 / (total_duration_ms - server_ttft_ms), measured
+	// over streaming requests with more than one output token and a positive
+	// generation window. See ListAccountServerlessMetricsResponse.window for
+	// how the window is chosen and when a point is omitted.
+	//  - TOKENS_GENERATED_RATE_LIMIT_CEILING: The account's configured generated token ceiling on the usage
+	// identifier, in tokens per minute. Without a configured ceiling, it is
+	// based on the deployment group's default for the account's rate-limit
+	// tier (or for the group's highest tier, if the group publishes no
+	// default for that tier), else the global default. The account's
+	// settings are read at request time and apply across the range. The
+	// live limit is reported by TOKENS_GENERATED_RATE_LIMIT and is not
+	// bounded by this value.
+	//  - TOKENS_PROMPT_RATE_LIMIT_CEILING: The account's configured prompt token ceiling, in tokens per minute.
+	// Resolved as for TOKENS_GENERATED_RATE_LIMIT_CEILING. The live limit is
+	// reported by TOKENS_PROMPT_RATE_LIMIT and is not bounded by this value.
+	//  - TOKENS_UNCACHED_PROMPT_RATE_LIMIT_CEILING: The account's configured uncached prompt token ceiling, in tokens per
+	// minute. Resolved as for TOKENS_GENERATED_RATE_LIMIT_CEILING. The live
+	// limit is reported by TOKENS_UNCACHED_PROMPT_RATE_LIMIT and is not
+	// bounded by this value.
+	//  - PROMPT_CACHE_HIT_RATE: Fraction of prompt tokens served from cache over the interval ending at
+	// each point, in [0, 1]. Omitted when the bucket has no prompt tokens.
+	//  - ACTIVE_LORA_BASE_MODELS: Base models on which the caller has serverless LoRA adapters, labeled
+	// "base_model" and "adapter_count". Does not accept usage_identifier,
+	// base_model or group_by.
+	//  - TOKENS_GENERATED_SPOT_RATE_LIMIT: Spot generated token limit, in tokens per minute. No series means no
+	// spot limit data for this account and usage identifier. Zero means off.
+	//  - TOKENS_UNCACHED_PROMPT_SPOT_RATE_LIMIT: Spot uncached prompt token limit, in tokens per minute. No series means
+	// no spot limit data for this account and usage identifier. Zero means off.
+	Metric GatewayListAccountServerlessMetricsParamsMetric `form:"metric" json:"metric"`
+
+	// Start Start of the time range. Defaults to 30 days before `end`.
+	// Peak token usage supports the last 30 days. For TTFT_MS and OUTPUT_TPS
+	// the range may be at most 30 days long, and start is rounded down to the
+	// minute.
+	Start *time.Time `form:"start,omitempty" json:"start,omitempty"`
+
+	// End End of the time range. Defaults to the request time. For TTFT_MS and
+	// OUTPUT_TPS, end is rounded down to the minute.
+	End *time.Time `form:"end,omitempty" json:"end,omitempty"`
+
+	// Interval Step size for the time series. Defaults to 4 hours. For TTFT_MS and
+	// OUTPUT_TPS it must be a whole number of minutes from 1 minute to 30 days,
+	// and may equal the range to return a single range-wide value.
+	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
+
+	// GroupBy Labels to group the series by. Supported values:
+	//   - status_code, service_tier, or both: REQUESTS_PER_MINUTE. Tier labels
+	//     are returned unchanged (including "priority").
+	//   - service_tier alone: peak token usage metrics. Spot is "spot"; every
+	//     other tier, including unspecified, is "standard". Each tier's peak is
+	//     taken on its own and may be measured differently from the ungrouped
+	//     peak, so tier peaks need not add up to it. A tier with no recorded
+	//     usage has no series.
+	//   - model, alone, with base_model set: one series per adapter.
+	GroupBy *[]string `form:"groupBy,omitempty" json:"groupBy,omitempty"`
+
+	// Percentiles Percentiles to return for TTFT_MS and OUTPUT_TPS, each strictly between 0
+	// and 1, unique, and at most 10. Defaults to [0.5]. Rejected for other
+	// metrics. Each percentile is returned as its own series, labeled
+	// "percentile" with the shortest decimal form of the value, e.g. "0.5".
+	Percentiles *[]float32 `form:"percentiles,omitempty" json:"percentiles,omitempty"`
+
+	// BaseModel Optional base model resource name, in the form
+	// accounts/fireworks/models/<model>, e.g. accounts/fireworks/models/glm-5p3-flash.
+	// Returns metrics for the caller's serverless LoRA adapters on that base
+	// model; with group_by ["model"], one series per adapter. Cannot be combined
+	// with usage_identifier.
+	BaseModel *string `form:"baseModel,omitempty" json:"baseModel,omitempty"`
+
+	// IncludeAccountDynamicCeiling Deprecated: an otherwise valid, authorized request that sets this field
+	// to true is rejected with PERMISSION_DENIED. Do not set it.
+	IncludeAccountDynamicCeiling *bool `form:"includeAccountDynamicCeiling,omitempty" json:"includeAccountDynamicCeiling,omitempty"`
+}
+
+// GatewayListAccountServerlessMetricsParamsMetric defines parameters for GatewayListAccountServerlessMetrics.
+type GatewayListAccountServerlessMetricsParamsMetric string
+
 // GatewayListServerlessModelsParams defines parameters for GatewayListServerlessModels.
 type GatewayListServerlessModelsParams struct {
 	// PageSize The maximum number of models to return. The maximum page_size is 200,
@@ -12996,70 +18224,144 @@ type GatewayGetSupervisedFineTuningJobParams struct {
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
-// GatewayListTrailsParams defines parameters for GatewayListTrails.
-type GatewayListTrailsParams struct {
-	// PageSize The maximum number of trails to return. The maximum page_size is 200,
-	// values above 200 will be coerced to 200.
-	// If unspecified, the default is 50.
+// GatewayListTrainingJobCheckpointsParams defines parameters for GatewayListTrainingJobCheckpoints.
+type GatewayListTrainingJobCheckpointsParams struct {
+	// PageSize Maximum number of checkpoints to return. Default is 50, max is 200.
 	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
-	// PageToken A page token, received from a previous ListTrails call. Provide this
-	// to retrieve the subsequent page. When paginating, all other parameters
-	// provided to ListTrails must match the call that provided the page token.
+	// PageToken Page token from a previous call.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListThirdPartyModelsParams defines parameters for GatewayListThirdPartyModels.
+type GatewayListThirdPartyModelsParams struct {
+	// ProviderTypes Provider filters combined with OR. Each provider may appear once; empty
+	// means every enabled provider.
+	ProviderTypes *[]GatewayListThirdPartyModelsParamsProviderTypes `form:"providerTypes,omitempty" json:"providerTypes,omitempty"`
+
+	// BoundOnly When true, omit rows the account cannot currently route.
+	BoundOnly *bool `form:"boundOnly,omitempty" json:"boundOnly,omitempty"`
+
+	// PageSize Maximum rows to return. Zero means 100; values above 1000 are coerced to
+	// 1000; negative values are rejected.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Token from a previous response. Parent and filters must match that call;
+	// page_size may change.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListThirdPartyModelsParamsProviderTypes defines parameters for GatewayListThirdPartyModels.
+type GatewayListThirdPartyModelsParamsProviderTypes string
+
+// GatewayListThroughputReservationContractsParams defines parameters for GatewayListThroughputReservationContracts.
+type GatewayListThroughputReservationContractsParams struct {
+	// PageSize The maximum number of contracts to return. The maximum page_size is 200,
+	// values above 200 will be coerced to 200. If unspecified, the default is 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous ListThroughputReservationContracts
+	// call.
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 
-	// Filter Filter criteria for the returned trails. See https://google.aip.dev/160
-	// for the filter syntax specification.
+	// Filter AIP-160 filter. See https://google.aip.dev/160 for the grammar. Only active
+	// contracts are returned, so a filter narrows within that set.
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 
-	// OrderBy A comma-separated list of fields to order by. e.g. "create_time,display_name"
-	// The default sort order is ascending. To specify descending order for a
-	// field, append a " desc" suffix. e.g. "create_time desc"
-	// If not specified, the default order is by "create_time desc".
+	// OrderBy A comma-separated list of fields to order by.
 	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
 
-	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+	// ReadMask The fields to be returned in the response. If empty or "*", all fields
+	// will be returned.
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
-// GatewayCreateTrailParams defines parameters for GatewayCreateTrail.
-type GatewayCreateTrailParams struct {
-	// TrailId Optional ID for the trail. If not specified, a random UUID will be generated.
-	TrailId *string `form:"trailId,omitempty" json:"trailId,omitempty"`
+// GatewayListThroughputReservationRequestsParams defines parameters for GatewayListThroughputReservationRequests.
+type GatewayListThroughputReservationRequestsParams struct {
+	PageSize  *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	Filter    *string `form:"filter,omitempty" json:"filter,omitempty"`
+	OrderBy   *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+	ReadMask  *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
-// GatewayGetTrailParams defines parameters for GatewayGetTrail.
-type GatewayGetTrailParams struct {
-	// ReadMask The fields to be returned in the response. If empty or "*", all fields will be returned.
+// GatewayGetThroughputReservationRequestParams defines parameters for GatewayGetThroughputReservationRequest.
+type GatewayGetThroughputReservationRequestParams struct {
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
-// GatewayUpdateTrailJSONBody defines parameters for GatewayUpdateTrail.
-type GatewayUpdateTrailJSONBody struct {
-	CreateTime *time.Time `json:"createTime,omitempty"`
-	CreatedBy  *string    `json:"createdBy,omitempty"`
+// GatewayListDedicatedThroughputReservationPerformanceMetricsParams defines parameters for GatewayListDedicatedThroughputReservationPerformanceMetrics.
+type GatewayListDedicatedThroughputReservationPerformanceMetricsParams struct {
+	// Metric The metric to fetch. Supported metrics cover request rate, errors, latency,
+	// prompt and generated tokens, prompt caching, and speculative decoding.
+	//
+	//  - AVERAGE_REPLICA_COUNT: Time-averaged ready-replica count over the window.
+	//  - LATENCY: Percentile metrics
+	//  - SERVERLESS_REQUESTS_TOTAL: Serverless account-specific metrics
+	Metric GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric `form:"metric" json:"metric"`
 
-	// DefaultModel Default model for requests through this trail.
-	// Format: "{provider}/{model_id}" (e.g., "anthropic/claude-3-5-sonnet-20240620").
-	// Can be overridden per request.
-	DefaultModel *string `json:"defaultModel,omitempty"`
-	Description  *string `json:"description,omitempty"`
-	DisplayName  *string `json:"displayName,omitempty"`
+	// Start Start of the time range. Defaults to 24 hours before end. The requested
+	// range is limited to 366 days and is intersected with the reservation term.
+	Start *time.Time `form:"start,omitempty" json:"start,omitempty"`
 
-	// LangfuseConfig Langfuse configuration for this trail, inherited from the account at creation time.
-	// Contains API credentials for a Project within the customer's Langfuse Organization.
-	// Serialized JSON format: {"public_key":"pk-lf-xxx","secret_key":"sk-lf-xxx","host":"https://langfuse-prod.fireworks.ai"}
-	// If empty, the default Langfuse Organization/Project will be used.
-	LangfuseConfig *string `json:"langfuseConfig,omitempty"`
+	// End End of the time range. Defaults to the request time. A range outside the
+	// reservation term returns no series.
+	End *time.Time `form:"end,omitempty" json:"end,omitempty"`
 
-	// ProviderKey Provider API key for this trail.
-	// When creating a trail: provide the raw API key (e.g., "sk-ant-api03-xxxx...")
-	// After creation: this field contains a secret reference (e.g., "accounts/{account_id}/secrets/trail-xxx-provider-key")
-	// The LiteLLM gateway retrieves the actual key from Secret Manager using this reference.
-	// Can be overridden by specifying api_key in the request body.
-	ProviderKey *string    `json:"providerKey,omitempty"`
-	UpdateTime  *time.Time `json:"updateTime,omitempty"`
+	// Interval Step size for the time series. Defaults to one minute, with a minimum of
+	// one minute, a maximum of seven days, and at most 10,000 returned steps.
+	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
+
+	// Percentiles Percentiles to calculate for latency metrics, for example 0.5, 0.9, and
+	// 0.99. Values must be unique and strictly between 0 and 1. At most 10 are
+	// accepted. Percentiles are unsupported for non-latency metrics.
+	Percentiles *[]float32 `form:"percentiles,omitempty" json:"percentiles,omitempty"`
+
+	// ExcludeErrors Exclude error responses from request-derived metrics. For
+	// REQUESTS_ERROR_RATE this suppresses all returned error series.
+	ExcludeErrors *bool `form:"excludeErrors,omitempty" json:"excludeErrors,omitempty"`
 }
+
+// GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric defines parameters for GatewayListDedicatedThroughputReservationPerformanceMetrics.
+type GatewayListDedicatedThroughputReservationPerformanceMetricsParamsMetric string
+
+// GatewayListAccountTokenUsageParams defines parameters for GatewayListAccountTokenUsage.
+type GatewayListAccountTokenUsageParams struct {
+	// StartTime Inclusive, minute-aligned.
+	StartTime time.Time `form:"startTime" json:"startTime"`
+
+	// EndTime Exclusive. The window spans at most 24h below 5-minute buckets and
+	// at most 7 days otherwise.
+	EndTime time.Time `form:"endTime" json:"endTime"`
+
+	// Interval Bucket width. Default 60s, minimum 60s, multiple of 60s, at most 1 day.
+	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
+
+	// Lanes Filter to these lanes. Empty returns every lane the server supports.
+	//
+	//  - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
+	//  - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
+	//  - ELASTIC_BURST: Serverless tokens above the standard ceiling, served from spare capacity.
+	//  - DEDICATED: Tokens served by the account's own deployments.
+	Lanes *[]GatewayListAccountTokenUsageParamsLanes `form:"lanes,omitempty" json:"lanes,omitempty"`
+
+	// Model Filter to one model: the row `model` exactly, or a base model
+	// resource name, which expands to its usage identifiers.
+	Model *string `form:"model,omitempty" json:"model,omitempty"`
+
+	// Deployment Filter to one deployment. DEDICATED rows only.
+	Deployment *string `form:"deployment,omitempty" json:"deployment,omitempty"`
+
+	// PageSize Rows per page: default 1,000, maximum 10,000. Paging is not yet
+	// implemented; a page_token is rejected until it lands.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken Binds parent, every filter and the window; a mismatch is rejected.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GatewayListAccountTokenUsageParamsLanes defines parameters for GatewayListAccountTokenUsage.
+type GatewayListAccountTokenUsageParamsLanes string
 
 // GatewayListTrainingRunsParams defines parameters for GatewayListTrainingRuns.
 type GatewayListTrainingRunsParams struct {
@@ -13191,8 +18493,11 @@ type GatewayUpdateTrainingShapeJSONBody struct {
 	BaseModelWeightPrecision *GatewayWeightPrecision `json:"baseModelWeightPrecision,omitempty"`
 
 	// CreateTime The creation time of the training shape.
-	CreateTime             *time.Time `json:"createTime,omitempty"`
-	DeploymentShapeVersion *string    `json:"deploymentShapeVersion,omitempty"`
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// CreatedBy The email address of the user who created this training shape.
+	CreatedBy              *string `json:"createdBy,omitempty"`
+	DeploymentShapeVersion *string `json:"deploymentShapeVersion,omitempty"`
 
 	// Description The description of the training shape. Must be fewer than 1000 characters long.
 	Description *string `json:"description,omitempty"`
@@ -13203,6 +18508,12 @@ type GatewayUpdateTrainingShapeJSONBody struct {
 
 	// MaxSupportedContextLength Capacity limits validated for this shape.
 	MaxSupportedContextLength *int32 `json:"maxSupportedContextLength,omitempty"`
+
+	// MaxSupportedLoraRank Maximum LoRA rank this shape has been validated at. Non-superuser LoRA
+	// trainers resolved to this shape are rejected above it; 0 (unset, including
+	// shapes created before this field existed) means the default cap of 128.
+	// Only set it on a version that shape validation ran at that rank.
+	MaxSupportedLoraRank *int32 `json:"maxSupportedLoraRank,omitempty"`
 
 	// MinTotalAcceleratorCount Minimum total accelerator count (world size, across all data-parallel
 	// replicas) this shape has been validated at.
@@ -13217,6 +18528,11 @@ type GatewayUpdateTrainingShapeJSONBody struct {
 
 	// ParameterCount The parameter count of the base model, used for billion-parameter bucket matching.
 	ParameterCount *string `json:"parameterCount,omitempty"`
+
+	// ReservationOnly When true, new trainer allocations using this shape require account-owned
+	// reservation capacity. Shared, entitlement, and preemptible capacity do not
+	// satisfy this policy.
+	ReservationOnly *bool `json:"reservationOnly,omitempty"`
 
 	// TrainerImageTag The validated trainer runtime image tag used for numerics verification.
 	TrainerImageTag string `json:"trainerImageTag"`
@@ -13260,13 +18576,15 @@ type GatewayGetTrainingShapeVersionParams struct {
 type GatewayUpdateTrainingShapeVersionJSONBody struct {
 	CreateTime *time.Time `json:"createTime,omitempty"`
 
-	// LatestValidated If true, this version is the latest validated version (at most one per shape).
+	// LatestValidated If true, this version is the latest validated version (at most one per
+	// shape). It does not imply public=true.
 	LatestValidated *bool `json:"latestValidated,omitempty"`
 
-	// Public If true, this version will be publicly readable.
+	// Public If true, this version is publicly readable. This flag is independent of
+	// latest_validated.
 	Public *bool `json:"public,omitempty"`
 
-	// Snapshot Full snapshot of the TrainingShape at this version.
+	// Snapshot Full logical TrainingShape snapshot at this version.
 	Snapshot *GatewayTrainingShape `json:"snapshot,omitempty"`
 
 	// UpdateTime Last update time of mutable fields such as validated/public.
@@ -13298,8 +18616,8 @@ type GatewayListUserUsageLimitIncreaseRequestsParams struct {
 
 // GatewayUpdateAccountUsageLimitsJSONBody defines parameters for GatewayUpdateAccountUsageLimits.
 type GatewayUpdateAccountUsageLimitsJSONBody struct {
-	// DefaultUserLimit The default per-user cap applied to every user without an override. Unset
-	// means no default cap (users are unlimited unless individually capped).
+	// DefaultUserLimit The fallback per-user cap, applied to users with neither an override nor a
+	// group cap. Unset means no default cap (those users are unlimited).
 	DefaultUserLimit *TypeMoney `json:"defaultUserLimit,omitempty"`
 
 	// EnforcementMode Enforcement mode applied to the per-user caps in this account.
@@ -13312,6 +18630,29 @@ type GatewayUpdateAccountUsageLimitsJSONBody struct {
 	// Used Account-wide current-period usage (the sum across users). Computed at read
 	// time; not stored.
 	Used *TypeMoney `json:"used,omitempty"`
+}
+
+// GatewayListUserInvitationsParams defines parameters for GatewayListUserInvitations.
+type GatewayListUserInvitationsParams struct {
+	// PageSize The maximum number of invitations to return. The maximum page_size is 200,
+	// values above 200 will be coerced to 200.
+	// If unspecified, the default is 50.
+	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken A page token, received from a previous ListUserInvitations call. Provide
+	// this to retrieve the subsequent page.
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Filter Only invitations satisfying the filter are returned.
+	// See https://google.aip.dev/160 for the filter grammar.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// OrderBy A comma-separated list of fields to order by, e.g. "send_time desc".
+	// If not specified, the default order is by "name".
+	OrderBy *string `form:"orderBy,omitempty" json:"orderBy,omitempty"`
+
+	// ReadMask The fields to return. If empty or "*", all fields are returned.
+	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
 // GatewayListUserUsageLimitsParams defines parameters for GatewayListUserUsageLimits.
@@ -13414,12 +18755,56 @@ type GatewayListApiKeysParams struct {
 	ReadMask *string `form:"readMask,omitempty" json:"readMask,omitempty"`
 }
 
+// GatewayUpdateUserSettingsJSONBody defines parameters for GatewayUpdateUserSettings.
+type GatewayUpdateUserSettingsJSONBody struct {
+	// DisableTraceContentCollection Whether traces of this user's requests omit message content. Defaults to
+	// false, and applies to requests authenticated with this user's API keys.
+	// Requests are traced either way; this drops the message content from those
+	// traces and leaves the rest intact.
+	DisableTraceContentCollection *bool `json:"disableTraceContentCollection,omitempty"`
+
+	// NexusAccountAnalyticsId A permanent pseudonymous ID for the user's Nexus account, shared by every
+	// user of the account so analytics can group a team. It is a keyed hash with
+	// no account ID in it, set and returned exactly when nexus_analytics_id is.
+	NexusAccountAnalyticsId *string `json:"nexusAccountAnalyticsId,omitempty"`
+
+	// NexusAnalyticsId A permanent pseudonymous ID for this user's Nexus product analytics. It is
+	// a keyed hash of the user, with no email, account or user ID in it. Set only
+	// for a Nexus account, and returned only by GetUserSettings to the user
+	// themselves; never stored with the settings.
+	NexusAnalyticsId *string `json:"nexusAnalyticsId,omitempty"`
+
+	// ShareNexusAnalytics Whether this user agreed to share anonymous Nexus product analytics.
+	// Unset means the user has not answered yet; false means they declined.
+	// Only the user themselves can change it. Naming this field in update_mask
+	// without a value clears the answer.
+	ShareNexusAnalytics *bool `json:"shareNexusAnalytics,omitempty"`
+
+	// UpdateTime The time these settings were last updated.
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
+
+	// UsageReports This user's Nexus usage report email schedules (at most five). Only the
+	// user themselves can change them, and only account admins can enable them.
+	// The usage_reports update-mask path replaces the entire list: clients must
+	// send every report they want to retain. Concurrent updates are last write
+	// wins.
+	UsageReports *[]GatewayUsageReportSettings `json:"usageReports,omitempty"`
+}
+
 // GatewayUpdateUserUsageLimitsJSONBody defines parameters for GatewayUpdateUserUsageLimits.
 type GatewayUpdateUserUsageLimitsJSONBody struct {
-	// EffectiveLimit The user's resolved effective cap: their override, else the account
-	// default. Unset means the user has no cap (unlimited). Computed at read
-	// time; not stored.
+	// EffectiveLimit The user's resolved effective cap, in precedence order: their override, else
+	// the highest cap among their groups, else the account default. Unset means the
+	// user has no cap. Computed at read time; not stored.
 	EffectiveLimit *TypeMoney `json:"effectiveLimit,omitempty"`
+
+	// EffectiveLimitSource Where effective_limit came from. Unset when the user has no cap.
+	EffectiveLimitSource *UserUsageLimitsEffectiveLimitSource `json:"effectiveLimitSource,omitempty"`
+
+	// EffectiveLimitSourceGroups The user's groups sitting at effective_limit, as resource names. Populated
+	// only when effective_limit_source is GROUP_ASSIGNMENT; several groups may
+	// share one cap.
+	EffectiveLimitSourceGroups *[]string `json:"effectiveLimitSourceGroups,omitempty"`
 
 	// EnforcementMode Enforcement mode from the governing account policy. Read from the account
 	// usage-limits at read time; not stored on the user row.
@@ -13442,6 +18827,24 @@ type GatewayUpdateUserUsageLimitsJSONBody struct {
 	Used *TypeMoney `json:"used,omitempty"`
 }
 
+// GatewayLookupAzurePtuLimitParams defines parameters for GatewayLookupAzurePtuLimit.
+type GatewayLookupAzurePtuLimitParams struct {
+	// TenantId Opaque Microsoft Foundry tenant id, prefixed msft-foundry-prod-{id}.
+	TenantId string `form:"tenantId" json:"tenantId"`
+
+	// Model The model name whose allocation to look up, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `form:"model" json:"model"`
+}
+
+// GatewayLookupAzureTpmLimitParams defines parameters for GatewayLookupAzureTpmLimit.
+type GatewayLookupAzureTpmLimitParams struct {
+	// TenantId Opaque Microsoft Foundry tenant id, prefixed msft-foundry-prod-{id}.
+	TenantId string `form:"tenantId" json:"tenantId"`
+
+	// Model The model name whose limit to look up, e.g. accounts/fireworks/models/glm-5p2.
+	Model string `form:"model" json:"model"`
+}
+
 // ListResponsesV1ResponsesGetParams defines parameters for ListResponsesV1ResponsesGet.
 type ListResponsesV1ResponsesGetParams struct {
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
@@ -13449,11 +18852,23 @@ type ListResponsesV1ResponsesGetParams struct {
 	Before *string `form:"before,omitempty" json:"before,omitempty"`
 }
 
+// GatewayGetWaitRoomSessionParams defines parameters for GatewayGetWaitRoomSession.
+type GatewayGetWaitRoomSessionParams struct {
+	// AccountId Account the caller is acting as. Required when the credential belongs to
+	// more than one account, such as an employee console login. The caller must
+	// be able to access that account, including standing superuser access. A
+	// credential already scoped to one account may omit it.
+	AccountId *string `form:"accountId,omitempty" json:"accountId,omitempty"`
+}
+
 // GatewayCreateBatchInferenceJobJSONRequestBody defines body for GatewayCreateBatchInferenceJob for application/json ContentType.
 type GatewayCreateBatchInferenceJobJSONRequestBody = GatewayBatchInferenceJob
 
 // GatewayUpdateBillingSettingsJSONRequestBody defines body for GatewayUpdateBillingSettings for application/json ContentType.
 type GatewayUpdateBillingSettingsJSONRequestBody GatewayUpdateBillingSettingsJSONBody
+
+// GatewayGetAccountUsage2JSONRequestBody defines body for GatewayGetAccountUsage2 for application/json ContentType.
+type GatewayGetAccountUsage2JSONRequestBody = GatewayGatewayGetAccountUsageBody
 
 // GatewayPromoteCheckpointJSONRequestBody defines body for GatewayPromoteCheckpoint for application/json ContentType.
 type GatewayPromoteCheckpointJSONRequestBody = GatewayGatewayPromoteCheckpointBody
@@ -13472,6 +18887,9 @@ type GatewayUpdateDatasetJSONRequestBody GatewayUpdateDatasetJSONBody
 
 // GatewayGetDatasetUploadEndpointJSONRequestBody defines body for GatewayGetDatasetUploadEndpoint for application/json ContentType.
 type GatewayGetDatasetUploadEndpointJSONRequestBody = GatewayGatewayGetDatasetUploadEndpointBody
+
+// GatewayRenderDatasetPreviewJSONRequestBody defines body for GatewayRenderDatasetPreview for application/json ContentType.
+type GatewayRenderDatasetPreviewJSONRequestBody = GatewayGatewayRenderDatasetPreviewBody
 
 // GatewaySplitDatasetJSONRequestBody defines body for GatewaySplitDataset for application/json ContentType.
 type GatewaySplitDatasetJSONRequestBody = GatewayGatewaySplitDatasetBody
@@ -13506,11 +18924,23 @@ type GatewayCreateDeploymentJSONRequestBody = GatewayDeployment
 // GatewayUpdateDeploymentJSONRequestBody defines body for GatewayUpdateDeployment for application/json ContentType.
 type GatewayUpdateDeploymentJSONRequestBody GatewayUpdateDeploymentJSONBody
 
+// GatewayUpdateReplicaGroupJSONRequestBody defines body for GatewayUpdateReplicaGroup for application/json ContentType.
+type GatewayUpdateReplicaGroupJSONRequestBody GatewayUpdateReplicaGroupJSONBody
+
+// GatewayDeleteDeploymentTagsJSONRequestBody defines body for GatewayDeleteDeploymentTags for application/json ContentType.
+type GatewayDeleteDeploymentTagsJSONRequestBody = GatewayGatewayDeleteDeploymentTagsBody
+
 // GatewayScaleDeploymentJSONRequestBody defines body for GatewayScaleDeployment for application/json ContentType.
 type GatewayScaleDeploymentJSONRequestBody = GatewayGatewayScaleDeploymentBody
 
+// GatewaySetDeploymentTagsJSONRequestBody defines body for GatewaySetDeploymentTags for application/json ContentType.
+type GatewaySetDeploymentTagsJSONRequestBody = GatewayGatewaySetDeploymentTagsBody
+
 // GatewayUndeleteDeploymentJSONRequestBody defines body for GatewayUndeleteDeployment for application/json ContentType.
 type GatewayUndeleteDeploymentJSONRequestBody = GatewayGatewayUndeleteDeploymentBody
+
+// GatewayCheckPTUDeploymentCapacityJSONRequestBody defines body for GatewayCheckPTUDeploymentCapacity for application/json ContentType.
+type GatewayCheckPTUDeploymentCapacityJSONRequestBody = GatewayGatewayCheckPTUDeploymentCapacityBody
 
 // GatewayCreateDeveloperPassJSONRequestBody defines body for GatewayCreateDeveloperPass for application/json ContentType.
 type GatewayCreateDeveloperPassJSONRequestBody = GatewayDeveloperPass
@@ -13518,14 +18948,32 @@ type GatewayCreateDeveloperPassJSONRequestBody = GatewayDeveloperPass
 // GatewayUpdateDeveloperPassJSONRequestBody defines body for GatewayUpdateDeveloperPass for application/json ContentType.
 type GatewayUpdateDeveloperPassJSONRequestBody GatewayUpdateDeveloperPassJSONBody
 
+// GatewayUpdateDirectorySyncConfigurationJSONRequestBody defines body for GatewayUpdateDirectorySyncConfiguration for application/json ContentType.
+type GatewayUpdateDirectorySyncConfigurationJSONRequestBody GatewayUpdateDirectorySyncConfigurationJSONBody
+
+// GatewayBeginDirectorySyncSetupJSONRequestBody defines body for GatewayBeginDirectorySyncSetup for application/json ContentType.
+type GatewayBeginDirectorySyncSetupJSONRequestBody = GatewayGatewayBeginDirectorySyncSetupBody
+
+// GatewayCancelDirectorySyncSetupJSONRequestBody defines body for GatewayCancelDirectorySyncSetup for application/json ContentType.
+type GatewayCancelDirectorySyncSetupJSONRequestBody = GatewayGatewayCancelDirectorySyncSetupBody
+
+// GatewayResendDirectorySyncInvitationJSONRequestBody defines body for GatewayResendDirectorySyncInvitation for application/json ContentType.
+type GatewayResendDirectorySyncInvitationJSONRequestBody = GatewayGatewayResendDirectorySyncInvitationBody
+
 // GatewayCreateDpoJobJSONRequestBody defines body for GatewayCreateDpoJob for application/json ContentType.
 type GatewayCreateDpoJobJSONRequestBody = GatewayDpoJob
+
+// GatewayPromoteTrainingJobCheckpoint2JSONRequestBody defines body for GatewayPromoteTrainingJobCheckpoint2 for application/json ContentType.
+type GatewayPromoteTrainingJobCheckpoint2JSONRequestBody = GatewayGatewayPromoteTrainingJobCheckpointBody
 
 // GatewayCancelDpoJobJSONRequestBody defines body for GatewayCancelDpoJob for application/json ContentType.
 type GatewayCancelDpoJobJSONRequestBody = GatewayGatewayCancelDpoJobBody
 
 // GatewayResumeDpoJobJSONRequestBody defines body for GatewayResumeDpoJob for application/json ContentType.
 type GatewayResumeDpoJobJSONRequestBody = GatewayGatewayResumeDpoJobBody
+
+// GatewayEstimateDpoJobCostJSONRequestBody defines body for GatewayEstimateDpoJobCost for application/json ContentType.
+type GatewayEstimateDpoJobCostJSONRequestBody = GatewayDpoJob
 
 // GatewayCreateEvaluationJobJSONRequestBody defines body for GatewayCreateEvaluationJob for application/json ContentType.
 type GatewayCreateEvaluationJobJSONRequestBody = GatewayGatewayCreateEvaluationJobBody
@@ -13569,6 +19017,24 @@ type GatewayCreateExternalKeyJSONRequestBody = GatewayExternalKey
 // GatewayUpdateExternalKeyJSONRequestBody defines body for GatewayUpdateExternalKey for application/json ContentType.
 type GatewayUpdateExternalKeyJSONRequestBody GatewayUpdateExternalKeyJSONBody
 
+// GatewayCreateGroupUsageLimitTierJSONRequestBody defines body for GatewayCreateGroupUsageLimitTier for application/json ContentType.
+type GatewayCreateGroupUsageLimitTierJSONRequestBody = GatewayGroupUsageLimitTier
+
+// GatewayUpdateGroupUsageLimitTierJSONRequestBody defines body for GatewayUpdateGroupUsageLimitTier for application/json ContentType.
+type GatewayUpdateGroupUsageLimitTierJSONRequestBody GatewayUpdateGroupUsageLimitTierJSONBody
+
+// GatewayCreateGroupJSONRequestBody defines body for GatewayCreateGroup for application/json ContentType.
+type GatewayCreateGroupJSONRequestBody = GatewayGroup
+
+// GatewayUpdateGroupJSONRequestBody defines body for GatewayUpdateGroup for application/json ContentType.
+type GatewayUpdateGroupJSONRequestBody GatewayUpdateGroupJSONBody
+
+// GatewayCreateGroupMemberJSONRequestBody defines body for GatewayCreateGroupMember for application/json ContentType.
+type GatewayCreateGroupMemberJSONRequestBody = GatewayGatewayCreateGroupMemberBody
+
+// GatewayUpdateGroupUsageLimitsJSONRequestBody defines body for GatewayUpdateGroupUsageLimits for application/json ContentType.
+type GatewayUpdateGroupUsageLimitsJSONRequestBody GatewayUpdateGroupUsageLimitsJSONBody
+
 // GatewayCreateIdentityProviderJSONRequestBody defines body for GatewayCreateIdentityProvider for application/json ContentType.
 type GatewayCreateIdentityProviderJSONRequestBody = GatewayIdentityProvider
 
@@ -13599,6 +19065,18 @@ type GatewayPrepareModelJSONRequestBody = GatewayGatewayPrepareModelBody
 // GatewayUpdatePolicySettingsJSONRequestBody defines body for GatewayUpdatePolicySettings for application/json ContentType.
 type GatewayUpdatePolicySettingsJSONRequestBody GatewayUpdatePolicySettingsJSONBody
 
+// GatewayBindProviderKeyJSONRequestBody defines body for GatewayBindProviderKey for application/json ContentType.
+type GatewayBindProviderKeyJSONRequestBody = GatewayGatewayBindProviderKeyBody
+
+// GatewayUnbindProviderKeyJSONRequestBody defines body for GatewayUnbindProviderKey for application/json ContentType.
+type GatewayUnbindProviderKeyJSONRequestBody = GatewayGatewayUnbindProviderKeyBody
+
+// GatewayUploadProviderKeyJSONRequestBody defines body for GatewayUploadProviderKey for application/json ContentType.
+type GatewayUploadProviderKeyJSONRequestBody = GatewayGatewayUploadProviderKeyBody
+
+// GatewayVerifyFoundryWorkloadIdentityJSONRequestBody defines body for GatewayVerifyFoundryWorkloadIdentity for application/json ContentType.
+type GatewayVerifyFoundryWorkloadIdentityJSONRequestBody = GatewayGatewayVerifyFoundryWorkloadIdentityBody
+
 // GatewayUpdateQuotaJSONRequestBody defines body for GatewayUpdateQuota for application/json ContentType.
 type GatewayUpdateQuotaJSONRequestBody GatewayUpdateQuotaJSONBody
 
@@ -13617,6 +19095,21 @@ type GatewayDebugReinforcementFineTuningJobJSONRequestBody = GatewayGatewayDebug
 // GatewayResumeReinforcementFineTuningJobJSONRequestBody defines body for GatewayResumeReinforcementFineTuningJob for application/json ContentType.
 type GatewayResumeReinforcementFineTuningJobJSONRequestBody = GatewayGatewayResumeReinforcementFineTuningJobBody
 
+// GatewayCreateRewardGuidedFineTuningJobJSONRequestBody defines body for GatewayCreateRewardGuidedFineTuningJob for application/json ContentType.
+type GatewayCreateRewardGuidedFineTuningJobJSONRequestBody = GatewayRewardGuidedFineTuningJob
+
+// GatewayCancelRewardGuidedFineTuningJobJSONRequestBody defines body for GatewayCancelRewardGuidedFineTuningJob for application/json ContentType.
+type GatewayCancelRewardGuidedFineTuningJobJSONRequestBody = GatewayGatewayCancelRewardGuidedFineTuningJobBody
+
+// GatewayCreateRewardModelTrainingJobJSONRequestBody defines body for GatewayCreateRewardModelTrainingJob for application/json ContentType.
+type GatewayCreateRewardModelTrainingJobJSONRequestBody = GatewayRewardModelTrainingJob
+
+// GatewayCancelRewardModelTrainingJobJSONRequestBody defines body for GatewayCancelRewardModelTrainingJob for application/json ContentType.
+type GatewayCancelRewardModelTrainingJobJSONRequestBody = GatewayGatewayCancelRewardModelTrainingJobBody
+
+// GatewayCreateRewardJSONRequestBody defines body for GatewayCreateReward for application/json ContentType.
+type GatewayCreateRewardJSONRequestBody = GatewayReward
+
 // GatewayCreateRlorTrainerJobJSONRequestBody defines body for GatewayCreateRlorTrainerJob for application/json ContentType.
 type GatewayCreateRlorTrainerJobJSONRequestBody = GatewayRlorTrainerJob
 
@@ -13625,6 +19118,9 @@ type GatewaySyncRlorTrainerJobCheckpointJSONRequestBody = GatewayGatewaySyncRlor
 
 // GatewayCancelRlorTrainerJobJSONRequestBody defines body for GatewayCancelRlorTrainerJob for application/json ContentType.
 type GatewayCancelRlorTrainerJobJSONRequestBody = GatewayGatewayCancelRlorTrainerJobBody
+
+// GatewayLogRlorTrainerJobMetricsJSONRequestBody defines body for GatewayLogRlorTrainerJobMetrics for application/json ContentType.
+type GatewayLogRlorTrainerJobMetricsJSONRequestBody = GatewayGatewayLogRlorTrainerJobMetricsBody
 
 // GatewayResumeRlorTrainerJobJSONRequestBody defines body for GatewayResumeRlorTrainerJob for application/json ContentType.
 type GatewayResumeRlorTrainerJobJSONRequestBody = GatewayGatewayResumeRlorTrainerJobBody
@@ -13644,6 +19140,9 @@ type GatewayUpdateSecretJSONRequestBody GatewayUpdateSecretJSONBody
 // GatewayCreateSupervisedFineTuningJobJSONRequestBody defines body for GatewayCreateSupervisedFineTuningJob for application/json ContentType.
 type GatewayCreateSupervisedFineTuningJobJSONRequestBody = GatewaySupervisedFineTuningJob
 
+// GatewayPromoteTrainingJobCheckpointJSONRequestBody defines body for GatewayPromoteTrainingJobCheckpoint for application/json ContentType.
+type GatewayPromoteTrainingJobCheckpointJSONRequestBody = GatewayGatewayPromoteTrainingJobCheckpointBody
+
 // GatewayCancelSupervisedFineTuningJobJSONRequestBody defines body for GatewayCancelSupervisedFineTuningJob for application/json ContentType.
 type GatewayCancelSupervisedFineTuningJobJSONRequestBody = GatewayGatewayCancelSupervisedFineTuningJobBody
 
@@ -13653,11 +19152,17 @@ type GatewayResumeSupervisedFineTuningJobJSONRequestBody = GatewayGatewayResumeS
 // GatewayEstimateSupervisedFineTuningJobCostJSONRequestBody defines body for GatewayEstimateSupervisedFineTuningJobCost for application/json ContentType.
 type GatewayEstimateSupervisedFineTuningJobCostJSONRequestBody = GatewaySupervisedFineTuningJob
 
-// GatewayCreateTrailJSONRequestBody defines body for GatewayCreateTrail for application/json ContentType.
-type GatewayCreateTrailJSONRequestBody = GatewayTrail
+// GatewayCreateThroughputReservationRequestJSONRequestBody defines body for GatewayCreateThroughputReservationRequest for application/json ContentType.
+type GatewayCreateThroughputReservationRequestJSONRequestBody = GatewayThroughputReservationRequest
 
-// GatewayUpdateTrailJSONRequestBody defines body for GatewayUpdateTrail for application/json ContentType.
-type GatewayUpdateTrailJSONRequestBody GatewayUpdateTrailJSONBody
+// GatewayCancelThroughputReservationRequestJSONRequestBody defines body for GatewayCancelThroughputReservationRequest for application/json ContentType.
+type GatewayCancelThroughputReservationRequestJSONRequestBody = GatewayGatewayCancelThroughputReservationRequestBody
+
+// GatewayLoadThroughputReservationLoraJSONRequestBody defines body for GatewayLoadThroughputReservationLora for application/json ContentType.
+type GatewayLoadThroughputReservationLoraJSONRequestBody = GatewayGatewayLoadThroughputReservationLoraBody
+
+// GatewayUnloadThroughputReservationLoraJSONRequestBody defines body for GatewayUnloadThroughputReservationLora for application/json ContentType.
+type GatewayUnloadThroughputReservationLoraJSONRequestBody = GatewayGatewayUnloadThroughputReservationLoraBody
 
 // GatewayCreateTrainingRunJSONRequestBody defines body for GatewayCreateTrainingRun for application/json ContentType.
 type GatewayCreateTrainingRunJSONRequestBody = GatewayTrainingRun
@@ -13707,6 +19212,18 @@ type GatewayRejectUserUsageLimitIncreaseRequestJSONRequestBody = GatewayGatewayR
 // GatewayUpdateAccountUsageLimitsJSONRequestBody defines body for GatewayUpdateAccountUsageLimits for application/json ContentType.
 type GatewayUpdateAccountUsageLimitsJSONRequestBody GatewayUpdateAccountUsageLimitsJSONBody
 
+// GatewayQueryUsageSavingsJSONRequestBody defines body for GatewayQueryUsageSavings for application/json ContentType.
+type GatewayQueryUsageSavingsJSONRequestBody = GatewayQueryUsageSavingsBody
+
+// GatewayCreateUserInvitationJSONRequestBody defines body for GatewayCreateUserInvitation for application/json ContentType.
+type GatewayCreateUserInvitationJSONRequestBody = GatewayUserInvitation
+
+// GatewayAcceptUserInvitationJSONRequestBody defines body for GatewayAcceptUserInvitation for application/json ContentType.
+type GatewayAcceptUserInvitationJSONRequestBody = GatewayGatewayAcceptUserInvitationBody
+
+// GatewayDeclineUserInvitationJSONRequestBody defines body for GatewayDeclineUserInvitation for application/json ContentType.
+type GatewayDeclineUserInvitationJSONRequestBody = GatewayGatewayDeclineUserInvitationBody
+
 // GatewayCreateUserJSONRequestBody defines body for GatewayCreateUser for application/json ContentType.
 type GatewayCreateUserJSONRequestBody = GatewayUser
 
@@ -13719,14 +19236,32 @@ type GatewayCreateApiKeyJSONRequestBody = GatewayGatewayCreateApiKeyBody
 // GatewayDeleteApiKeyJSONRequestBody defines body for GatewayDeleteApiKey for application/json ContentType.
 type GatewayDeleteApiKeyJSONRequestBody = GatewayGatewayDeleteApiKeyBody
 
+// GatewayUpdateUserSettingsJSONRequestBody defines body for GatewayUpdateUserSettings for application/json ContentType.
+type GatewayUpdateUserSettingsJSONRequestBody GatewayUpdateUserSettingsJSONBody
+
+// GatewaySendTestUsageReportJSONRequestBody defines body for GatewaySendTestUsageReport for application/json ContentType.
+type GatewaySendTestUsageReportJSONRequestBody = GatewayGatewaySendTestUsageReportBody
+
 // GatewayUpdateUserUsageLimitsJSONRequestBody defines body for GatewayUpdateUserUsageLimits for application/json ContentType.
 type GatewayUpdateUserUsageLimitsJSONRequestBody GatewayUpdateUserUsageLimitsJSONBody
+
+// GatewayQueryUsageCostReportJSONRequestBody defines body for GatewayQueryUsageCostReport for application/json ContentType.
+type GatewayQueryUsageCostReportJSONRequestBody = GatewayGatewayQueryUsageCostReportBody
 
 // GatewayTestEvaluationJSONRequestBody defines body for GatewayTestEvaluation for application/json ContentType.
 type GatewayTestEvaluationJSONRequestBody = GatewayGatewayTestEvaluationBody
 
-// GatewayRefreshSessionTokenJSONRequestBody defines body for GatewayRefreshSessionToken for application/json ContentType.
-type GatewayRefreshSessionTokenJSONRequestBody = GatewayRefreshSessionTokenRequest
+// GatewayRevokeAzurePtuLimitJSONRequestBody defines body for GatewayRevokeAzurePtuLimit for application/json ContentType.
+type GatewayRevokeAzurePtuLimitJSONRequestBody = GatewayRevokeAzurePtuLimitRequest
+
+// GatewaySetAzurePtuLimitJSONRequestBody defines body for GatewaySetAzurePtuLimit for application/json ContentType.
+type GatewaySetAzurePtuLimitJSONRequestBody = GatewayAzurePtuLimit
+
+// GatewayRevokeAzureTpmLimitJSONRequestBody defines body for GatewayRevokeAzureTpmLimit for application/json ContentType.
+type GatewayRevokeAzureTpmLimitJSONRequestBody = GatewayRevokeAzureTpmLimitRequest
+
+// GatewaySetAzureTpmLimitJSONRequestBody defines body for GatewaySetAzureTpmLimit for application/json ContentType.
+type GatewaySetAzureTpmLimitJSONRequestBody = GatewayAzureTpmLimit
 
 // CreateChatCompletionV1ChatCompletionsPostJSONRequestBody defines body for CreateChatCompletionV1ChatCompletionsPost for application/json ContentType.
 type CreateChatCompletionV1ChatCompletionsPostJSONRequestBody = ChatCompletionRequest
@@ -13745,6 +19280,15 @@ type CreateResponseV1ResponsesPostJSONRequestBody = CreateResponse
 
 // GatewayValidateModelConfigJSONRequestBody defines body for GatewayValidateModelConfig for application/json ContentType.
 type GatewayValidateModelConfigJSONRequestBody = GatewayValidateModelConfigRequest
+
+// GatewayHeartbeatWaitRoomSessionJSONRequestBody defines body for GatewayHeartbeatWaitRoomSession for application/json ContentType.
+type GatewayHeartbeatWaitRoomSessionJSONRequestBody = GatewayHeartbeatWaitRoomSessionBody
+
+// GatewayJoinWaitRoomJSONRequestBody defines body for GatewayJoinWaitRoom for application/json ContentType.
+type GatewayJoinWaitRoomJSONRequestBody = GatewayJoinWaitRoomBody
+
+// GatewayLeaveWaitRoomJSONRequestBody defines body for GatewayLeaveWaitRoom for application/json ContentType.
+type GatewayLeaveWaitRoomJSONRequestBody = GatewayLeaveWaitRoomBody
 
 // Getter for additional properties for AnthropicInputSchema. Returns the specified
 // element and whether it was found
