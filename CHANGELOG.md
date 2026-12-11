@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.3.1, 2026-12-11
+
+- Added the `Router` query filter to `GatewayListAccountTokenUsageParams`. `NewGatewayListAccountTokenUsageRequest` sends it as the `router` query parameter.
+- Added `GatewayListAccountTokenUsageResponse.FiltersApplied` and the new type `GatewayTokenUsageLaneFilters` (fields `Applied`, `Lane` and `Unsupported`). A lane with unsupported filters has no rows or freshness in the response.
+- Added `GatewayTokenUsageRow.Router`.
+- Updated the doc comments for `GatewayLaneFreshness.DataThrough`, `GatewayListAccountTokenUsageResponse.Freshness` and `GatewayTokenUsageRow.Model`.
+- Raised the Go version in `go.mod` from 1.26.11 to 1.26.12, which fixes the `net/http` vulnerabilities GO-2026-7049, GO-2026-7051 and GO-2026-7052 found by govulncheck. The development image and the setup note in the agent skill use 1.26.12 too.
+
 ## v0.3.0, 2026-12-03
 
 - Regenerated from Fireworks spec version 10.90.0. Only `client.gen.go` and `types.gen.go` changed.

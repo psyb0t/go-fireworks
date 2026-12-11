@@ -27731,6 +27731,18 @@ func NewGatewayListAccountTokenUsageRequest(server string, accountId string, par
 
 		}
 
+		if params.Router != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "router", *params.Router, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}

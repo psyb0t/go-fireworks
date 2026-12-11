@@ -11179,6 +11179,8 @@ type GatewayLLMAssertion struct {
 // GatewayLaneFreshness defines model for gatewayLaneFreshness.
 type GatewayLaneFreshness struct {
 	// DataThrough Newest minute that is final for this lane. Later minutes may still change.
+	// DEDICATED uses the end of the newest observed minute; recent rate-based
+	// estimates can still change with delayed scrapes or ingestion.
 	DataThrough *time.Time `json:"dataThrough,omitempty"`
 
 	// Lane Lanes partition an account's token usage: every token is counted in
@@ -11294,9 +11296,12 @@ type GatewayListAccountServerlessRateLimitsResponse struct {
 
 // GatewayListAccountTokenUsageResponse defines model for gatewayListAccountTokenUsageResponse.
 type GatewayListAccountTokenUsageResponse struct {
-	// Freshness One entry per lane that answered this request; a lane absent here
-	// has unknown usage for the window (its source failed or is not
-	// registered), which is not the same as zero.
+	// FiltersApplied Filter handling for every requested lane. Unsupported filters cause
+	// that lane's rows and freshness to be omitted.
+	FiltersApplied *[]GatewayTokenUsageLaneFilters `json:"filtersApplied,omitempty"`
+
+	// Freshness One entry per lane that answered. Missing lanes have unknown usage,
+	// not zero; see filters_applied for unsupported filters.
 	Freshness     *[]GatewayLaneFreshness `json:"freshness,omitempty"`
 	NextPageToken *string                 `json:"nextPageToken,omitempty"`
 	Rows          *[]GatewayTokenUsageRow `json:"rows,omitempty"`
@@ -14190,6 +14195,27 @@ type GatewayTokenCounts struct {
 	UncachedInputTokens *string `json:"uncachedInputTokens,omitempty"`
 }
 
+// GatewayTokenUsageLaneFilters Filter names applied to a lane, or unsupported filters causing its omission.
+type GatewayTokenUsageLaneFilters struct {
+	// Applied Request field names applied to an answered lane, e.g. "model" or "router".
+	// Empty when no filters were applied or the lane did not answer.
+	Applied *[]string `json:"applied,omitempty"`
+
+	// Lane Lanes partition an account's token usage: every token is counted in
+	// exactly one lane, and the lanes sum to total usage. Nested (not
+	// top-level) so the bare value names stay scoped to this message and the
+	// JSON strings remain "RESERVED", "PAYGO", "ELASTIC_BURST", "DEDICATED".
+	//
+	//  - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
+	//  - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
+	//  - ELASTIC_BURST: Serverless tokens above the standard ceiling, served from spare capacity.
+	//  - DEDICATED: Tokens served by the account's own deployments.
+	Lane *TokenUsageRowLane `json:"lane,omitempty"`
+
+	// Unsupported Unsupported request filters. Nonempty means no rows or freshness for this lane.
+	Unsupported *[]string `json:"unsupported,omitempty"`
+}
+
 // GatewayTokenUsageRow defines model for gatewayTokenUsageRow.
 type GatewayTokenUsageRow struct {
 	// BaseModel For grouping across lanes and fine-tunes.
@@ -14212,9 +14238,8 @@ type GatewayTokenUsageRow struct {
 	//  - DEDICATED: Tokens served by the account's own deployments.
 	Lane *TokenUsageRowLane `json:"lane,omitempty"`
 
-	// Model DEDICATED: the model the request named on the deployment (a LoRA
-	// addon keeps its own name). Serverless: the usage identifier the
-	// request named.
+	// Model DEDICATED: the canonical counter's base_model (also for LoRA traffic).
+	// Serverless: the usage identifier the request named.
 	Model *string `json:"model,omitempty"`
 
 	// PeakMinuteTokens Highest single minute in the bucket, selected by total across classes:
@@ -14222,10 +14247,15 @@ type GatewayTokenUsageRow struct {
 	// corresponds to a moment that actually happened. Equals `tokens` at 60s.
 	PeakMinuteTokens *GatewayTokenCounts `json:"peakMinuteTokens,omitempty"`
 
+	// Router DEDICATED only. Set when the request filters by this Router. Unfiltered
+	// rows retain their existing grouping and may contain several routers.
+	Router *string `json:"router,omitempty"`
+
 	// TokenCeiling RESERVED and PAYGO rows only.
 	TokenCeiling *GatewayTokenCeiling `json:"tokenCeiling,omitempty"`
 
-	// Tokens Totals in the bucket.
+	// Tokens Totals in the bucket. DEDICATED counts come from serving counters, not
+	// billing records; a minute's count may average in the preceding minute.
 	Tokens *GatewayTokenCounts `json:"tokens,omitempty"`
 }
 
@@ -18337,7 +18367,8 @@ type GatewayListAccountTokenUsageParams struct {
 	// Interval Bucket width. Default 60s, minimum 60s, multiple of 60s, at most 1 day.
 	Interval *string `form:"interval,omitempty" json:"interval,omitempty"`
 
-	// Lanes Filter to these lanes. Empty returns every lane the server supports.
+	// Lanes Filter to these lanes. Empty selects all lanes; unsupported filters are
+	// reported per lane in filters_applied.
 	//
 	//  - RESERVED: Serverless tokens inside the account's Reserved Throughput floor.
 	//  - PAYGO: Serverless tokens above the floor, up to the standard rate-limit ceiling.
@@ -18352,12 +18383,16 @@ type GatewayListAccountTokenUsageParams struct {
 	// Deployment Filter to one deployment. DEDICATED rows only.
 	Deployment *string `form:"deployment,omitempty" json:"deployment,omitempty"`
 
-	// PageSize Rows per page: default 1,000, maximum 10,000. Paging is not yet
-	// implemented; a page_token is rejected until it lands.
+	// PageSize Reserved for pagination; currently ignored. A page_token is rejected.
 	PageSize *int32 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// PageToken Binds parent, every filter and the window; a mismatch is rejected.
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// Router Filter to one Router owned by parent: accounts/{account}/routers/{router}.
+	// Unsupported lanes are omitted and reported in filters_applied.
+	// DEDICATED rows remain grouped by deployment and base_model.
+	Router *string `form:"router,omitempty" json:"router,omitempty"`
 }
 
 // GatewayListAccountTokenUsageParamsLanes defines parameters for GatewayListAccountTokenUsage.
