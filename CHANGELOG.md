@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.0, 2026-12-31
+
+- Removed `ChatCompletionRequestServiceTierSpot` and `CompletionRequestServiceTierSpot`. The `Valid` methods of `ChatCompletionRequestServiceTier` and `CompletionRequestServiceTier` no longer accept "spot". The doc comments now say only "priority" is supported and other values are treated as "default".
+- Added `ChatCompletionRequest.CacheControl` and `CompletionRequest.CacheControl` with the new type `PromptCacheControl`. Its `Ttl` field is the union type `PromptCacheControl_Ttl`, with the variants `PromptCacheControlTtl0` (a duration string) and `PromptCacheControlTtl1` (the integer constant `PromptCacheControlTtl1N0`).
+- Added `CompletionRequest.ReturnTokenIdsOnly`, which returns numeric prompt logprobs without decoded tokens.
+- Added the type `TokenIdLogProbs` and `TokenIdLogProbsFormat` (constant `TokenIdLogProbsFormatTokenIds`). `Choice_Logprobs` gets `AsTokenIdLogProbs`, `FromTokenIdLogProbs` and `MergeTokenIdLogProbs`.
+- Added `InternalContent` on `ChatCompletionResponseChoice` and `ChatCompletionResponseStreamChoice`, and `InternalContent.Logprobs`.
+- Updated doc comments for `PromptTokenIds`, the Kimi K3 reasoning effort notes and the stream buffer options.
+
 ## v0.3.1, 2026-12-11
 
 - Added the `Router` query filter to `GatewayListAccountTokenUsageParams`. `NewGatewayListAccountTokenUsageRequest` sends it as the `router` query parameter.

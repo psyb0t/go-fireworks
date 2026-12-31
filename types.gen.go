@@ -1216,7 +1216,6 @@ const (
 	ChatCompletionRequestServiceTierDefault  ChatCompletionRequestServiceTier = "default"
 	ChatCompletionRequestServiceTierFlex     ChatCompletionRequestServiceTier = "flex"
 	ChatCompletionRequestServiceTierPriority ChatCompletionRequestServiceTier = "priority"
-	ChatCompletionRequestServiceTierSpot     ChatCompletionRequestServiceTier = "spot"
 )
 
 // Valid indicates whether the value is a known member of the ChatCompletionRequestServiceTier enum.
@@ -1229,8 +1228,6 @@ func (e ChatCompletionRequestServiceTier) Valid() bool {
 	case ChatCompletionRequestServiceTierFlex:
 		return true
 	case ChatCompletionRequestServiceTierPriority:
-		return true
-	case ChatCompletionRequestServiceTierSpot:
 		return true
 	default:
 		return false
@@ -1441,7 +1438,6 @@ const (
 	CompletionRequestServiceTierDefault  CompletionRequestServiceTier = "default"
 	CompletionRequestServiceTierFlex     CompletionRequestServiceTier = "flex"
 	CompletionRequestServiceTierPriority CompletionRequestServiceTier = "priority"
-	CompletionRequestServiceTierSpot     CompletionRequestServiceTier = "spot"
 )
 
 // Valid indicates whether the value is a known member of the CompletionRequestServiceTier enum.
@@ -1454,8 +1450,6 @@ func (e CompletionRequestServiceTier) Valid() bool {
 	case CompletionRequestServiceTierFlex:
 		return true
 	case CompletionRequestServiceTierPriority:
-		return true
-	case CompletionRequestServiceTierSpot:
 		return true
 	default:
 		return false
@@ -1804,6 +1798,21 @@ func (e ProcessingScopeZone) Valid() bool {
 	}
 }
 
+// Defines values for PromptCacheControlTtl1.
+const (
+	PromptCacheControlTtl1N0 PromptCacheControlTtl1 = 0
+)
+
+// Valid indicates whether the value is a known member of the PromptCacheControlTtl1 enum.
+func (e PromptCacheControlTtl1) Valid() bool {
+	switch e {
+	case PromptCacheControlTtl1N0:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QueryUsageCostsResponseAttributionCompleteness.
 const (
 	QueryUsageCostsResponseAttributionCompletenessATTRIBUTIONCOMPLETENESSUNSPECIFIED QueryUsageCostsResponseAttributionCompleteness = "ATTRIBUTION_COMPLETENESS_UNSPECIFIED"
@@ -2053,6 +2062,21 @@ func (e ThroughputReservationRequestRequestSource) Valid() bool {
 	case ThroughputReservationRequestRequestSourceREQUESTSOURCEAUTOREBALANCE:
 		return true
 	case ThroughputReservationRequestRequestSourceREQUESTSOURCEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TokenIdLogProbsFormat.
+const (
+	TokenIdLogProbsFormatTokenIds TokenIdLogProbsFormat = "token_ids"
+)
+
+// Valid indicates whether the value is a known member of the TokenIdLogProbsFormat enum.
+func (e TokenIdLogProbsFormat) Valid() bool {
+	switch e {
+	case TokenIdLogProbsFormatTokenIds:
 		return true
 	default:
 		return false
@@ -5945,6 +5969,9 @@ type ChatCompletionMessageToolCallFunction_Arguments struct {
 
 // ChatCompletionRequest defines model for ChatCompletionRequest.
 type ChatCompletionRequest struct {
+	// CacheControl Controls how long Fireworks prefers to keep reusable prompt data.
+	CacheControl *PromptCacheControl `json:"cache_control,omitempty"`
+
 	// ContextLengthExceededBehavior What to do if the token count of prompt plus `max_tokens` exceeds the model's context window.
 	//
 	// Passing `truncate` limits the `max_tokens` to at most `context_window_length - prompt_length`. This is the default.
@@ -6093,9 +6120,9 @@ type ChatCompletionRequest struct {
 	// PromptCacheKey A key used for prompt caching session affinity. Requests with the same prompt_cache_key are routed to the same backend to maximize KV cache hit rates. This is the preferred field for session affinity (takes priority over the 'user' field).
 	PromptCacheKey *string `json:"prompt_cache_key,omitempty"`
 
-	// PromptTokenIds Pre-tokenized prompt. When set, the server skips chat-template rendering and tokenization for the input — the supplied token IDs are fed directly to generation. Generation, the response formatter (incl. ``--formatter-backend vllm`` parsers), and tool-call routing all run as usual on the model's output.
+	// PromptTokenIds Pre-tokenized prompt. When set, the server skips chat-template rendering and tokenization for the input — the supplied token IDs are fed directly to generation. Generation, the response formatter, and tool-call routing all run as usual on the model's output.
 	//
-	// Intended for upstream gateways (e.g. dynamo) that own the tokenizer and chat template, and want this server only to generate and format. Mutually exclusive with ``messages``: passing both is a 400.
+	// Intended for upstream gateways that own the tokenizer and chat template, and want this server only to generate and format. Mutually exclusive with ``messages``: passing both is a 400.
 	PromptTokenIds *[]int `json:"prompt_token_ids,omitempty"`
 
 	// PromptTruncateLen The size (in tokens) to which to truncate chat prompts. This includes the system prompt (if any), previous user/assistant messages, and the current user message. Earlier user/assistant messages will be evicted first to fit the prompt into this length. The system prompt is preserved whenever possible and only truncated as a last resort.
@@ -6129,7 +6156,7 @@ type ChatCompletionRequest struct {
 	// - **DeepSeek V4.1**: Follows the official thinking-mode map. `'low'` stays `'low'`; `'medium'`, `'high'`, and `'xhigh'` select `'high'` (default); `'max'` stays `'max'`. Omitted or boolean `true` also select `'high'`. `'none'` or `false` disables thinking. The staged encoder (`encoding/encoding.py`) turns those names into the vendor 1-100 prompt scale (official Flash map: `'low'`=50, `'high'`=75, `'max'`=100). An integer from 1 to 100 is sent as that number and does not set a thinking-token cap. Integers from 101 to 1023 are sent as `'low'` and do not set a cap. An integer >= 1024 is sent as `'high'` and is also a hard thinking-token budget. `minimal` and `ultra` are outside the shared effort enum and are rejected before this map. DeepSeek V4 (not V4.1) does not use this numeric scale.
 	// - **GLM 4.5, GLM 4.5 Air, GLM 4.6, GLM 4.7, GLM 5.1**: Binary on/off reasoning. Default reasoning on. Use `'none'` or `false` to disable; effort levels and integers have no additional effect.
 	// - **GLM 5.2**: Two thinking tiers, `High` and `Max` (rendered as a `Reasoning Effort:` system line). `'high'` selects High; `'low'` and `'medium'` are collapsed to `'high'`; `'max'` and `'xhigh'` select Max; when omitted, the model default (`Max`) applies. `'none'` or `false` disables thinking.
-	// - **Kimi K3**: Three thinking tiers: `Low`, `High`, and `Max`. Default reasoning on when omitted (vendor default effort `Max`). Boolean `true` defers to that vendor default (K3 clears it before the global `true` → `'medium'` normalization). `'none'` or `false` disables thinking. `'low'` selects Low; `'medium'` is silently promoted to `'high'`; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max.
+	// - **Kimi K3**: Three thinking tiers: `Low`, `High`, and `Max`; deployments using the `kimi-k3-flash` conversation style add a fourth, `Medium`. Default reasoning on when omitted, at the model's default effort (`Max`) with no effort instruction in the prompt. Boolean `true` defers to that default (K3 clears it before the global `true` → `'medium'` normalization). On deployments in Moonshot compatibility mode, an omitted effort or `true` instead renders the tokenizer's default effort instruction (`thinking_effort=max`) into the prompt. `'none'` or `false` disables thinking. `'low'` selects Low; `'medium'` selects Medium on `kimi-k3-flash` and is silently promoted to `'high'` otherwise; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max.
 	// - **Harmony (OpenAI GPT-OSS 120B, GPT-OSS 20B)**: Accepts only `'low'`, `'medium'`, or `'high'`. Does not support `'none'`, `false`, or integer values — using these will return an error (e.g., "Invalid reasoning effort: none"). When omitted, defaults to `'medium'`. Lower effort produces faster responses with shorter reasoning.
 	ReasoningEffort *ChatCompletionRequest_ReasoningEffort `json:"reasoning_effort,omitempty"`
 
@@ -6180,7 +6207,7 @@ type ChatCompletionRequest struct {
 	// ReturnTokenIds Return token IDs alongside text to avoid retokenization drift.
 	ReturnTokenIds *bool `json:"return_token_ids,omitempty"`
 
-	// SafeTokenization When true, special tokens in user-provided content are never interpreted as actual special tokens during tokenization. This prevents prompt injection via special token strings (e.g. <|im_start|>, <｜User｜>). Supported for models using Jinja or HuggingFace chat templates with HuggingFace tokenizers. Explicit true returns an error if the model does not support it, or if combined with custom_chat_template on HuggingFace-backed models. Note: prompt_truncate_len is not applied when safe_tokenization is enabled. When omitted, safe tokenization is enabled by default on a best-effort basis: it is applied only where the model supports it and the request is text-only with no custom_chat_template and no prompt_truncate_len, and otherwise falls back to normal tokenization.
+	// SafeTokenization When true, special tokens in user-provided content are never interpreted as actual special tokens during tokenization. This prevents prompt injection via special token strings (e.g. <|im_start|>, <｜User｜>). Supported for models using Jinja or HuggingFace chat templates with HuggingFace tokenizers. Explicit true returns an error if the model does not support it, or if combined with custom_chat_template on HuggingFace-backed models. Note: prompt_truncate_len is not applied when safe_tokenization is enabled. When omitted, safe tokenization is enabled by default on a best-effort basis: it is applied only where the model supports it and the request has no video input (image input only on models with safe image support), no custom_chat_template and no prompt_truncate_len, and otherwise falls back to normal tokenization.
 	SafeTokenization *bool `json:"safe_tokenization,omitempty"`
 
 	// SamplingMask Opt-in sampling mask metadata for generated tokens. When set to `"count"`, each generated token in the new logprobs format includes the number of token logits still eligible for sampling after filters such as top_p and top_k are applied. `"non_zero_list"` additionally returns active token IDs in `sampling_mask`; `"non_zero_buffer"` additionally returns a base64-encoded little-endian uint32 buffer of active token IDs. Non-zero payloads are omitted for positions with more active tokens than 1000.
@@ -6189,7 +6216,7 @@ type ChatCompletionRequest struct {
 	// Seed Random seed for deterministic sampling.
 	Seed *int `json:"seed,omitempty"`
 
-	// ServiceTier The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot.
+	// ServiceTier The service tier to use for the request. Specifies the processing type used for serving the request. Only "priority" is supported, while all other values will be treated as "default" tier.
 	ServiceTier *ChatCompletionRequestServiceTier `json:"service_tier,omitempty"`
 
 	// Speculation Speculative decoding prompt or token IDs to speed up generation.
@@ -6201,7 +6228,7 @@ type ChatCompletionRequest struct {
 	// Stream Whether to stream back partial progress. If set, tokens will be sent as data-only [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format) as they become available, with the stream terminated by a `data: [DONE]` message.
 	Stream *bool `json:"stream,omitempty"`
 
-	// StreamOptions Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (vLLM backend; override the deployment default).
+	// StreamOptions Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (where supported; override the deployment default).
 	StreamOptions *StreamOptions `json:"stream_options,omitempty"`
 
 	// Temperature What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
@@ -6350,7 +6377,7 @@ type ChatCompletionRequestReasoningEffort2 = bool
 // - **DeepSeek V4.1**: Follows the official thinking-mode map. `'low'` stays `'low'`; `'medium'`, `'high'`, and `'xhigh'` select `'high'` (default); `'max'` stays `'max'`. Omitted or boolean `true` also select `'high'`. `'none'` or `false` disables thinking. The staged encoder (`encoding/encoding.py`) turns those names into the vendor 1-100 prompt scale (official Flash map: `'low'`=50, `'high'`=75, `'max'`=100). An integer from 1 to 100 is sent as that number and does not set a thinking-token cap. Integers from 101 to 1023 are sent as `'low'` and do not set a cap. An integer >= 1024 is sent as `'high'` and is also a hard thinking-token budget. `minimal` and `ultra` are outside the shared effort enum and are rejected before this map. DeepSeek V4 (not V4.1) does not use this numeric scale.
 // - **GLM 4.5, GLM 4.5 Air, GLM 4.6, GLM 4.7, GLM 5.1**: Binary on/off reasoning. Default reasoning on. Use `'none'` or `false` to disable; effort levels and integers have no additional effect.
 // - **GLM 5.2**: Two thinking tiers, `High` and `Max` (rendered as a `Reasoning Effort:` system line). `'high'` selects High; `'low'` and `'medium'` are collapsed to `'high'`; `'max'` and `'xhigh'` select Max; when omitted, the model default (`Max`) applies. `'none'` or `false` disables thinking.
-// - **Kimi K3**: Three thinking tiers: `Low`, `High`, and `Max`. Default reasoning on when omitted (vendor default effort `Max`). Boolean `true` defers to that vendor default (K3 clears it before the global `true` → `'medium'` normalization). `'none'` or `false` disables thinking. `'low'` selects Low; `'medium'` is silently promoted to `'high'`; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max.
+// - **Kimi K3**: Three thinking tiers: `Low`, `High`, and `Max`; deployments using the `kimi-k3-flash` conversation style add a fourth, `Medium`. Default reasoning on when omitted, at the model's default effort (`Max`) with no effort instruction in the prompt. Boolean `true` defers to that default (K3 clears it before the global `true` → `'medium'` normalization). On deployments in Moonshot compatibility mode, an omitted effort or `true` instead renders the tokenizer's default effort instruction (`thinking_effort=max`) into the prompt. `'none'` or `false` disables thinking. `'low'` selects Low; `'medium'` selects Medium on `kimi-k3-flash` and is silently promoted to `'high'` otherwise; `'high'` selects High; `'xhigh'` is silently promoted to `'max'`; `'max'` selects Max.
 // - **Harmony (OpenAI GPT-OSS 120B, GPT-OSS 20B)**: Accepts only `'low'`, `'medium'`, or `'high'`. Does not support `'none'`, `false`, or integer values — using these will return an error (e.g., "Invalid reasoning effort: none"). When omitted, defaults to `'medium'`. Lower effort produces faster responses with shorter reasoning.
 type ChatCompletionRequest_ReasoningEffort struct {
 	union json.RawMessage
@@ -6362,7 +6389,7 @@ type ChatCompletionRequestReasoningHistory string
 // ChatCompletionRequestSamplingMask defines model for ChatCompletionRequest.SamplingMask.
 type ChatCompletionRequestSamplingMask string
 
-// ChatCompletionRequestServiceTier The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot.
+// ChatCompletionRequestServiceTier The service tier to use for the request. Specifies the processing type used for serving the request. Only "priority" is supported, while all other values will be treated as "default" tier.
 type ChatCompletionRequestServiceTier string
 
 // ChatCompletionRequestSpeculation0 defines model for ChatCompletionRequest.Speculation.0.
@@ -6454,10 +6481,15 @@ type ChatCompletionResponse struct {
 //	  "length" if the maximum number of tokens specified in the request was
 //	  reached.
 //	token_ids (Optional[List[int]]): Token IDs for the generated message content (when return_token_ids=true)
+//	internal_content (Optional[List[InternalContent]]): The choice's output token IDs, on deployments that
+//	  return them on the choice (when include_internal_content=true)
 type ChatCompletionResponseChoice struct {
-	FinishReason *string                                `json:"finish_reason,omitempty"`
-	Index        int                                    `json:"index"`
-	Logprobs     *ChatCompletionResponseChoice_Logprobs `json:"logprobs,omitempty"`
+	FinishReason *string `json:"finish_reason,omitempty"`
+	Index        int     `json:"index"`
+
+	// InternalContent Output token IDs of this choice as one `token_ids` entry, on deployments that return them on the choice (when include_internal_content=true).
+	InternalContent *[]InternalContent                     `json:"internal_content,omitempty"`
+	Logprobs        *ChatCompletionResponseChoice_Logprobs `json:"logprobs,omitempty"`
 
 	// Message A chat completion message.
 	Message   ChatMessage `json:"message"`
@@ -6479,8 +6511,11 @@ type ChatCompletionResponseStreamChoice struct {
 	FinishReason *ChatCompletionResponseStreamChoiceFinishReason `json:"finish_reason,omitempty"`
 
 	// Index The index of the chat completion choice
-	Index    int                                          `json:"index"`
-	Logprobs *ChatCompletionResponseStreamChoice_Logprobs `json:"logprobs,omitempty"`
+	Index int `json:"index"`
+
+	// InternalContent Output token IDs of this chunk as a list of `token_ids` entries, on deployments that return them on the choice instead of in `delta.internal_content` (when include_internal_content=true).
+	InternalContent *[]InternalContent                           `json:"internal_content,omitempty"`
+	Logprobs        *ChatCompletionResponseStreamChoice_Logprobs `json:"logprobs,omitempty"`
 
 	// PromptTokenIds Token IDs for the prompt (when return_token_ids=true)
 	PromptTokenIds *[]int     `json:"prompt_token_ids,omitempty"`
@@ -6649,6 +6684,9 @@ type CodeAssertionExecutionOptions struct {
 
 // CompletionRequest defines model for CompletionRequest.
 type CompletionRequest struct {
+	// CacheControl Controls how long Fireworks prefers to keep reusable prompt data.
+	CacheControl *PromptCacheControl `json:"cache_control,omitempty"`
+
 	// ContextLengthExceededBehavior What to do if the token count of prompt plus `max_tokens` exceeds the model's context window.
 	//
 	// Passing `truncate` limits the `max_tokens` to at most `context_window_length - prompt_length`. This is the default.
@@ -6854,13 +6892,16 @@ type CompletionRequest struct {
 	// ReturnTokenIds Return token IDs alongside text to avoid retokenization drift.
 	ReturnTokenIds *bool `json:"return_token_ids,omitempty"`
 
+	// ReturnTokenIdsOnly Return compact numeric prompt logprobs without decoding tokens. Requires max_tokens=0, echo=true, logprobs=true, stream=false and n=1. Choice text is empty; logprobs contains format='token_ids', token_ids, token_logprobs, top_token_ids and top_logprobs as parallel arrays. The first token can have a null logprob and empty top arrays. Incompatible with raw_output and activation, routing or sampling exports. This does not change the top_logprobs limit. Outer choice token_ids and prompt_token_ids are included only when return_token_ids=true.
+	ReturnTokenIdsOnly *bool `json:"return_token_ids_only,omitempty"`
+
 	// SamplingMask Opt-in sampling mask metadata for generated tokens. When set to `"count"`, each generated token in the new logprobs format includes the number of token logits still eligible for sampling after filters such as top_p and top_k are applied. `"non_zero_list"` additionally returns active token IDs in `sampling_mask`; `"non_zero_buffer"` additionally returns a base64-encoded little-endian uint32 buffer of active token IDs. Non-zero payloads are omitted for positions with more active tokens than 1000.
 	SamplingMask *CompletionRequestSamplingMask `json:"sampling_mask,omitempty"`
 
 	// Seed Random seed for deterministic sampling.
 	Seed *int `json:"seed,omitempty"`
 
-	// ServiceTier The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot.
+	// ServiceTier The service tier to use for the request. Specifies the processing type used for serving the request. Only "priority" is supported, while all other values will be treated as "default" tier.
 	ServiceTier *CompletionRequestServiceTier `json:"service_tier,omitempty"`
 
 	// Speculation Speculative decoding prompt or token IDs to speed up generation.
@@ -6872,7 +6913,7 @@ type CompletionRequest struct {
 	// Stream Whether to stream back partial progress. If set, tokens will be sent as data-only [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format) as they become available, with the stream terminated by a `data: [DONE]` message.
 	Stream *bool `json:"stream,omitempty"`
 
-	// StreamOptions Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (vLLM backend; override the deployment default).
+	// StreamOptions Options for streaming responses. Only valid with ``stream=true``. Fireworks includes a final SSE chunk carrying usage totals by default; set ``include_usage=false`` to opt out. The ``buffer_tokens`` / ``buffer_ms`` / ``buffer_mode`` fields coalesce SSE chunks by token count and/or time (where supported; override the deployment default).
 	StreamOptions *StreamOptions `json:"stream_options,omitempty"`
 
 	// Temperature What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
@@ -7013,7 +7054,7 @@ type CompletionRequestReasoningHistory string
 // CompletionRequestSamplingMask defines model for CompletionRequest.SamplingMask.
 type CompletionRequestSamplingMask string
 
-// CompletionRequestServiceTier The service tier to use for the request. Set "priority" for Priority tier or "spot" for Spot.
+// CompletionRequestServiceTier The service tier to use for the request. Specifies the processing type used for serving the request. Only "priority" is supported, while all other values will be treated as "default" tier.
 type CompletionRequestServiceTier string
 
 // CompletionRequestSpeculation0 defines model for CompletionRequest.Speculation.0.
@@ -7419,9 +7460,13 @@ type HTTPValidationError struct {
 }
 
 // InternalContent Fireworks extension: internal model content surfaced inside the streaming
-// delta when “stream_options.include_internal_content=true“.
+// delta when “stream_options.include_internal_content=true“. Some deployments
+// return a list of these on the choice instead, streaming or not.
 type InternalContent struct {
-	// TokenIds Token IDs for this chunk's delta (when include_internal_content=true)
+	// Logprobs Moonshot streaming selected-token log probabilities, positionally aligned with token_ids. An unavailable score is -9999. Omitted for token-only response modes.
+	Logprobs *[]float64 `json:"logprobs,omitempty"`
+
+	// TokenIds Output token IDs of this chunk, or of the whole choice in a non-streaming response (when include_internal_content=true)
 	TokenIds *[]int `json:"token_ids,omitempty"`
 }
 
@@ -7616,6 +7661,23 @@ type PricingPlanTokenBillingConfig struct {
 //
 //   - US: United States.
 type ProcessingScopeZone string
+
+// PromptCacheControl defines model for PromptCacheControl.
+type PromptCacheControl struct {
+	// Ttl Requested retention time for reusable prompt data. This setting does not guarantee retention. Use integer `0` to disable it. Otherwise, use a whole number from `0s` through `24h`. Use the suffix `s`, `m`, or `h`.
+	Ttl *PromptCacheControl_Ttl `json:"ttl,omitempty"`
+}
+
+// PromptCacheControlTtl0 defines model for PromptCacheControl.Ttl.0.
+type PromptCacheControlTtl0 = string
+
+// PromptCacheControlTtl1 defines model for PromptCacheControl.Ttl.1.
+type PromptCacheControlTtl1 int
+
+// PromptCacheControl_Ttl Requested retention time for reusable prompt data. This setting does not guarantee retention. Use integer `0` to disable it. Otherwise, use a whole number from `0s` through `24h`. Use the suffix `s`, `m`, or `h`.
+type PromptCacheControl_Ttl struct {
+	union json.RawMessage
+}
 
 // PromptTokensDetails defines model for PromptTokensDetails.
 type PromptTokensDetails struct {
@@ -7820,10 +7882,10 @@ type StreamOptions struct {
 	// BufferMode When both buffer_tokens and buffer_ms are set: 'any' flushes when either threshold is reached; 'all' flushes only when both are. Overrides the deployment default when set; defaults to 'any'.
 	BufferMode *StreamOptionsBufferMode `json:"buffer_mode,omitempty"`
 
-	// BufferMs Coalesce streaming SSE chunks for up to this many milliseconds before flushing a merged chunk. 0 disables the time threshold. Honored only on the vLLM backend; overrides the deployment default when set.
+	// BufferMs Coalesce streaming SSE chunks for up to this many milliseconds before flushing a merged chunk. 0 disables the time threshold. Honored only on supported deployments; overrides the deployment default when set.
 	BufferMs *float64 `json:"buffer_ms,omitempty"`
 
-	// BufferTokens Coalesce streaming SSE chunks until this many text deltas (~tokens) accumulate before flushing a merged chunk. 0 disables the token threshold. Honored only on the vLLM backend; overrides the deployment default when set.
+	// BufferTokens Coalesce streaming SSE chunks until this many text deltas (~tokens) accumulate before flushing a merged chunk. 0 disables the token threshold. Honored only on supported deployments; overrides the deployment default when set.
 	BufferTokens *int `json:"buffer_tokens,omitempty"`
 
 	// IncludeInternalContent When true, include an `internal_content` object (`token_ids`) inside each streaming delta — equivalent to `return_token_ids`, emitted under `choices[].delta.internal_content`. Omitted entirely from response chunks when false.
@@ -7858,7 +7920,7 @@ type ThinkingConfigDisabledType string
 
 // ThinkingConfigEnabled Configuration for enabling extended thinking (Anthropic-compatible format).
 type ThinkingConfigEnabled struct {
-	// BudgetEndStr Natural-language transition phrase that the model is forced to emit just before the end-thinking token (`</think>`) when `budget_tokens` is exhausted. This produces a more natural conclusion than a hard token slam (matches vLLM's `reasoning_end_str` behavior). Defaults to a built-in phrase. Set to "" to disable the bridge and force `</think>` immediately. Only meaningful when `budget_tokens` is set.
+	// BudgetEndStr Natural-language transition phrase that the model is forced to emit just before the end-thinking token (`</think>`) when `budget_tokens` is exhausted. This produces a more natural conclusion than a hard token slam. Defaults to a built-in phrase. Set to "" to disable the bridge and force `</think>` immediately. Only meaningful when `budget_tokens` is set.
 	BudgetEndStr *string `json:"budget_end_str,omitempty"`
 
 	// BudgetTokens Determines how many tokens the model can use for its internal reasoning process. Larger budgets can enable more thorough analysis for complex problems, improving response quality. Must be >= 1024 if specified.
@@ -7973,6 +8035,18 @@ type ThroughputReservationRequestModelAllocation struct {
 //
 // reservation's floors across its token buckets at the same $/min.
 type ThroughputReservationRequestRequestSource string
+
+// TokenIdLogProbs Numeric prompt-scoring columns for return_token_ids_only=true; no decoded text or bytes.
+type TokenIdLogProbs struct {
+	Format        TokenIdLogProbsFormat `json:"format"`
+	TokenIds      []int                 `json:"token_ids"`
+	TokenLogprobs []*float64            `json:"token_logprobs"`
+	TopLogprobs   [][]float64           `json:"top_logprobs"`
+	TopTokenIds   [][]int               `json:"top_token_ids"`
+}
+
+// TokenIdLogProbsFormat defines model for TokenIdLogProbs.Format.
+type TokenIdLogProbsFormat string
 
 // TokenUsageRowLane Lanes partition an account's token usage: every token is counted in
 // exactly one lane, and the lanes sum to total usage. Nested (not
@@ -22766,6 +22840,32 @@ func (t *ChatMessage_Content) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsTokenIdLogProbs returns the union data inside the Choice_Logprobs as a TokenIdLogProbs
+func (t Choice_Logprobs) AsTokenIdLogProbs() (TokenIdLogProbs, error) {
+	var body TokenIdLogProbs
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTokenIdLogProbs overwrites any union data inside the Choice_Logprobs as the provided TokenIdLogProbs
+func (t *Choice_Logprobs) FromTokenIdLogProbs(v TokenIdLogProbs) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTokenIdLogProbs performs a merge with any union data inside the Choice_Logprobs, using the provided TokenIdLogProbs
+func (t *Choice_Logprobs) MergeTokenIdLogProbs(v TokenIdLogProbs) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsLogProbs returns the union data inside the Choice_Logprobs as a LogProbs
 func (t Choice_Logprobs) AsLogProbs() (LogProbs, error) {
 	var body LogProbs
@@ -23734,6 +23834,68 @@ func (t PredictedOutput_Content) MarshalJSON() ([]byte, error) {
 }
 
 func (t *PredictedOutput_Content) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPromptCacheControlTtl0 returns the union data inside the PromptCacheControl_Ttl as a PromptCacheControlTtl0
+func (t PromptCacheControl_Ttl) AsPromptCacheControlTtl0() (PromptCacheControlTtl0, error) {
+	var body PromptCacheControlTtl0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPromptCacheControlTtl0 overwrites any union data inside the PromptCacheControl_Ttl as the provided PromptCacheControlTtl0
+func (t *PromptCacheControl_Ttl) FromPromptCacheControlTtl0(v PromptCacheControlTtl0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePromptCacheControlTtl0 performs a merge with any union data inside the PromptCacheControl_Ttl, using the provided PromptCacheControlTtl0
+func (t *PromptCacheControl_Ttl) MergePromptCacheControlTtl0(v PromptCacheControlTtl0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPromptCacheControlTtl1 returns the union data inside the PromptCacheControl_Ttl as a PromptCacheControlTtl1
+func (t PromptCacheControl_Ttl) AsPromptCacheControlTtl1() (PromptCacheControlTtl1, error) {
+	var body PromptCacheControlTtl1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPromptCacheControlTtl1 overwrites any union data inside the PromptCacheControl_Ttl as the provided PromptCacheControlTtl1
+func (t *PromptCacheControl_Ttl) FromPromptCacheControlTtl1(v PromptCacheControlTtl1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePromptCacheControlTtl1 performs a merge with any union data inside the PromptCacheControl_Ttl, using the provided PromptCacheControlTtl1
+func (t *PromptCacheControl_Ttl) MergePromptCacheControlTtl1(v PromptCacheControlTtl1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PromptCacheControl_Ttl) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PromptCacheControl_Ttl) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
